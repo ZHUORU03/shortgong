@@ -1,9 +1,9 @@
-<view class="page wanted-form-page">
-  <view class="form-mast {{skill ? 'form-mast-skill' : ''}}">
+<view class="page form-page">
+  <view class="form-mast">
     <image class="form-illustration" src="{{skill ? '/assets/xiaoduangong/publish-skill.png' : '/assets/xiaoduangong/publish-wanted.png'}}" mode="aspectFit" />
-    <view>
+    <view class="form-mast-copy">
       <view class="form-heading">{{skill ? '找人帮忙' : '找物品'}}</view>
-      <view class="form-note">{{skill ? '写清任务、时间和预算，让同学知道怎么帮你。' : '描述要找的物品和预算，让同学更容易找到你。'}}</view>
+      <view class="form-note">{{skill ? '写清任务、时间和预算。' : '写清要找的物品和预算。'}}</view>
     </view>
   </view>
 
@@ -18,13 +18,14 @@
   </view>
   <view wx:elif="{{!categories.length}}" class="empty">
     <text class="empty-title">{{skill ? '暂未开通技能需求分类' : '暂未开放物品分类'}}</text>
+    <text class="empty-desc">{{skill ? '技能分类开放后即可发布。' : '请稍后再试。'}}</text>
   </view>
   <block wx:else>
-    <view class="card sect formcard">
+    <view class="card formcard">
       <view class="field">
         <view class="flabel">{{skill ? '任务标题' : '需求标题'}} <text class="required">*</text> <text class="fl-hint">{{kw.length}}/40</text></view>
-        <textarea class="textarea" style="min-height:120rpx" placeholder="{{skill ? '例：找同学剪一条社团招新视频' : '例：收一把二手电吉他'}}"
-                  value="{{kw}}" bindinput="onKw" maxlength="40" />
+        <input class="input" placeholder="{{skill ? '例：找同学剪一条社团招新视频' : '例：收一把二手电吉他'}}"
+               value="{{kw}}" bindinput="onKw" maxlength="40" />
       </view>
 
       <view class="field">
@@ -63,7 +64,7 @@
 
       <view class="field">
         <view class="flabel">补充说明 <text class="fl-hint">{{description.length}}/200</text></view>
-        <textarea class="textarea" style="min-height:100rpx" placeholder="{{skill ? '例：素材已准备好，周五前交初版' : '例：接受当面验机，工作日晚上有空'}}"
+        <textarea class="textarea form-description" placeholder="{{skill ? '例：素材已准备好，周五前交初版' : '例：接受当面验机，工作日晚上有空'}}"
                   value="{{description}}" bindinput="onDesc" maxlength="200" />
       </view>
 

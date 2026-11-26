@@ -59,8 +59,7 @@ Page({
       const matchedIndex = categories.findIndex(category => String(category.id) === String(options.categoryId))
       this.setData({
         skill, categories, catIndex: matchedIndex < 0 && categories.length === 1 ? 0 : matchedIndex,
-        allowKindChoice: options.choose === '1' && available.some(isSkillCategory) &&
-          available.some(category => !isSkillCategory(category))
+        allowKindChoice: options.choose === '1'
       })
     } catch (_) {
       this.setData({ categoryError: true })

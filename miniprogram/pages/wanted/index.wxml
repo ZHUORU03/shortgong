@@ -1,18 +1,8 @@
 <view class="page has-tabbar wanted-page">
-  <view class="notice-board">
-    <view class="board-copy">
-      <text class="board-title">同学正在找</text>
-      <text class="board-sub">找一件闲置，或请同学搭把手。</text>
-    </view>
-    <button class="wanted-link" bindtap="goPublish">发需求</button>
-  </view>
-
   <view class="wanted-types" aria-label="需求类型">
-    <block wx:for="{{types}}" wx:for-item="type" wx:key="key">
-      <button wx:if="{{type.key !== 'skill' || skillAvailable}}"
-        class="wanted-type {{activeType === type.key ? 'wanted-type-active' : ''}}"
-        data-type="{{type.key}}" bindtap="onType" aria-pressed="{{activeType === type.key}}">{{type.label}}</button>
-    </block>
+    <button wx:for="{{types}}" wx:for-item="type" wx:key="key"
+      class="wanted-type {{activeType === type.key ? 'wanted-type-active' : ''}}"
+      data-type="{{type.key}}" bindtap="onType" aria-pressed="{{activeType === type.key}}">{{type.label}}</button>
   </view>
   <scroll-view wx:if="{{filteredCategories.length}}" scroll-x class="wanted-scroll" enhanced show-scrollbar="{{false}}">
     <view class="wanted-filters">
@@ -34,9 +24,8 @@
     <button class="btn btn-sm" loading="{{loadingMore}}" disabled="{{loadingMore}}" bindtap="loadMore">继续查找</button>
   </view>
   <view wx:elif="{{!list.length}}" class="empty wanted-empty">
-    <text class="empty-title">还没有相关需求</text>
-    <text class="empty-desc">可以换个分类，或发一条自己的需求。</text>
-    <button class="btn btn-sm" bindtap="goPublish">发布需求</button>
+    <text class="empty-title">{{activeType === 'skill' ? '还没有相关技能需求' : '还没有相关需求'}}</text>
+    <text class="empty-desc">{{activeCatId ? '可以试试其他分类。' : '有需求可以从底部「发布」发帖。'}}</text>
   </view>
   <block wx:else>
     <view wx:for="{{list}}" wx:key="id" class="wanted-note {{item.isSkill ? 'skill-note' : ''}}" data-id="{{item.id}}" bindtap="goDetail" aria-role="button" aria-label="{{item.title}}">

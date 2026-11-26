@@ -19,7 +19,6 @@ Page({
     categories: [],
     filteredCategories: [],
     types: TYPES,
-    skillAvailable: false,
     activeType: 'all',
     activeCatId: '',
     loading: true,
@@ -47,7 +46,6 @@ Page({
           .sort((a, b) => Number(isSkillCategory(b)) - Number(isSkillCategory(a)))
         this.setData({
           categories,
-          skillAvailable: categories.some(isSkillCategory),
           filteredCategories: categories.filter(category => matchesType(this.data.activeType, isSkillCategory(category)))
         })
       }).catch(() => {})
@@ -122,13 +120,5 @@ Page({
 
   goDetail(e) {
     wx.navigateTo({ url: `${ROUTES.wanted}?id=${e.currentTarget.dataset.id}` })
-  },
-
-  goPublish() {
-    const { activeType, activeCatId } = this.data
-    const kind = activeType === 'all' ? '' : activeType
-    wx.navigateTo({
-      url: '/pages/publish-wanted/index?choose=1&kind=' + kind + '&categoryId=' + encodeURIComponent(activeCatId)
-    })
   }
 })

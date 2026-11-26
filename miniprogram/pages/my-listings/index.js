@@ -1,5 +1,6 @@
 const { api, requireLogin, imgUrl } = require('../../utils/request')
 const route = require('../../utils/order-route')
+const { isSkillCategory } = require('../../utils/wanted-category')
 const fmt = require('../../utils/fmt')
 const app = getApp()
 
@@ -78,6 +79,7 @@ Page({
       const data = await api.get('/wanted/mine', { cursor })
       const list = (data.list || []).map(item => ({
         ...item,
+        isSkill: isSkillCategory(item.categoryName),
         budgetText: item.budgetMin !== null && item.budgetMin !== undefined && item.budgetMin !== item.budgetMax
           ? `¥${fmt.money(item.budgetMin)}–¥${fmt.money(item.budgetMax)}`
           : `¥${fmt.money(item.budgetMax)}`,
@@ -193,6 +195,10 @@ Page({
   },
 
   goPublish() {
+    if (this.data.kind === 'wanted') {
+      wx.navigateTo({ url: '/pages/publish-wanted/index?choose=1' })
+      return
+    }
     wx.switchTab({ url: '/pages/publish/index' })
   }
 })

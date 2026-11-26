@@ -1,16 +1,5 @@
-.wanted-page { padding: 8rpx 36rpx 176rpx; color: #22234a; background: #f9f7ee; }
-.notice-board {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 18rpx;
-  padding: 24rpx;
-  border-radius: 20rpx;
-  background: #fce889;
-}
-.board-title { display: block; color: #22234a; font-size: 42rpx; font-weight: 850; line-height: 1.2; }
-.board-sub { display: block; margin-top: 10rpx; color: #4e4b60; font-size: 25rpx; }
-.wanted-page .wanted-link, .wanted-page .wanted-chip {
+.wanted-page { padding: 16rpx 36rpx 176rpx; color: #22234a; background: #f9f7ee; }
+.wanted-page .wanted-chip {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -23,9 +12,8 @@
   line-height: 1.3;
   white-space: nowrap;
 }
-.wanted-page .wanted-link { flex: none; color: #fff; background: #3636d8; border-radius: 16rpx; }
-.wanted-link::after, .wanted-chip::after { border: 0; }
-.wanted-types { display: flex; gap: 8rpx; margin: 20rpx 0 14rpx; padding: 6rpx; border-radius: 16rpx; background: var(--soft); }
+.wanted-chip::after { border: 0; }
+.wanted-types { display: flex; gap: 8rpx; margin-bottom: 14rpx; padding: 6rpx; border-radius: 16rpx; background: var(--soft); }
 .wanted-types .wanted-type {
   flex: 1; min-width: 0; min-height: 82rpx; width: auto; max-width: none; margin: 0; padding: 0 8rpx;
   color: var(--sub); font-size: 27rpx; line-height: 82rpx; font-weight: 650; background: transparent;

@@ -26,7 +26,12 @@
 .login-card { margin-top: 24rpx; padding: 26rpx 22rpx 18rpx; }
 .login-card .account-note { margin-top: 10rpx; }
 .login-page .login-main { margin-top: 24rpx; }
-.login-page .login-main, .login-page .login-cancel { width: 100%; }
+.login-page .login-main, .login-page .login-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
 .phone-footer { text-align: center; }
 .login-agreement { margin: 20rpx 4rpx 0; text-align: center; color: var(--hint); font-size: 23rpx; }
 .login-legal-link { color: var(--primary); font-weight: 600; }

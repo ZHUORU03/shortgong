@@ -1,0 +1,32 @@
+.form-page {
+  padding: 8rpx 36rpx 150rpx;
+  padding-bottom: calc(150rpx + env(safe-area-inset-bottom));
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.form-mast {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--r-xs);
+  background: var(--soft);
+}
+.form-illustration { flex: none; width: 104rpx; height: 104rpx; }
+.form-mast-copy { flex: 1; min-width: 0; }
+.form-heading { margin-bottom: 4rpx; font-size: 38rpx; line-height: 1.3; font-weight: 850; }
+.form-note { color: var(--hint); font-size: 25rpx; line-height: 1.45; }
+.form-skeleton { height: 255rpx; margin-top: 24rpx; border-radius: var(--r-xs); }
+
+.form-page .formcard {
+  margin-top: 24rpx;
+  padding: 2rpx 22rpx;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--card);
+}
+.form-page .required { color: #9e273e; }
+.form-page .form-description { height: 152rpx; }
+.form-page .contact-row + .contact-row { margin-top: 14rpx; }
+.form-page .actionbar .btn { width: 100%; max-width: none; margin: 0; }

@@ -38,7 +38,6 @@ Page({
     fromWanted: null,
     formOpen: false,
     loadError: false,
-    skillAvailable: false,
     categories: [],
     condLevels: ['全新', '几乎全新', '轻微使用', '明显使用'],
     // 结算条（§10.1：发布页必须给「买家实付 / 你到手」）
@@ -106,12 +105,15 @@ Page({
     const editId = this.data.editId
     api.get('/categories').then(d => {
       if (this._loadSequence !== sequence) return
-      const categories = d.list || d
-      const catIndex = options.categoryId ? categories.findIndex(c => String(c.id) === String(options.categoryId)) : this.data.catIndex
-      this.setData({ categories, catIndex, skillAvailable: categories.some(isSkillCategory), loading: !!editId })
+      const allCategories = d.list || d
+      const categories = allCategories.filter(category => !isSkillCategory(category))
+      const selectedId = options.categoryId || this.data.categories[this.data.catIndex]?.id
+      const catIndex = categories.findIndex(category => String(category.id) === String(selectedId))
+      this.setData({ categories, catIndex, loading: !!editId })
       if (editId) {
         return api.get(`/products/${editId}`).then(p => {
           if (this._loadSequence !== sequence || this.data.editId !== editId) return
+          const editCategories = allCategories.filter(category => !isSkillCategory(category) || String(category.id) === String(p.categoryId))
           // condLevel 接口回枚举名字符串（NEW/LIKE_NEW/…）；condLevelText 不存在时按枚举名反查中文
           const condName = p.condLevel || ''
           let condIndex = this.data.condLevels.indexOf(p.condLevelText || '')
@@ -124,7 +126,8 @@ Page({
             images: imgs,
             title: p.title,
             description: p.description,
-            catIndex: categories.findIndex(c => String(c.id) === String(p.categoryId)),
+            categories: editCategories,
+            catIndex: editCategories.findIndex(category => String(category.id) === String(p.categoryId)),
             condIndex: Math.max(0, condIndex),
             deliveryType: p.deliveryType || 'MEET',
             meetPlace: p.meetPlace || '',

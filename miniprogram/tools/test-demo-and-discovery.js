@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
+const { join } = require('node:path')
 const test = require('node:test')
 
 const configPath = require.resolve('../utils/config')
@@ -97,7 +99,7 @@ test('普通编译以及真机和体验版误带演示参数时沿用原服务',
   }
 })
 
-test('技能筛选第一页无命中时可继续翻页，并可直达技能表单', async () => {
+test('技能筛选第一页无命中时可继续翻页', async () => {
   const { calls } = start({
     query: { demo: '1' },
     respond: (path, params) => path === '/wanted' ? (
@@ -117,8 +119,7 @@ test('技能筛选第一页无命中时可继续翻页，并可直达技能表�
   await new Promise(setImmediate)
   assert.equal(wanted.data.list[0].id, '2')
   assert.equal(wanted.data.hasMore, false)
-  wanted.goPublish()
-  assert.match(calls.at(-1).url, /publish-wanted\/index\?choose=1&kind=skill/)
+  assert.equal(calls.at(-1).url.searchParams.get('cursor'), 'next')
 })
 
 test('搜索无结果后的发布入口保留关键词和分类', async () => {
@@ -130,4 +131,78 @@ test('搜索无结果后的发布入口保留关键词和分类', async () => {
   assert.equal(transfer.pathname, '/pages/publish-wanted/index')
   assert.equal(transfer.searchParams.get('kw'), '投影仪 & 幕布')
   assert.equal(transfer.searchParams.get('categoryId'), '1')
+})
+
+test('找同学从筛选开始，缺少技能分类时仍可从发布页打开技能表单', async () => {
+  const { calls } = start({ respond: path => path === '/categories' ? [{ id: 2, name: '教材' }] : {} })
+  const publishMarkup = readFileSync(join(__dirname, '../pages/publish/index.wxml'), 'utf8')
+  const wantedMarkup = readFileSync(join(__dirname, '../pages/wanted/index.wxml'), 'utf8')
+  assert.match(publishMarkup, /<button class="publish-choice"[^>]*data-kind="skill"/)
+  assert.match(wantedMarkup, /^<view[^>]*\bclass="page has-tabbar wanted-page">\s*<view class="wanted-types"/)
+  assert.doesNotMatch(wantedMarkup, /bindtap="goPublish"|发需求/)
+  assert.match(wantedMarkup, /底部「发布」/)
+  assert.doesNotMatch(wantedMarkup, /skillAvailable/)
+
+  const publish = page('../pages/publish/index')
+  publish.openWantedForm({ currentTarget: { dataset: { kind: 'skill' } } })
+  const form = page('../pages/publish-wanted/index')
+  form.onLoad(Object.fromEntries(new URL(calls.at(-1).url, 'http://127.0.0.1').searchParams))
+  await new Promise(setImmediate)
+  assert.equal(form.data.allowKindChoice, false)
+  assert.equal(form.data.skill, true)
+  assert.deepEqual(form.data.categories, [])
+  assert.equal(form.data.categoryError, false)
+
+  const generalForm = page('../pages/publish-wanted/index')
+  generalForm.onLoad({ choose: '1' })
+  await new Promise(setImmediate)
+  assert.equal(generalForm.data.allowKindChoice, true)
+  generalForm.onKind({ currentTarget: { dataset: { kind: 'skill' } } })
+  assert.equal(generalForm.data.skill, true)
+  assert.deepEqual(generalForm.data.categories, [])
+})
+
+test('发布页的三个入口默认样式相同，按下时使用相同反馈并打开对应表单', () => {
+  const { calls } = start()
+  const markup = readFileSync(join(__dirname, '../pages/publish/index.wxml'), 'utf8')
+  const choices = markup.match(/<button class="publish-choice[^>]*>/g) || []
+  assert.equal(choices.length, 3)
+  for (const choice of choices) {
+    assert.ok(choice.includes('class="publish-choice"'))
+    assert.ok(choice.includes('hover-class="publish-choice-pressed"'))
+  }
+
+  const publish = page('../pages/publish/index')
+  assert.equal(publish.data.formOpen, false)
+  for (const kind of ['item', 'skill']) {
+    publish.openWantedForm({ currentTarget: { dataset: { kind } } })
+    assert.equal(calls.at(-1).url, `/pages/publish-wanted/index?kind=${kind}`)
+  }
+  publish.setData({ categories: [{ id: 2, name: '教材' }] })
+  publish.openProductForm()
+  assert.equal(publish.data.formOpen, true)
+})
+
+test('本地联调的技能分类进入需求表单，闲置发布和普通搜索只列物品分类', async () => {
+  const catalog = [{ id: 2, name: '教材' }, { id: 11, name: '视频剪辑' }, { id: 12, name: 'PPT 排版' }]
+  start({ respond: path => {
+    if (path === '/categories') return catalog
+    if (path === '/products/40') return { categoryId: 11, title: '旧数据', price: 30 }
+    return {}
+  } })
+  const form = page('../pages/publish-wanted/index')
+  const publish = page('../pages/publish/index')
+  const search = page('../pages/search/index')
+  form.onLoad({ kind: 'skill', categoryId: '12', choose: '1' })
+  publish.onLoad()
+  search.onLoad()
+  await new Promise(setImmediate)
+  assert.deepEqual(form.data.categories, catalog.slice(1))
+  assert.equal(form.data.catIndex, 1)
+  assert.deepEqual(publish.data.categories, catalog.slice(0, 1))
+  assert.deepEqual(search.data.categories.map(item => item.name), ['全部分类', '教材'])
+
+  publish.onLoad({ id: '40' })
+  await new Promise(setImmediate)
+  assert.equal(publish.data.categories[publish.data.catIndex].id, 11)
 })

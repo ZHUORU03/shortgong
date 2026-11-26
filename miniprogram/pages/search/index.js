@@ -1,5 +1,6 @@
 const { api, imgUrl } = require('../../utils/request')
 const { ROUTES } = require('../../utils/order-route')
+const { isSkillCategory } = require('../../utils/wanted-category')
 const fmt = require('../../utils/fmt')
 
 const HISTORY_KEY = 'mk_search_history'
@@ -54,7 +55,8 @@ Page({
     const categoryId = /^\d+$/.test(String(options.categoryId || '')) ? String(options.categoryId) : ''
     this.setData({ kw, categoryId, history: Array.isArray(history) ? history : [] })
     api.get('/categories').then(data => {
-      const categories = [ALL_CATEGORY, ...(data.list || data)]
+      const itemCategories = (data.list || data).filter(category => !isSkillCategory(category) || String(category.id) === this.data.categoryId)
+      const categories = [ALL_CATEGORY, ...itemCategories]
       const categoryIndex = Math.max(0, categories.findIndex(cat => String(cat.id) === this.data.categoryId))
       this.setData({ categories, categoryIndex })
     }).catch(() => {})
