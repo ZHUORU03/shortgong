@@ -1,0 +1,32 @@
+@import "../profile/account-surface.wxss";
+
+.login-page { padding-top: 24rpx; padding-bottom: calc(44rpx + env(safe-area-inset-bottom)); }
+.login-brand {
+  padding: 30rpx 24rpx;
+  border-radius: 22rpx;
+  background: var(--brand-paper-yellow);
+  color: var(--primary);
+  text-align: center;
+}
+
+.login-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 112rpx;
+  height: 112rpx;
+  margin: 0 auto 14rpx;
+  background: var(--card);
+  border-radius: 20rpx;
+}
+
+.login-logo-image { width: 88rpx; height: 88rpx; }
+.login-wordmark { font-size: 46rpx; font-weight: 820; line-height: 1.15; }
+.login-tagline { margin-top: 10rpx; font-size: 27rpx; font-weight: 680; }
+.login-card { margin-top: 24rpx; padding: 26rpx 22rpx 18rpx; }
+.login-card .account-note { margin-top: 10rpx; }
+.login-page .login-main { margin-top: 24rpx; }
+.login-page .login-main, .login-page .login-cancel { width: 100%; }
+.phone-footer { text-align: center; }
+.login-agreement { margin: 20rpx 4rpx 0; text-align: center; color: var(--hint); font-size: 23rpx; }
+.login-legal-link { color: var(--primary); font-weight: 600; }

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>小短弓 · 小程序设计原型</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./prototype.js" defer></script>
+</head>
+<body>
+  <main class="studio" aria-label="小短弓设计预览">
+    <aside class="board">
+      <div class="board-brand"><img src="./assets/logo.webp" alt="">小短弓</div>
+      <h1>拉满小短弓，<br>亮出你的本事</h1>
+      <p>同校的闲置、技能和需求，在这里碰个面。</p>
+      <img class="board-art" src="./assets/hero.webp" alt="一个同学举起剪辑用的电脑，另一个同学抱着闲置课本">
+      <div class="board-foot"><span>小程序交互原型 · 演示数据</span><a href="./style-guide.html">查看设计规范 ›</a></div>
+    </aside>
+    <section class="app" aria-label="小短弓小程序原型">
+      <div class="app-view" id="app-view"></div>
+      <nav id="tabs" class="tabs" aria-label="小程序导航"></nav>
+      <dialog id="panel" class="panel" aria-labelledby="panel-title"></dialog>
+      <div class="toast" id="toast" role="status" hidden></div>
+    </section>
+  </main>
+</body>
+</html>

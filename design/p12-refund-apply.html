@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P12 申请退款 · 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+.tip{display:flex;gap:8px;background:var(--warn-soft);border-radius:var(--r-sm);padding:12px;margin-bottom:14px;}
+.tip svg{width:15px;height:15px;flex:none;margin-top:1px;fill:none;stroke:var(--warn);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.tip p{margin:0;font-size:11px;line-height:1.6;color:var(--warn);}
+.reason{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;position:relative;}
+.reason + .reason::before{content:"";position:absolute;left:14px;right:0;top:0;height:1px;background:var(--line);}
+.reason span{font-size:14px;}
+.radio{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line-strong);flex:none;display:flex;align-items:center;justify-content:center;}
+.radio.on{box-shadow:none;background:var(--primary);}
+.radio.on::after{content:"";width:7px;height:7px;border-radius:50%;background:#fff;}
+.addimg{width:74px;height:74px;border-radius:var(--r-sm);background:#fff;border:1px dashed var(--line-strong);color:var(--hint);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;}
+.addimg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="sb"><span>9:41</span>
+      <span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat" style="background:var(--ink)"></i></span>
+    </div>
+
+    <div class="nav">
+      <div class="nav-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="nav-title">申请退款</div>
+      <div class="nav-right"></div>
+    </div>
+
+    <div class="content">
+      <div class="tip">
+        <svg viewBox="0 0 24 24"><path d="M12 8v6"/><circle cx="12" cy="17.5" r=".8" fill="#BA7517" stroke="none"/><circle cx="12" cy="12" r="9"/></svg>
+        <p>卖家需在约定时限内完成交付，超时可全额退款，卖家同意后原路退回。</p>
+      </div>
+
+      <div class="sect" style="margin-top:4px"><b class="h3">退款原因</b><span class="hint" style="font-size:11px">必选</span></div>
+      <div class="list">
+        <div class="reason"><span class="flex1">卖家未按约定时间交付</span><span class="radio on"></span></div>
+        <div class="reason"><span class="flex1">商品与描述不符</span><span class="radio"></span></div>
+        <div class="reason"><span class="flex1">商品有损坏</span><span class="radio"></span></div>
+        <div class="reason"><span class="flex1">我不想要了</span><span class="radio"></span></div>
+        <div class="reason"><span class="flex1">其他原因</span><span class="radio"></span></div>
+      </div>
+
+      <div class="sect"><b class="h3">补充说明</b><span class="hint" style="font-size:11px">选填</span></div>
+      <div class="card" style="padding:14px">
+        <textarea class="textarea" rows="3" placeholder="说清楚情况，有助于更快处理"></textarea>
+        <div class="counter">0/200</div>
+      </div>
+
+      <div class="sect"><b class="h3">凭证</b><span class="hint" style="font-size:11px">选填，最多 3 张</span></div>
+      <div class="addimg">
+        <svg viewBox="0 0 24 24"><path d="M12 6v12"/><path d="M6 12h12"/></svg>
+        <span>添加</span>
+      </div>
+
+      <div class="sect"><b class="h3">退款金额</b></div>
+      <div class="card" style="padding:8px 14px 14px">
+        <div class="kv"><span>商品金额</span><b>¥1,980.00</b></div>
+        <div class="kv"><span>平台服务费</span><b>¥0.00 <span class="hint">订单未完成，不收取</span></b></div>
+        <div class="kv total"><span>原路退回</span><b class="price" style="font-size:18px;color:var(--danger)">¥1,980.00</b></div>
+      </div>
+
+      <div class="card mt12" style="padding:14px">
+        <p class="hint" style="line-height:1.7">提交后卖家有 48 小时处理。卖家拒绝或超时不处理，可申请平台介入，客服会在 1 个工作日内给出结论。退款成功后订单关闭，商品回到在售。</p>
+      </div>
+    </div>
+
+    <div class="actionbar">
+      <button class="btn block">提交退款申请</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

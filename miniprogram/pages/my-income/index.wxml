@@ -1,0 +1,85 @@
+<view class="page">
+  <!-- 游客态：不请求鉴权接口，引导登录（2026-10-27 三轮修复） -->
+  <view wx:if="{{guest}}" class="empty">
+    <view class="mk-icon icon-wallet empty-ic"></view>
+    <view class="main">登录后查看结算</view>
+    <view class="sub">卖出商品后，结算单会出现在这里</view>
+    <button class="btn btn-sm empty-btn" bindtap="onLoginTap">去登录</button>
+  </view>
+
+  <block wx:else>
+  <!-- 汇总卡（D5 口径收敛）：Summary 契约 = totalArrived / pendingAmount / waitConfirmCount。
+       三块各答一个用户问题：多少钱已到手 / 多少在等确认 / 多少在路上，不出现平台视角指标 -->
+  <view class="sum card" wx:if="{{summary}}">
+    <view class="sum-main">
+      <view class="sum-label">已到账</view>
+      <view class="sum-num">¥{{summary.totalArrived}}</view>
+      <view class="sum-note">查看每笔货款的转账进度和结算明细</view>
+    </view>
+    <view class="sum-side">
+      <view class="sum-item" bindtap="goWaitConfirm">
+        <text class="v">{{summary.waitConfirmCount || 0}}</text><text class="t">待确认收款</text>
+      </view>
+      <view class="sum-item"><text class="v">¥{{summary.pendingAmount}}</text><text class="t">待到账</text></view>
+    </view>
+  </view>
+
+  <!-- 收款授权（免确认收款）：未授权时每笔货款都要卖家手动确认，超时微信会关单退款 -->
+  <view wx:if="{{auth && auth.enabled}}" class="auth-card card">
+    <view class="auth-main">
+      <view class="auth-title">收款授权{{auth.status === 2 ? '已开启' : (auth.status === 1 ? '处理中' : '未开启')}}</view>
+      <view class="auth-sub">{{auth.status === 2 ? '成交后货款会自动转入微信零钱' : '开启后货款自动到账，无需逐笔确认'}}</view>
+    </view>
+    <view wx:if="{{auth.status !== 2}}" class="btn btn-sm auth-btn" bindtap="onAuthorizeTap">{{auth.status === 1 ? '继续授权' : '去授权'}}</view>
+  </view>
+
+  <!-- 状态筛选（p17 chips）：待确认 / 待结算 / 已到账 -->
+  <scroll-view scroll-x class="chips-scroll" enhanced show-scrollbar="{{false}}">
+    <view class="chips inc-chips">
+      <view wx:for="{{filters}}" wx:key="key"
+            class="chip {{filterKey === item.key ? 'on' : ''}}"
+            data-key="{{item.key}}" bindtap="onFilter">{{item.label}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- 确认收款提示（p17 .notice；E3 转账链路未打通，不承诺 24h 到零钱，
+       只写平台真实行为：确认后结算、超时平台会重新发起） -->
+  <view wx:if="{{summary && summary.waitConfirmCount > 0}}" class="notice">
+    <text class="notice-icon">!</text>
+    <text class="notice-text">有 {{summary.waitConfirmCount}} 笔转账待你确认。请尽快点「去确认收款」，确认后钱才开始结算；超时未确认平台会重新发起转账，连续失败可联系客服。</text>
+  </view>
+
+  <view wx:if="{{loading}}">
+    <view class="skeleton" style="height:200rpx;margin-top:20rpx"></view>
+    <view class="skeleton" style="height:200rpx;margin-top:20rpx"></view>
+  </view>
+
+  <block wx:else>
+    <view wx:for="{{list}}" wx:key="id" class="bcard">
+      <view class="bhead">
+        <text class="bno">{{item.billNo}}</text>
+        <text class="tag {{item.statusCls}}">{{item.statusText}}</text>
+      </view>
+      <view class="btitle">{{item.productTitle}}</view>
+      <!-- 卖家侧：金额 + 算式（§10.1） -->
+      <view class="bcalc">
+        标价 ¥{{item.totalText}} − 服务费 ¥{{item.feeText}} = <text class="bmoney">到手 ¥{{item.amountText}}</text>
+      </view>
+      <view class="bfoot">
+        <text class="btime">{{item.timeText}}</text>
+        <view wx:if="{{item.status === 'WAIT_CONFIRM'}}" class="btn sm" data-bill="{{item.billNo}}" catchtap="onConfirm">去确认收款</view>
+        <view wx:elif="{{item.status === 'TRANSFERING' || item.status === 'RETRYING'}}" class="lo-btn" data-bill="{{item.billNo}}" catchtap="onSync">刷新状态</view>
+      </view>
+    </view>
+
+    <view wx:if="{{!list.length}}" class="empty">
+      <view class="mk-icon icon-wallet empty-ic"></view>
+      <view class="main">{{filterKey ? '该状态下暂无结算单' : '还没有结算记录'}}</view>
+      <view class="sub">卖出商品后，结算单会出现在这里</view>
+    </view>
+
+    <view wx:if="{{!hasMore && list.length}}" class="fee-foot">没有更多结算单了</view>
+
+  </block>
+  </block>
+</view>

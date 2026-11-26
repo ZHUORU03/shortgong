@@ -1,0 +1,37 @@
+<view class="page account-page agreement-page">
+  <view class="doc">
+    <view class="agreement-head">
+      <image src="/assets/xiaoduangong/logo.png" class="agreement-logo" mode="aspectFit" aria-hidden="true" />
+      <view class="h1">小短弓用户协议与隐私指引</view>
+      <view class="meta">版本 {{version}} · 生效日 2026-10-26</view>
+    </view>
+
+    <view class="h2">一、我们收集什么</view>
+    <view class="p">为提供校园二手交易服务，我们仅收集以下必要信息：</view>
+    <view class="li">1. 微信登录凭证（openid）：用于账号识别，不涉及您的微信密码；</view>
+    <view class="li">2. 您主动填写的昵称与头像：用于商品页与聊天展示；</view>
+    <view class="li">3. 您发布的商品信息与图片；</view>
+    <view class="li">4. 订单中您主动填写的联系称呼与电话：仅订单双方可见，展示时脱敏（138 **** 0000），订单结束 30 天后转为客服查询；</view>
+    <view class="li">5. 相册权限：仅在你主动选择图片上传时使用（发布商品、交付凭证、退款凭证）。</view>
+
+    <view class="h2">二、我们如何使用</view>
+    <view class="p">上述信息仅用于：账号登录、商品交易撮合、订单履约与售后、降价与求购提醒（在你授权订阅消息额度内推送）。我们不会：向第三方出售你的信息、将你的联系方式展示给订单无关人员、用你的信息做广告画像。</view>
+
+    <view class="h2">三、你的权利</view>
+    <view class="li">· 随时在「设置」中退出登录；</view>
+    <view class="li">· 注销账号：发布商品下架删除、订单记录匿名化（入口：设置 → 注销账号）；</view>
+    <view class="li">· 注销前如有未完成订单或退款，需先处理完毕。</view>
+
+    <view class="h2">四、交易规则要点</view>
+    <view class="li">· 平台服务费由卖家承担（标价的 2%，最低 0.5 元），买家实付 = 商品标价；</view>
+    <view class="li">· 退款为全额退款（含服务费部分退还卖家不收取）；</view>
+    <view class="li">· 交易纠纷可申请平台仲裁，仲裁结果为最终结果；</view>
+    <view class="li">· 求购信息不产生订单、不涉及资金。</view>
+
+    <view class="h2">五、学籍说明</view>
+    <view class="p">平台展示的「学生」身份为用户自行选择学校，平台未接入校园卡或学信网核验。请交易时注意核实对方身份。</view>
+
+    <view class="h2">六、联系我们</view>
+    <view class="p">小程序内「设置 → 联系客服」，或发送邮件至客服邮箱。</view>
+  </view>
+</view>

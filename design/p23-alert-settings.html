@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P23 提醒设置 · 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+.sw{width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:.2s;}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,33,28,.18);transition:.2s;}
+.sw.on{background:var(--primary);}
+.sw.on::after{left:21px;}
+.rowsw{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;position:relative;}
+.rowsw + .rowsw::before{content:"";position:absolute;left:14px;right:0;top:0;height:1px;background:var(--line);}
+.rowsw .txt{flex:1;}
+.rowsw .txt b{font-size:14px;font-weight:400;display:block;}
+.rowsw .txt span{font-size:11px;color:var(--hint);display:block;margin-top:2px;line-height:1.5;}
+.kw{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px;background:#fff;}
+.kw .chip{font-size:12px;padding:6px 10px;background:var(--soft);color:var(--primary-deep);box-shadow:none;}
+.kw .chip.add{background:#fff;color:var(--sub);box-shadow:inset 0 0 0 1px var(--line-strong);}
+.sub{padding:0 14px 14px;background:#fff;}
+.sub p{margin:0;font-size:11px;color:var(--hint);line-height:1.6;}
+.quiet{display:flex;align-items:center;justify-content:space-between;padding:14px;background:#fff;}
+.quiet .v{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;}
+.quota{background:var(--soft-2);border-radius:var(--r);padding:13px 14px;margin-top:12px;}
+.quota b{font-size:13px;font-weight:500;color:var(--primary-deep);}
+.quota p{margin:6px 0 0;font-size:11px;line-height:1.65;color:var(--sub);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="sb"><span>9:41</span>
+      <span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat" style="background:var(--ink)"></i></span>
+    </div>
+
+    <div class="nav">
+      <div class="nav-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="nav-title">提醒设置</div>
+      <div class="nav-right"></div>
+    </div>
+
+    <div class="content">
+      <div class="card" style="padding:14px;display:flex;align-items:center;gap:12px">
+        <div class="flex1">
+          <b style="font-size:14px;font-weight:500">开启提醒</b>
+          <p class="hint mt4">关闭后不再收到任何订阅消息，站内消息仍会保留</p>
+        </div>
+        <span class="sw on"></span>
+      </div>
+
+      <div class="quota">
+        <div class="between">
+          <b>微信提醒额度</b>
+          <span class="tag tag-primary">去授权 +1</span>
+        </div>
+        <p>微信规定每条订阅消息都要你授权一次，授权一次可推送一条，平台不能预扣额度。点「去授权」立即攒一条推送额度；额度用完时只发站内消息。</p>
+      </div>
+
+      <div class="sect"><b class="h3">订阅内容</b><span class="hint" style="font-size:11px">只推你勾选的</span></div>
+      <div class="list">
+        <div class="rowsw">
+          <div class="txt"><b>关键词上新</b><span>本校新发布匹配你关键词的商品</span></div>
+          <span class="sw on"></span>
+        </div>
+      </div>
+      <div class="card mt8" style="padding-top:12px">
+        <p class="hint" style="padding:0 14px;margin:0 0 8px">我的关键词（3/10）</p>
+        <div class="kw">
+          <span class="chip">机械键盘</span>
+          <span class="chip">Kindle</span>
+          <span class="chip">羽毛球拍</span>
+          <span class="chip add">+ 添加</span>
+        </div>
+      </div>
+
+      <div class="list mt8">
+        <div class="rowsw">
+          <div class="txt"><b>分类上新</b><span>教材、数码</span></div>
+          <span class="sw on"></span>
+        </div>
+      </div>
+
+      <div class="sect"><b class="h3">免打扰</b></div>
+      <div class="card" style="overflow:hidden">
+        <div class="quiet">
+          <span style="font-size:14px">夜间不推送</span>
+          <span class="v">22:00 – 08:00</span>
+        </div>
+        <hr class="divider"/>
+        <div class="quiet">
+          <span style="font-size:14px">每日上限</span>
+          <span class="v">最多 3 条</span>
+        </div>
+      </div>
+
+      <div class="card mt12" style="padding:14px">
+        <p class="hint" style="line-height:1.7">同一商品 24 小时内最多提醒 1 次；连续 3 条没点开，我们会自动降频。关掉这个页面不代表彻底关闭——微信里还能单独关订阅，两边都会生效。</p>
+      </div>
+
+      <p class="hint" style="text-align:center;margin:20px 0 0">修改后自动保存</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

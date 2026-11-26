@@ -1,0 +1,7 @@
+<view class="page category-entry">
+  <view wx:if="{{error}}" class="empty">
+    <text class="empty-title">暂时无法打开闲置列表</text>
+    <button class="btn btn-sm empty-btn" bindtap="openBrowse">重试</button>
+  </view>
+  <text wx:else class="category-loading">正在打开闲置列表…</text>
+</view>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P01 选择学校 · 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+.wrap-h{padding:8px 0 0;}
+.wrap-h h1{font-size:24px;font-weight:500;line-height:1.35;margin:0;}
+.wrap-h p{font-size:12px;color:var(--sub);line-height:1.6;margin:8px 0 0;}
+.near{display:flex;align-items:center;gap:12px;background:#fff;border-radius:var(--r);padding:14px;margin-top:16px;}
+.near .badge{width:36px;height:36px;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none;}
+.near .badge svg{width:19px;height:19px;fill:none;stroke:var(--primary-deep);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.near .use{flex:none;font-size:12px;color:#fff;background:var(--primary);border-radius:999px;padding:7px 13px;}
+.sch{display:flex;align-items:center;gap:12px;padding:13px 14px;background:#fff;position:relative;}
+.sch + .sch::before{content:"";position:absolute;left:60px;right:0;top:0;height:1px;background:var(--line);}
+.sch .ini{width:34px;height:34px;border-radius:10px;background:var(--soft);color:var(--primary-deep);font-size:12px;display:flex;align-items:center;justify-content:center;flex:none;}
+.sch .txt{flex:1;}
+.sch .txt b{font-size:14px;font-weight:400;display:block;}
+.sch .txt span{font-size:11px;color:var(--hint);display:block;margin-top:2px;}
+.prov{display:flex;align-items:center;gap:8px;margin:18px 0 8px;}
+.prov b{font-size:12px;font-weight:500;color:var(--sub);letter-spacing:.06em;}
+.prov span{font-size:11px;color:var(--hint);}
+.more{text-align:center;font-size:12px;color:var(--primary-deep);padding:14px 0 0;}
+.agree{flex:none;display:flex;gap:10px;align-items:flex-start;padding:12px 16px 22px;background:#fff;border-top:1px solid var(--line);}
+.agree .cb{width:18px;height:18px;flex:none;margin-top:1px;border-radius:5px;background:var(--primary);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;}
+.agree p{margin:0;font-size:11px;line-height:1.6;color:var(--hint);}
+.agree p b{font-weight:400;color:var(--primary-deep);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="sb"><span>9:41</span>
+      <span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat" style="background:var(--ink)"></i></span>
+    </div>
+
+    <div class="content">
+      <div class="wrap-h">
+        <h1>先选你的学校</h1>
+        <p>你只会看到本校同学发布的闲置。选错也没关系，之后可以在「我的 - 设置」里切换。</p>
+      </div>
+
+      <div class="searchpill mt16">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span>搜索学校名称</span>
+      </div>
+
+      <div class="near">
+        <span class="badge">
+          <svg viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        </span>
+        <div class="flex1">
+          <div style="font-size:14px">北京大学</div>
+          <p class="hint mt4">热门推荐 · 根据本校同学活跃度</p>
+        </div>
+        <span class="use">进入</span>
+      </div>
+
+      <div class="prov"><b>北京 · 热门</b><span>共 12 所</span></div>
+      <div class="list">
+        <div class="sch">
+          <span class="ini">北大</span>
+          <div class="txt"><b>北京大学</b><span>在售 128 件 · 北京市</span></div>
+          <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </div>
+        <div class="sch">
+          <span class="ini">清华</span>
+          <div class="txt"><b>清华大学</b><span>在售 96 件 · 北京市</span></div>
+          <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </div>
+        <div class="sch">
+          <span class="ini">人大</span>
+          <div class="txt"><b>中国人民大学</b><span>在售 74 件 · 北京市</span></div>
+          <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </div>
+        <div class="sch">
+          <span class="ini">北航</span>
+          <div class="txt"><b>北京航空航天大学</b><span>在售 61 件 · 北京市</span></div>
+          <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+
+      <div class="prov"><b>上海 · 热门</b><span>共 9 所</span></div>
+      <div class="list">
+        <div class="sch">
+          <span class="ini">复旦</span>
+          <div class="txt"><b>复旦大学</b><span>在售 83 件 · 上海市</span></div>
+          <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </div>
+        <div class="sch">
+          <span class="ini">上交</span>
+          <div class="txt"><b>上海交通大学</b><span>在售 77 件 · 上海市</span></div>
+          <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+
+      <p class="more">查看全部学校 ›</p>
+      <p class="hint" style="text-align:center;margin:16px 0 0">没找到你的学校？加客服微信 campus_market，我们 3 个工作日内开通</p>
+    </div>
+
+    <div class="agree">
+      <span class="cb">✓</span>
+      <p>我已阅读并同意 <b>《用户协议》</b> 与 <b>《隐私政策》</b>，同意平台在交易范围内使用我的手机号与学校信息</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

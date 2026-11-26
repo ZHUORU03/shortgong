@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P24 全局状态规范 · 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+body{background:#ECEEF1;}
+.wrap{max-width:1080px;margin:0 auto;padding:44px 40px 80px;}
+h1{font-size:22px;font-weight:500;margin:0 0 10px;}
+.lead{font-size:13px;line-height:1.75;color:var(--sub);max-width:760px;margin:0;}
+h2{font-size:14px;font-weight:500;margin:34px 0 4px;color:var(--ink);}
+h2 em{font-style:normal;font-size:12px;font-weight:400;color:var(--sub);margin-left:8px;}
+.note{font-size:12px;color:var(--sub);margin:0 0 14px;line-height:1.7;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;}
+.demo{background:var(--bg);border-radius:16px;padding:0;overflow:hidden;box-shadow:0 8px 22px rgba(16,24,32,.07);}
+.demo .inner{padding:2px 16px 18px;}
+.tagline{display:inline-block;font-size:10px;color:var(--sub);background:#fff;border-radius:999px;padding:4px 9px;margin:14px 0 0 16px;}
+.empty{padding:38px 16px;text-align:center;}
+.empty svg{width:48px;height:48px;fill:none;stroke:var(--hint);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.65;}
+.empty p{margin:12px 0 4px;font-size:14px;color:var(--ink);}
+.empty span{font-size:12px;color:var(--hint);display:block;line-height:1.6;}
+.empty .btn{margin-top:16px;height:38px;font-size:13px;border-radius:10px;padding:0 18px;}
+.sk{background:var(--soft-2);border-radius:10px;animation:breathe 1.4s ease-in-out infinite;}
+.skrow{display:flex;gap:10px;align-items:center;padding:10px 0;}
+.skrow .t{flex:1;}
+.err{padding:34px 16px;text-align:center;}
+.err svg{width:46px;height:46px;fill:none;stroke:var(--hint);stroke-width:1.2;stroke-linecap:round;}
+.err p{margin:12px 0 2px;font-size:14px;}
+.err span{font-size:12px;color:var(--hint);}
+.toastarea{background:var(--line-strong);border-radius:12px;height:150px;position:relative;margin:0 16px;}
+.toastarea .toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,33,28,.86);color:#fff;font-size:13px;padding:11px 18px;border-radius:10px;}
+.toastarea .toast.err{background:rgba(20,33,28,.9);border-left:3px solid var(--danger);text-align:left;}
+.foot{margin-top:36px;padding-top:16px;border-top:1px solid rgba(0,0,0,.08);font-size:12px;color:var(--sub);line-height:1.9;}
+.sheet.s{position:static;border-radius:14px;box-shadow:none;padding:16px 14px 14px;}
+.sheet.s h4{font-size:15px;}
+.sheet.s .note{margin:6px 0 14px;text-align:center;font-size:12px;color:var(--sub);line-height:1.6;}
+.sheet.s .note b{color:var(--danger);font-weight:500;}
+.sheet.s .btn{height:44px;font-size:14px;}
+.loading-demo{background:var(--bg);border-radius:12px;padding:16px;}
+.loading-demo .btn{width:100%;}
+.btn.load{background:#FFB49A;color:#fff;}
+.btn.load i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>全局状态规范</h1>
+  <p class="lead">这四类状态不属于某一页，而是全站复用。编码时按这里的结构实现一次，各页直接调用，避免每页各写一套。</p>
+
+  <h2>1 空态<em>没有数据时，给一句人话 + 一个出口</em></h2>
+  <p class="note">规范：图标 48px（60% 透明线性）+ 主文案 14px + 副文案 12px + 最多 2 个动作；不写段子、不用插画。</p>
+  <div class="grid">
+    <div class="demo">
+      <span class="tagline">订单 · 买家</span>
+      <div class="inner">
+        <div class="empty">
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M8 6V4h8v2"/><path d="M3 11h18"/></svg>
+          <p>还没有买过东西</p>
+          <span>看看本校同学在卖什么，<br/>下课顺路就能取</span>
+          <button class="btn">去逛逛</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <span class="tagline">收藏</span>
+      <div class="inner">
+        <div class="empty">
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>
+          <p>收藏夹是空的</p>
+          <span>看到喜欢的先收藏，<br/>降价会第一时间提醒你</span>
+          <button class="btn ghost">去逛逛</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <span class="tagline">搜索无结果</span>
+      <div class="inner">
+        <div class="empty">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+          <p>本校没有「胶片相机」</p>
+          <span>试试更短的词，或发一条求购<br/>让有货的同学找你</span>
+          <button class="btn">发布求购</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <span class="tagline">消息</span>
+      <div class="inner">
+        <div class="empty">
+          <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>
+          <p>暂时没有新消息</p>
+          <span>交易提醒、降价比价、<br/>求购回应都会出现在这里</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>2 加载态<em>骨架屏，不整页转圈</em></h2>
+  <p class="note">骨架块尺寸必须与真实内容一致（缩略图 72×72、标题两行、价格一行），避免加载完成时跳动。</p>
+  <div class="grid">
+    <div class="demo">
+      <span class="tagline">订单列表骨架</span>
+      <div class="inner" style="padding-top:12px">
+        <div class="skrow">
+          <div class="sk" style="width:72px;height:72px;border-radius:10px"></div>
+          <div class="t">
+            <div class="sk" style="height:12px;width:82%"></div>
+            <div class="sk mt8" style="height:12px;width:56%"></div>
+            <div class="sk mt8" style="height:14px;width:34%"></div>
+          </div>
+        </div>
+        <div class="skrow">
+          <div class="sk" style="width:72px;height:72px;border-radius:10px"></div>
+          <div class="t">
+            <div class="sk" style="height:12px;width:70%"></div>
+            <div class="sk mt8" style="height:12px;width:48%"></div>
+            <div class="sk mt8" style="height:14px;width:28%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <span class="tagline">首页瀑布骨架</span>
+      <div class="inner" style="padding-top:12px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><div class="sk" style="height:110px;border-radius:12px"></div><div class="sk mt8" style="height:12px"></div><div class="sk mt8" style="height:12px;width:60%"></div></div>
+          <div><div class="sk" style="height:110px;border-radius:12px"></div><div class="sk mt8" style="height:12px"></div><div class="sk mt8" style="height:12px;width:60%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>3 错误态<em>只说人话，并给重试</em></h2>
+  <p class="note">不暴露「500」「timeout」「null」等技术信息；网络错误统一文案，服务端异常提示可稍后重试。</p>
+  <div class="grid">
+    <div class="demo">
+      <span class="tagline">列表加载失败</span>
+      <div class="inner">
+        <div class="err">
+          <svg viewBox="0 0 24 24"><path d="M12 3v10"/><circle cx="12" cy="18" r="1"/></svg>
+          <p>加载失败，请检查网络</p>
+          <span>刚才没连上服务器</span>
+          <button class="btn ghost" style="margin-top:14px;height:36px;font-size:13px">重试</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <span class="tagline">操作失败（Toast）</span>
+      <div class="inner" style="padding:12px 0 0">
+        <div class="toastarea">
+          <div class="toast err">该商品已被其他人买走</div>
+        </div>
+        <p class="note" style="margin:10px 16px 0">1.6s 自动消失，左侧 3px 红色标记。<br/>不弹窗、不阻断当前页面。</p>
+      </div>
+    </div>
+
+    <div class="demo">
+      <span class="tagline">操作成功（Toast）</span>
+      <div class="inner" style="padding:12px 0 0">
+        <div class="toastarea" style="background:#DCE9E3">
+          <div class="toast">已收藏</div>
+        </div>
+        <p class="note" style="margin:10px 16px 0">成功提示用中性深色，不用绿色块，<br/>避免抢戏。</p>
+      </div>
+    </div>
+
+    <div class="demo">
+      <span class="tagline">加载更多失败</span>
+      <div class="inner" style="padding:14px 16px 18px;text-align:center">
+        <p class="note" style="margin:0">刚才没连上服务器</p>
+        <p style="font-size:12px;color:var(--primary-deep);margin:8px 0 0">点此重试</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4 二次确认<em>不可逆的动作必须再问一次</em></h2>
+  <p class="note">凡是动钱的、关单的、删数据的，一律底部弹层二次确认，确认按钮用危险色；Toast 不能替代确认。文案要说清后果与金额，不说「确定要执行该操作吗」。</p>
+  <div class="grid">
+    <div class="demo">
+      <span class="tagline">确认收货（资金不可逆）</span>
+      <div class="inner" style="padding:12px 14px 18px">
+        <div class="sheet s">
+          <h4>确认收到「iPad Air 5」了吗？</h4>
+          <p class="note">确认后 <b>¥1,980.00</b> 立即结算给卖家且不能撤回</p>
+          <button class="btn block">已收到，确认收货</button>
+          <button class="btn ghost block" style="margin-top:8px">还没收到，去申请退款</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <span class="tagline">取消待付款订单</span>
+      <div class="inner" style="padding:12px 14px 18px">
+        <div class="sheet s">
+          <h4>取消这笔订单？</h4>
+          <p class="note">取消后商品会重新回到在售<br/>卖家可能已被别人买走</p>
+          <button class="btn block">确认取消订单</button>
+          <button class="btn ghost block" style="margin-top:8px">我再想想</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <span class="tagline">删除已下架商品</span>
+      <div class="inner" style="padding:12px 14px 18px">
+        <div class="sheet s">
+          <h4>删除「宿舍小台灯」？</h4>
+          <p class="note">删除后不能恢复，历史订单里的商品快照仍会保留</p>
+          <button class="btn block" style="background:#FCECEC;color:var(--danger)">确认删除</button>
+          <button class="btn ghost block" style="margin-top:8px">先留着</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <span class="tagline">提交中（防重复提交）</span>
+      <div class="inner" style="padding:12px 14px 18px">
+        <div class="loading-demo">
+          <button class="btn load block"><i></i>正在提交订单…</button>
+          <p class="note" style="margin:10px 0 0;text-align:center">按钮置灰 + 转圈，期间禁用点击；<br/>超时 8s 未回调则提示「结果待确认」并跳订单列表</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    规则来源：`document/design/design-contract.md` 第 6 节「状态规范」。<br/>
+    文案一律用用户能懂的说法：不出现「参数错误」「服务异常」这类系统语言；错误提示必须给出下一步动作（重试 / 返回 / 联系客服）。
+  </div>
+</div>
+</body>
+</html>

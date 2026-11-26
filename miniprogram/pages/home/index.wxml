@@ -1,0 +1,138 @@
+<view class="page page-flush has-tabbar home-page">
+  <view class="wrap">
+    <view class="home-head">
+      <view class="home-brand">
+        <image class="home-logo" src="/assets/xiaoduangong/logo.png" mode="aspectFit" />
+        <text>小短弓</text>
+        <text wx:if="{{demoMode}}" class="home-demo">演示</text>
+      </view>
+      <view class="home-head-actions">
+        <button class="home-control school-btn" bindtap="goSchool" aria-label="{{schoolName ? '切换学校，当前为' + schoolName : '选择学校'}}">
+          <text class="school-name">{{schoolName || '选择学校'}}</text>
+          <view class="mk-icon icon-down school-arrow"></view>
+        </button>
+        <button class="home-control notice-btn" bindtap="goMessages" aria-label="{{unread ? '通知，有未读' : '通知'}}">
+          <image class="notice-icon" src="/assets/xiaoduangong/bell.png" mode="aspectFit" />
+          <view wx:if="{{unread}}" class="notice-dot"></view>
+        </button>
+      </view>
+    </view>
+
+    <button class="home-control searchpill" bindtap="goSearch">
+      <image class="search-icon" src="/assets/xiaoduangong/search.png" mode="aspectFit" />
+      <text class="search-ph">搜本校闲置，如耳机、高数教材</text>
+    </button>
+
+    <view class="home-hero">
+      <view class="home-slogan">
+        <text>拉满小短弓，</text>
+        <text>亮出你的本事</text>
+      </view>
+      <image class="home-illustration" src="/assets/xiaoduangong/home-illustration.png" mode="aspectFit" />
+    </view>
+
+    <view class="sect-bar">
+      <text class="home-section-title">同学正在找</text>
+      <button class="home-control home-category" bindtap="goWanted">查看全部 ›</button>
+    </view>
+    <button class="home-control wantedbar" bindtap="goWantedPreview">
+      <view class="wantedbar-copy">
+        <text wx:if="{{wantedPreview.categoryName}}" class="wantedbar-meta">{{wantedPreview.categoryName}}{{wantedPreview.timeText ? ' · ' + wantedPreview.timeText : ''}}</text>
+        <text class="wantedbar-title">{{wantedPreview.title || '看看本校同学想找什么'}}</text>
+        <text wx:if="{{!wantedPreview}}" class="wantedbar-meta">{{wantedNewCount > 0 ? '本周新增 ' + wantedNewCount + ' 条需求' : '也可以发一条自己的需求'}}</text>
+      </view>
+      <text class="wantedbar-go">去看看 ›</text>
+    </button>
+
+    <view class="sect-bar">
+      <view>
+        <view class="home-section-title">本校闲置</view>
+        <view wx:if="{{onSaleCount > 0}}" class="home-section-meta">{{countText}} 件</view>
+      </view>
+      <view class="home-tools">
+        <button class="home-control home-category" bindtap="goAllCategory">全部分类</button>
+        <view class="sort-anchor">
+          <button class="home-control sect-sort" bindtap="onToggleSort" aria-label="{{'排序，当前为' + sortText}}">
+            <text>{{sortText}}</text>
+            <view class="mk-icon icon-down sort-arrow"></view>
+          </button>
+          <view wx:if="{{showSort}}" class="sort-pop">
+            <view
+              wx:for="{{sortOptions}}"
+              wx:key="*this"
+              class="sort-item {{sortIndex === index ? 'on' : ''}}"
+              data-index="{{index}}"
+              bindtap="onPickSort"
+            >
+              <text>{{item}}</text>
+              <view wx:if="{{sortIndex === index}}" class="mk-icon icon-check sort-check"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 排序弹层遮罩（关闭用） -->
+    <view wx:if="{{showSort}}" class="sort-mask" bindtap="onToggleSort"></view>
+
+    <!-- 骨架屏 -->
+    <view wx:if="{{loading}}" class="pgrid">
+      <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="pcard">
+        <view class="skeleton pthumb-skeleton"></view>
+        <view class="pbody">
+          <view class="skeleton skeleton-text" style="width:90%"></view>
+          <view class="skeleton skeleton-text" style="width:60%"></view>
+          <view class="skeleton skeleton-text" style="width:40%;margin-bottom:0"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 错误 -->
+    <view wx:elif="{{error}}" class="err-wrap">
+      <view class="mk-icon icon-refresh err-icon"></view>
+      <text class="err-text">加载失败了，检查下网络</text>
+      <view class="btn btn-soft btn-sm" bindtap="onRetry">重新加载</view>
+    </view>
+
+    <!-- 商品流 -->
+    <block wx:else>
+      <view wx:if="{{products.length}}" class="pgrid">
+        <view
+          wx:for="{{products}}"
+          wx:key="id"
+          class="pcard tap"
+          data-id="{{item.id}}"
+          bindtap="goDetail"
+        >
+          <view class="thumb-box pthumb">
+            <image class="thumb-img" src="{{item.cover}}" mode="aspectFill" lazy-load />
+            <view wx:if="{{item.condText}}" class="pthumb-cond">{{item.condText}}</view>
+            <view wx:if="{{item.isFavorite}}" class="pthumb-fav">
+              <view class="mk-icon icon-heart fav-icon"></view>
+            </view>
+          </view>
+          <view class="pbody">
+            <view class="ptitle clamp2">{{item.title}}</view>
+            <view class="price prow">
+              <text class="price-cny">¥</text>{{item.priceText}}
+            </view>
+            <view class="pmeta">{{item.metaText}}</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空态 -->
+      <view wx:else class="empty">
+        <view class="mk-icon icon-empty-box empty-icon"></view>
+        <text class="empty-title">本校还没有闲置帖</text>
+        <text class="empty-desc">可以发出第一件闲置，让同学找到它</text>
+        <view class="btn btn-sm empty-btn" bindtap="goPublish">去发布</view>
+      </view>
+
+      <view wx:if="{{loadingMore}}" class="loading-wrap">
+        <view class="spinner"></view>
+      </view>
+      <view wx:if="{{!hasMore && products.length}}" class="list-end">已经到底啦 · 换个分类看看</view>
+    </block>
+  </view>
+</view>

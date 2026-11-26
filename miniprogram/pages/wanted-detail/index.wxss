@@ -1,0 +1,60 @@
+.wanted-detail-page {
+  padding: 12rpx 36rpx 158rpx;
+  padding-bottom: calc(158rpx + env(safe-area-inset-bottom));
+  color: #22234a;
+  background: #f9f7ee;
+}
+.detail-skeleton { height: 265rpx; border-radius: 20rpx; }
+.demand-head {
+  background: #fff2b6;
+  border: 1px solid #e4d482;
+  border-left: 8rpx solid #dfbf4a;
+  padding: 24rpx;
+  border-radius: 18rpx;
+}
+.demand-kind, .demand-meta, .demand-minor { font-size: 24rpx; color: #5e5c72; }
+.demand-kind { color: #4f4076; font-weight: 700; }
+.demand-title {
+  margin: 10rpx 0 8rpx;
+  color: #22234a;
+  font-size: 46rpx;
+  font-weight: 850;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.demand-budget { color: #3636d8; font-size: 29rpx; font-weight: 750; }
+.demand-meta { display: flex; flex-wrap: wrap; gap: 8rpx 16rpx; margin-top: 16rpx; }
+.demand-section {
+  margin-top: 18rpx;
+  padding: 20rpx 22rpx;
+  border: 1px solid #dedacb;
+  border-radius: 16rpx;
+  background: #fffdf6;
+}
+.demand-section-title { color: #22234a; font-size: 32rpx; font-weight: 800; line-height: 1.4; }
+.demand-description { display: block; margin-top: 12rpx; white-space: pre-wrap; overflow-wrap: anywhere; }
+.demand-muted { color: #5e5c72; }
+.demand-minor { margin-top: 10rpx; }
+.demand-publisher, .demand-section-head, .demand-related { display: flex; align-items: center; gap: 14rpx; }
+.demand-section-head { justify-content: space-between; }
+.demand-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 17rpx;
+  color: #3636d8;
+  background: #eeedff;
+  font-weight: 780;
+}
+.demand-link { display: block; padding: 12rpx 0 12rpx 12rpx; color: #3636d8; font-size: 25rpx; }
+.demand-related { padding: 14rpx 0; }
+.demand-related-image { width: 88rpx; height: 88rpx; border-radius: 12rpx; background: #eeedff; }
+.demand-related-title { flex: 1; min-width: 0; }
+.demand-contact-tip { text-align: center; }
+.demand-actions { gap: 12rpx; }
+.demand-actions .btn { width: auto; max-width: none; margin: 0; }
+.demand-actions .btn-block { width: 100%; }
+.demand-actions .demand-secondary { color: #3636d8; background: #fffdf6; border: 1px solid #3636d8; }
+.demand-closed { width: 100%; padding: 16rpx; color: #5e5c72; text-align: center; }

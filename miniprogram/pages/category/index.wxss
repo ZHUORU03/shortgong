@@ -1,0 +1,11 @@
+.category-entry {
+  color: #22234a;
+  background: #f9f7ee;
+  text-align: center;
+}
+.category-loading {
+  display: block;
+  padding-top: 72rpx;
+  color: #5e5c72;
+  font-size: 26rpx;
+}

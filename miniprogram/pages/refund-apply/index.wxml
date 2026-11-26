@@ -1,0 +1,82 @@
+<view class="page">
+  <view wx:if="{{loading}}">
+    <view class="skeleton" style="height:200rpx;margin-top:20rpx"></view>
+  </view>
+
+  <block wx:elif="{{o}}">
+    <!-- 提示卡（p12 .tip warn 底；原文「已超时 2 小时」依赖后端 24h 交付承诺时限——
+         后端只有 autoConfirm72h/pay30min 两个时限，无承诺交付时限字段，改写为不造数据的等价提示） -->
+    <view class="tip-refund">
+      <view class="mk-icon icon-clock tip-ic"></view>
+      <view><view class="tip-title">这笔订单可申请全额退款</view>
+        <view class="tip-text">卖家同意后货款原路退回。若卖家超时未处理，可申请平台介入。</view>
+      </view>
+    </view>
+
+    <view class="card sect refund-product">
+      <image wx:if="{{o.cover}}" class="cover" src="{{o.cover}}" mode="aspectFill" />
+      <view wx:else class="cover cover-empty"><view class="mk-icon icon-image"></view></view>
+      <view class="oinfo">
+        <view class="otitle">{{o.productTitle}}</view>
+        <view class="oprice">¥{{o.refundText}}</view>
+        <view class="ometa">退款金额（全额）</view>
+      </view>
+    </view>
+
+    <view class="card sect">
+      <text class="form-label">退款原因 <text class="req-hint">必选</text></text>
+      <view class="chips">
+        <view wx:for="{{reasons}}" wx:key="key" class="chip {{reasonKey === item.key ? 'on' : ''}}"
+              data-key="{{item.key}}" bindtap="onReason">{{item.name}}</view>
+      </view>
+    </view>
+
+    <view class="card sect formcard">
+      <view class="field">
+        <view class="flabel">补充说明 <text class="fl-hint">{{reasonText.length}}/300</text></view>
+        <textarea class="textarea" style="min-height:120rpx" placeholder="例：屏幕有划痕，与描述不符（至少 5 个字）" value="{{reasonText}}" bindinput="onText" maxlength="300" />
+      </view>
+    </view>
+
+    <view class="card sect formcard">
+      <view class="field">
+        <view class="flabel">凭证 <text class="fl-hint">选填，最多 3 张</text></view>
+        <view class="img-grid">
+          <view wx:for="{{images}}" wx:key="*this" class="img-item">
+            <image src="{{item}}" mode="aspectFill" class="img" />
+              <button class="img-x" aria-label="移除这张凭证" data-idx="{{index}}" catchtap="remove">×</button>
+          </view>
+          <button wx:if="{{images.length < 3}}" class="img-add" bindtap="choose">
+            <view class="mk-icon icon-camera img-add-icon"></view>
+            添加照片
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 退款金额区（p12：商品金额 + 服务费不收 + 原路退回红字） -->
+    <view class="card sect">
+      <view class="kv"><text>商品金额</text><text class="v">¥{{o.refundText}}</text></view>
+      <view class="kv"><text>平台服务费</text><text class="v">¥0.00 <text class="kv-hint">订单未完成，不收取</text></text></view>
+      <view class="kv total"><text>原路退回</text><text class="v refund-back">¥{{o.refundText}}</text></view>
+    </view>
+
+    <!-- 48 小时处理说明（p12 页脚卡） -->
+    <view class="card sect foot-note">
+      <text class="foot-text">提交后卖家有 48 小时处理。卖家拒绝或超时不处理，可申请平台介入，客服会在 1 个工作日内给出结论。退款成功后订单关闭，商品回到在售。</text>
+    </view>
+
+    <view class="actionbar">
+      <button class="btn block" disabled="{{submitting}}" bindtap="submit">
+        {{submitting ? '提交中…' : '提交退款申请'}}
+      </button>
+    </view>
+    <!-- 给固定操作栏让位的占位 -->
+    <view class="action-space"></view>
+  </block>
+  <view wx:else class="empty">
+    <view class="empty-title">退款信息暂未加载</view>
+    <view class="empty-desc">请检查网络后再试</view>
+    <button class="btn btn-sm empty-btn" bindtap="load">重新加载</button>
+  </view>
+</view>

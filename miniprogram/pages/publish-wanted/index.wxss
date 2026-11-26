@@ -1,0 +1,25 @@
+.wanted-form-page {
+  padding: 8rpx 36rpx 150rpx;
+  padding-bottom: calc(150rpx + env(safe-area-inset-bottom));
+  color: #22234a;
+  background: #f9f7ee;
+}
+.form-mast { display: flex; align-items: center; gap: 16rpx; padding: 16rpx 20rpx; border-radius: 16rpx; background: #eeedff; }
+.form-mast-skill { background: #fff2b6; }
+.form-heading { margin-bottom: 4rpx; font-size: 38rpx; line-height: 1.3; font-weight: 850; }
+.form-note { color: #5e5c72; font-size: 25rpx; line-height: 1.45; }
+.form-illustration { flex: none; width: 104rpx; height: 104rpx; }
+.form-skeleton { height: 255rpx; margin-top: 22rpx; border-radius: 16rpx; }
+.formcard { padding: 2rpx 22rpx; border: 1px solid #dedacb; border-radius: 16rpx; background: #fffdf6; }
+.required { color: #9e273e; }
+.contact-row { margin-top: 14rpx; }
+.lock-row { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; padding: 20rpx 0 12rpx; color: #5e5c72; font-size: 25rpx; border-top: 1px solid #dedacb; }
+.lock-val { color: #3636d8; font-weight: 650; }
+.wanted-form-page .actionbar .btn { width: 100%; max-width: none; margin: 0; }
+.form-kinds { display: flex; gap: 8rpx; margin-top: 16rpx; padding: 6rpx; border-radius: 16rpx; background: var(--soft); }
+.form-kinds .form-kind {
+  flex: 1; min-width: 0; min-height: 88rpx; width: auto; max-width: none; margin: 0; padding: 0;
+  color: var(--sub); background: transparent; font-size: 28rpx; font-weight: 650; line-height: 88rpx;
+}
+.form-kind::after { border: 0; }
+.form-kinds .form-kind-active { color: var(--primary-deep); background: var(--card); box-shadow: 0 0 0 1px var(--line); }

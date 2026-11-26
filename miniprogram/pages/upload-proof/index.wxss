@@ -1,0 +1,22 @@
+@import "./image-grid.wxss";
+
+.tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  margin-top: 18rpx;
+  padding: 24rpx;
+  border-radius: 18rpx;
+  background: #eeedff;
+}
+.tip-icon { flex: none; width: 38rpx; height: 38rpx; color: #3636d8; }
+.tip-title { font-size: 28rpx; font-weight: 680; }
+.tip-text { margin-top: 3rpx; color: var(--sub); font-size: 24rpx; line-height: 1.6; }
+
+.formcard { padding: 2rpx 28rpx; }
+.quick { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 18rpx; }
+.qchip { height: 64rpx; padding: 0 20rpx; font-size: 24rpx; }
+.foot-note { padding: 24rpx 26rpx; }
+.foot-text { color: var(--sub); font-size: 24rpx; line-height: 1.65; }
+.actionbar .btn { margin: 0; }
+.action-space { height: 155rpx; }

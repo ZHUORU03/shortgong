@@ -1,0 +1,118 @@
+<view class="page">
+  <view wx:if="{{loading}}">
+    <view class="skeleton" style="height:200rpx;margin-top:20rpx"></view>
+    <view class="skeleton" style="height:300rpx;margin-top:20rpx"></view>
+  </view>
+
+  <!-- 加载失败：仅在还没有内容时整页替换；已有内容时保留原样（避免一次刷新失败把已展示内容顶掉） -->
+  <view wx:elif="{{error && !o}}" class="err-wrap">
+    <view class="mk-icon icon-refresh err-icon"></view>
+    <view class="err-text">加载失败，请检查网络后重试</view>
+    <view class="btn btn-sm" bindtap="retry">重新加载</view>
+  </view>
+
+  <block wx:elif="{{o}}">
+    <!-- 状态卡 -->
+    <view class="card sect status-card">
+      <view class="state-role">{{role === 'SELLER' ? '卖出订单' : '买入订单'}}</view>
+      <view class="statename">{{o.statusText}}</view>
+      <view wx:if="{{remainText}}" class="stateremain">{{o.tradeStatus === 'WAIT_PAY' ? '剩余 ' + remainText + '，超时自动关闭' : '剩 ' + remainText + ' 自动确认收货'}}</view>
+      <!-- flow 四步进度条（p09/p10 .flow：已下单→已支付→已交付→已完成；
+           步数按 tradeStatus 映射，终态全亮/取消态隐藏——数据源是本地枚举，无需后端） -->
+      <view wx:if="{{o.flowSteps.length}}" class="flow">
+        <view wx:for="{{o.flowSteps}}" wx:key="label"
+              class="n {{item.done ? 'done' : ''}} {{item.cur ? 'cur' : ''}}">
+          <view class="flow-point"></view>{{item.label}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 卖家收款卡（P10）：只在钱确实会到卖家手上的状态出现 -->
+    <view wx:if="{{o.showMoney}}" class="money">
+      <view class="money-label">{{o.moneyLabel}}</view>
+      <view class="money-big">¥{{o.settleText}}</view>
+      <view class="money-note">{{o.moneyNote}}</view>
+    </view>
+
+    <!-- 商品 -->
+    <view class="card sect order-product">
+      <image wx:if="{{o.cover}}" class="cover" src="{{o.cover}}" mode="aspectFill" />
+      <view wx:else class="cover cover-empty"><view class="mk-icon icon-image"></view></view>
+      <view class="oinfo">
+        <view class="otitle">{{o.productTitle}}</view>
+        <view class="oprice">¥{{o.totalText}}</view>
+        <view class="ometa">{{o.deliveryTypeText}}{{o.meetPlace ? ' · ' + o.meetPlace : ''}}</view>
+      </view>
+    </view>
+
+    <!-- 凭证（卖家上传后展示给买家） -->
+    <view wx:if="{{o.proofImages && o.proofImages.length}}" class="card sect">
+      <text class="form-label">交付凭证</text>
+      <view class="proofs">
+        <image wx:for="{{o.proofImages}}" wx:key="*this" src="{{item}}" mode="aspectFill" class="proof" />
+      </view>
+      <view wx:if="{{o.deliverAtText}}" class="form-hint">交付时间 {{o.deliverAtText}}</view>
+    </view>
+
+    <!-- 退款信息 -->
+    <view wx:if="{{o.refundNo}}" class="card sect">
+      <view class="kv"><text>退款单号</text><text class="v">{{o.refundNo}}</text></view>
+      <view class="kv"><text>退款金额</text><text class="v">¥{{o.refundText}}</text></view>
+      <view wx:if="{{o.refundStatusText}}" class="kv"><text>退款状态</text><text class="v">{{o.refundStatusText}}</text></view>
+    </view>
+
+    <!-- 金额明细（§10.1：买家看实付+服务费由卖家承担；卖家看算式到手价） -->
+    <view class="card sect">
+      <view class="form-label">金额明细</view>
+      <view class="kv"><text>商品金额</text><text class="v">¥{{o.totalText}}</text></view>
+      <block wx:if="{{role === 'SELLER'}}">
+        <view class="kv"><text>平台服务费</text><text class="v fee-neg">− ¥{{o.feeText}}</text></view>
+        <view class="kv total"><text>应结算金额</text><text class="v settle">¥{{o.settleText}}</text></view>
+      </block>
+      <block wx:else>
+        <view class="kv" wx:if="{{o.feeVisible}}"><text>平台服务费</text><text class="v">由卖家承担</text></view>
+        <view class="kv total"><text>实付金额</text><text class="v">¥{{o.totalText}}</text></view>
+      </block>
+    </view>
+
+    <!-- 联系方式：脱敏展示，点整卡走 O07 取真实号再拨（脱敏号不能直接 makePhoneCall） -->
+    <view wx:if="{{o.hasContact}}" class="card sect" bindtap="onViewContact">
+      <view class="cell">
+        <view class="cell-main">
+          <view class="cell-title">{{role === 'SELLER' ? '买家' : '卖家'}}：{{o.peerName}}</view>
+          <view class="cell-sub phone-masked">{{o.phoneMasked}}</view>
+        </view>
+        <text class="arrow call-arrow"><view class="mk-icon icon-phone call-ic"></view>拨打</text>
+      </view>
+    </view>
+
+    <!-- 订单信息 -->
+    <view class="card sect">
+      <view class="kv"><text>订单号</text><text class="v">{{o.orderNo}}</text></view>
+      <view class="kv"><text>下单时间</text><text class="v">{{o.createdAtText}}</text></view>
+    </view>
+
+    <!-- 确认收货风险告知（设计稿 p09 .note；买家侧、可确认收货时展示）：
+         这是点确认前唯一的安全网文案，后端 Confirm 契约要求二次确认，文案与之呼应 -->
+    <view wx:if="{{role === 'BUYER' && o.canConfirm}}" class="note">
+      <text class="note-icon">!</text>
+      <text class="note-text">确认收货后，货款将立即结算给卖家，操作不可撤销，点击后还会再让你确认一次。如果商品有问题，请先点「申请退款」，或联系客服介入。</text>
+    </view>
+
+    <view wx:if="{{o.actions.length}}" class="action-space"></view>
+
+    <!-- 操作条：actions 由后端 TradeEnums.actionsOf 下发，前端只渲染不判断 -->
+    <view class="actionbar trade-actionbar" wx:if="{{o.actions && o.actions.length}}">
+      <block wx:for="{{o.actions}}" wx:key="*this">
+        <view wx:if="{{item === 'PAY'}}" class="btn sm" bindtap="goPay">去支付</view>
+        <view wx:elif="{{item === 'CANCEL'}}" class="btn danger sm" data-action="cancel" bindtap="onAction">取消订单</view>
+        <view wx:elif="{{item === 'VIEW_CONTACT'}}" class="btn ghost sm" bindtap="onViewContact">查看联系方式</view>
+        <view wx:elif="{{item === 'UPLOAD_PROOF'}}" class="btn sm" bindtap="goProof">上传凭证</view>
+        <view wx:elif="{{item === 'CONFIRM'}}" class="btn sm" data-action="confirm" bindtap="onAction">确认收货</view>
+        <view wx:elif="{{item === 'APPLY_REFUND'}}" class="btn danger sm" bindtap="goRefund">申请退款</view>
+        <view wx:elif="{{item === 'VIEW_REFUND'}}" class="btn ghost sm" bindtap="onViewRefund">查看退款</view>
+        <view wx:elif="{{item === 'HANDLE_REFUND'}}" class="btn sm" bindtap="onHandleRefund">处理退款</view>
+      </block>
+    </view>
+  </block>
+</view>

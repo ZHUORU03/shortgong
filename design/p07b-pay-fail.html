@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P07 支付结果（未完成）· 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+.result{padding:34px 0 8px;text-align:center;}
+.badge{width:64px;height:64px;border-radius:50%;background:var(--warn-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
+.badge svg{width:28px;height:28px;fill:none;stroke:var(--warn);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.countdown{display:inline-flex;align-items:center;gap:6px;background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:7px 14px;font-size:12px;margin-top:14px;font-variant-numeric:tabular-nums;}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="sb"><span>9:41</span>
+      <span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat" style="background:var(--ink)"></i></span>
+    </div>
+
+    <div class="nav">
+      <div class="nav-back"></div>
+      <div class="nav-title">支付结果</div>
+      <div class="nav-right">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="result">
+        <div class="badge">
+          <svg viewBox="0 0 24 24"><path d="M12 8v6"/><circle cx="12" cy="17.5" r=".6" fill="#BA7517" stroke="none"/></svg>
+        </div>
+        <h1 class="h1">支付未完成</h1>
+        <p class="sub mt8">你在微信支付页取消了付款，订单已为你保留</p>
+        <div class="countdown">
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l2.5 1.5"/></svg>
+          剩余 28 分 41 秒自动关闭
+        </div>
+      </div>
+
+      <div class="card mt20" style="padding:14px;display:flex;gap:12px">
+        <div class="thumb v3" style="width:64px;height:64px;flex:none">
+          <svg class="glyph" viewBox="0 0 24 24"><path d="M12 3v2.5"/><path d="M6 5.5h12l-2.5 6.5h-7z"/><path d="M12 12v6"/><path d="M9 20.5h6"/></svg>
+        </div>
+        <div class="flex1">
+          <p style="font-size:13px;line-height:1.5;margin:0" class="clamp2">小米台灯 Pro 护眼版 带包装</p>
+          <p class="hint mt4">订单 CM20261026091500021 · 黄同学</p>
+          <div class="price mt4" style="font-size:16px">¥89.00</div>
+        </div>
+      </div>
+
+      <div class="mt16" style="display:flex;gap:10px">
+        <button class="btn ghost flex1">查看订单</button>
+        <button class="btn flex1">重新支付</button>
+      </div>
+
+      <div class="card mt24" style="padding:14px">
+        <h3 class="h3" style="margin-bottom:8px">可能的原因</h3>
+        <p class="sub" style="line-height:1.75">· 微信支付页被手动关闭<br/>· 余额或银行卡额度不足<br/>· 网络中断，未能收到支付回调</p>
+        <hr class="divider" style="margin:12px 0"/>
+        <p class="hint">如果你已在微信里扣款成功，请稍等 1–2 分钟，订单会自动变为「待交付」，无需重复支付。</p>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

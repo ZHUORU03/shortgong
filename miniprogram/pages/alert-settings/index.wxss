@@ -1,0 +1,37 @@
+@import "../profile/account-surface.wxss";
+
+.alert-page { padding-top: 16rpx; padding-bottom: 52rpx; }
+.alert-loading .skeleton { height: 234rpx; }
+.account-switch-panel { overflow: hidden; }
+.account-switch-panel .account-note { margin-top: 8rpx; }
+.alert-page .account-switch-panel .switch-row { align-items: center; padding-top: 20rpx; padding-bottom: 20rpx; }
+.alert-switch { flex: none; }
+.alert-page .account-switch-panel .quiet-row { font-size: 26rpx; }
+.alert-section-head { display: flex; justify-content: space-between; align-items: baseline; }
+.alert-edit { padding: 17rpx 20rpx; }
+.alert-chips { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.alert-page .alert-chip { max-width: 100%; background: var(--soft); overflow-wrap: anywhere; }
+.alert-chip-clear { margin-left: 8rpx; }
+.keyword-row { display: flex; align-items: center; gap: 12rpx; margin-top: 15rpx; }
+.keyword-input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 88rpx;
+  padding: 0 14rpx;
+  border: 2rpx solid var(--line);
+  border-radius: 14rpx;
+  background: var(--bg);
+  font-size: 27rpx;
+}
+.category-picker { display: block; margin-top: 14rpx; }
+.category-action {
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx dashed #A8A6E8;
+  border-radius: 14rpx;
+  color: var(--primary);
+  font-weight: 680;
+}

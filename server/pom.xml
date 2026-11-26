@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!--
+    技术栈基线：JDK 17 + Spring Boot 3.5.16（见 document/architecture/adr/ADR-007）
+    - 不升 Spring Boot 4.x：mybatis-spring-boot-starter 最新发布版 3.0.4 只声明支持 Boot 3.2–3.5
+    - 与 document/architecture/reference/pom-verified-jdk17.xml 保持同一套版本，改动需同步该参考工程
+  -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.5.16</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.campusmarket</groupId>
+  <artifactId>cm-parent</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <name>campus-market</name>
+  <description>校园集市 · 二手交易小程序后端（模块化单体）</description>
+
+  <modules>
+    <module>cm-common</module>
+    <module>cm-app</module>
+  </modules>
+
+  <properties>
+    <java.version>17</java.version>
+    <!-- 用 release 而不是 source/target：release 会校验 API 面，防止误用 Java 18+ 的方法 -->
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+    <mybatis-starter.version>3.0.4</mybatis-starter.version>
+    <springdoc.version>2.8.6</springdoc.version>
+    <jjwt.version>0.12.6</jjwt.version>
+    <wechatpay.version>0.2.17</wechatpay.version>
+    <!-- webp 解码：JDK 自带 ImageIO 不认 webp，安卓分享图常是 webp，不装这个只能拒收 -->
+    <twelvemonkeys.version>3.12.0</twelvemonkeys.version>
+    <!-- EXIF 方向：iPhone 直出照片像素是横的、靠 Orientation 标记竖拍，不按它转正会全部躺倒 -->
+    <metadata-extractor.version>2.19.0</metadata-extractor.version>
+    <!-- 管理员密码 BCrypt。与 Boot BOM 的 spring-security 6.5.x 对齐（只引 crypto 单包） -->
+    <spring-security.version>6.5.1</spring-security.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>com.campusmarket</groupId>
+        <artifactId>cm-common</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.mybatis.spring.boot</groupId>
+        <artifactId>mybatis-spring-boot-starter</artifactId>
+        <version>${mybatis-starter.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        <version>${springdoc.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-api</artifactId>
+        <version>${jjwt.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-impl</artifactId>
+        <version>${jjwt.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-jackson</artifactId>
+        <version>${jjwt.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.github.wechatpay-apiv3</groupId>
+        <artifactId>wechatpay-java</artifactId>
+        <version>${wechatpay.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.twelvemonkeys.imageio</groupId>
+        <artifactId>imageio-webp</artifactId>
+        <version>${twelvemonkeys.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.drewnoakes</groupId>
+        <artifactId>metadata-extractor</artifactId>
+        <version>${metadata-extractor.version}</version>
+      </dependency>
+      <!-- 只用 BCryptPasswordEncoder 校验管理员密码，不引整个 Spring Security -->
+      <dependency>
+        <groupId>org.springframework.security</groupId>
+        <artifactId>spring-security-crypto</artifactId>
+        <version>${spring-security.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <configuration>
+            <!-- 单测必须是纯内存的，不连 MySQL/Redis，保证 CI 与本地一致 -->
+            <includes>
+              <include>**/*Test.java</include>
+            </includes>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P02 首页 · 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+.cats{margin:14px -16px 0;padding:0 16px 2px;}
+.filter{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub);}
+.filter svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.dotbadge{position:relative;}
+.dotbadge::after{content:"";position:absolute;right:9px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 1.5px var(--bg);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="sb"><span>9:41</span>
+      <span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat" style="background:var(--ink)"></i></span>
+    </div>
+
+    <div class="content">
+      <div class="home-head">
+        <button class="school-btn">北京大学
+          <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+        </button>
+        <div class="row gap4">
+          <div class="iconbtn dotbadge">
+            <svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4l2-2z"/><path d="M10 21h4"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="searchpill">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span>搜「考研资料」</span>
+      </div>
+
+      <div class="chips cats">
+        <span class="chip on">全部</span>
+        <span class="chip">教材</span>
+        <span class="chip">数码</span>
+        <span class="chip">生活</span>
+        <span class="chip">乐器</span>
+        <span class="chip">骑行</span>
+      </div>
+
+      <div class="wantedbar" style="margin-top:14px">
+        <div>
+          <b>求购广场</b>
+          <i>3 位同学在找台灯、考研书</i>
+        </div>
+        <span class="go">去看看</span>
+      </div>
+
+      <div class="sect">
+        <b class="h3">本校在售 128</b>
+        <span class="filter">最新发布
+          <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+        </span>
+      </div>
+
+      <div class="pgrid">
+        <article class="pcard">
+          <div class="thumb v1">
+            <span class="cond">9成新</span>
+            <svg class="glyph" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M10 18.5h4"/></svg>
+          </div>
+          <div class="pb">
+            <p class="pt">iPad Air 5 64G 深空灰 附笔</p>
+            <div class="prow"><span class="price">¥1,980</span></div>
+            <p class="pm">李同学 · 28 楼 · 2 小时前</p>
+          </div>
+        </article>
+
+        <article class="pcard">
+          <div class="thumb v2">
+            <span class="cond">8成新</span>
+            <svg class="glyph" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v17"/></svg>
+          </div>
+          <div class="pb">
+            <p class="pt">高等数学 同济第七版 上下册</p>
+            <div class="prow"><span class="price">¥18</span></div>
+            <p class="pm">张同学 · 图书馆自提 · 5 小时前</p>
+          </div>
+        </article>
+
+        <article class="pcard">
+          <div class="thumb v3">
+            <span class="cond">全新</span>
+            <svg class="glyph" viewBox="0 0 24 24"><path d="M12 3v2.5"/><path d="M6 5.5h12l-2.5 6.5h-7z"/><path d="M12 12v6"/><path d="M9 20.5h6"/></svg>
+          </div>
+          <div class="pb">
+            <p class="pt">小米台灯 Pro 护眼 无划痕</p>
+            <div class="prow"><span class="price">¥89</span></div>
+            <p class="pm">王同学 · 7 号楼 · 昨天</p>
+          </div>
+        </article>
+
+        <article class="pcard">
+          <div class="thumb v4">
+            <span class="cond">9成新</span>
+            <svg class="glyph" viewBox="0 0 24 24"><circle cx="9" cy="16" r="4"/><path d="M12 13l7-8"/><path d="M16.5 4.5 19 7"/></svg>
+          </div>
+          <div class="pb">
+            <p class="pt">雅马哈 F310 民谣吉他 带琴包</p>
+            <div class="prow"><span class="price">¥420</span></div>
+            <p class="pm">杨同学 · 东门 · 昨天</p>
+          </div>
+        </article>
+
+        <article class="pcard">
+          <div class="thumb v2">
+            <span class="cond">9成新</span>
+            <svg class="glyph" viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4z"/><path d="M3 8v8l9 4 9-4V8"/></svg>
+          </div>
+          <div class="pb">
+            <p class="pt">宿舍折叠桌 可放床上 自提</p>
+            <div class="prow"><span class="price">¥35</span></div>
+            <p class="pm">周同学 · 12 号楼 · 昨天</p>
+          </div>
+        </article>
+
+        <article class="pcard">
+          <div class="thumb v1">
+            <span class="cond">8成新</span>
+            <svg class="glyph" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="14" width="4.5" height="6" rx="2"/><rect x="17" y="14" width="4.5" height="6" rx="2"/></svg>
+          </div>
+          <div class="pb">
+            <p class="pt">索尼 WH-1000XM4 降噪耳机</p>
+            <div class="prow"><span class="price">¥1,150</span></div>
+            <p class="pm">吴同学 · 南门 · 2 天前</p>
+          </div>
+        </article>
+      </div>
+
+      <p class="hint" style="text-align:center;margin:18px 0 0">已经到底啦 · 换个分类看看</p>
+    </div>
+
+    <div class="tabbar">
+      <div class="ti on"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></div>
+      <div class="ti"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg><span>求购</span></div>
+      <div class="pub">+</div>
+      <div class="ti"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg><span>消息</span></div>
+      <div class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>我的</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

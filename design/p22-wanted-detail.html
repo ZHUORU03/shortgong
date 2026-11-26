@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P22 求购详情 · 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+.head{background:#fff;border-radius:var(--r);padding:18px 16px;}
+.budget{font-size:26px;font-weight:500;letter-spacing:-.4px;font-variant-numeric:tabular-nums;margin:0;}
+.budget small{font-size:11px;font-weight:400;color:var(--hint);margin-left:6px;letter-spacing:0;}
+.head h1{font-size:17px;font-weight:500;line-height:1.45;margin:10px 0 0;}
+.meta{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.desc{font-size:14px;line-height:1.75;color:var(--ink);margin:0;}
+.who{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border-radius:var(--r);}
+.tip{display:flex;gap:8px;background:var(--soft-2);border-radius:var(--r-sm);padding:12px;margin-top:12px;}
+.tip p{margin:0;font-size:11px;line-height:1.6;color:var(--sub);}
+.sim{display:flex;gap:12px;padding:12px 0;position:relative;}
+.sim + .sim::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line);}
+.sim .thumb{width:64px;height:64px;flex:none;}
+.sim p{margin:0;font-size:13px;line-height:1.45;}
+.stock{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:var(--r);padding:13px 14px;margin-top:12px;}
+.stock b{font-size:13px;font-weight:500;color:var(--primary-deep);}
+.stock p{margin:3px 0 0;font-size:11px;color:var(--sub);line-height:1.5;}
+.stock .go{flex:none;font-size:12px;color:#fff;background:var(--primary);border-radius:999px;padding:6px 13px;}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="sb"><span>9:41</span>
+      <span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat" style="background:var(--ink)"></i></span>
+    </div>
+
+    <div class="nav">
+      <div class="nav-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="nav-title">求购详情</div>
+      <div class="nav-right">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="head">
+        <p class="budget">¥300–450<small>预算</small></p>
+        <h1>想收一台 Kindle Paperwhite 4，屏幕无划痕就行</h1>
+        <div class="meta">
+          <span class="tag tag-primary">数码 · 电子书</span>
+          <span class="tag tag-mute">9 成新以上</span>
+          <span class="tag tag-warn">进行中 · 剩 12 天</span>
+        </div>
+        <p class="hint mt12">发布于 3 小时前 · 8 人看过</p>
+      </div>
+
+      <div class="stock">
+        <div class="flex1">
+          <b>本校已有 2 件符合的在售</b>
+          <p>Kindle PW4 ¥360 起，可直接下单，不用等回应</p>
+        </div>
+        <span class="go">看看</span>
+      </div>
+
+      <div class="sect"><b class="h3">补充说明</b></div>
+      <div class="card" style="padding:16px">
+        <p class="desc">能看背光、电池耐用即可，配件有充电线更好。接受当面验机，我在 12 号楼，晚上都在。</p>
+      </div>
+
+      <div class="sect"><b class="h3">发布者</b></div>
+      <div class="who">
+        <div class="avatar">周</div>
+        <div class="flex1">
+          <div class="row gap6" style="align-items:center">
+            <b style="font-size:14px;font-weight:500">周同学</b>
+            <span class="tag tag-primary">本校</span>
+          </div>
+          <p class="hint mt4">信息学院 · 12 号楼 · 发过 3 条求购</p>
+        </div>
+      </div>
+
+      <div class="tip">
+        <p>平台不提供站内私信。点下方「我有，去发布」，系统会把「数码 · 电子书」和预算上限带进发布页，发布后对方会在消息里收到你的商品。</p>
+      </div>
+
+      <div class="sect"><b class="h3">本校相似在售</b><span class="more">更多 ›</span></div>
+      <div class="card" style="padding:2px 14px">
+        <div class="sim">
+          <div class="thumb v2"><svg class="glyph" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 8h6"/></svg></div>
+          <div class="flex1">
+            <p class="clamp2">Kindle Paperwhite 4 8G 带原装皮套</p>
+            <p class="hint mt4">孙同学 · 南门 · 昨天</p>
+          </div>
+          <span class="price" style="font-size:15px;align-self:center">¥360</span>
+        </div>
+        <div class="sim">
+          <div class="thumb v3"><svg class="glyph" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 8h6"/></svg></div>
+          <div class="flex1">
+            <p class="clamp2">Kindle 青春版 10 代 几乎全新</p>
+            <p class="hint mt4">何同学 · 7 号楼 · 2 天前</p>
+          </div>
+          <span class="price" style="font-size:15px;align-self:center">¥260</span>
+        </div>
+      </div>
+
+      <p class="hint" style="text-align:center;margin:16px 0 0">求购 15 天后自动关闭，可提前手动标记已解决</p>
+    </div>
+
+    <div class="actionbar">
+      <button class="btn ghost" style="min-width:96px">收藏</button>
+      <button class="btn flex1">我有，去发布</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+@import "../profile/account-surface.wxss";
+
+.notices-page { padding-top: 16rpx; }
+.notice-head { min-height: 88rpx; display: flex; align-items: center; justify-content: space-between; }
+.notice-filters { display: flex; gap: 12rpx; margin-bottom: 18rpx; }
+.notices-page .notice-filter {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8rpx;
+  background: var(--card);
+  border: 2rpx solid var(--line);
+}
+.notices-page .notice-filter.selected { border-color: var(--primary); background: var(--soft); }
+.notice-loading .skeleton { margin-bottom: 16rpx; height: 170rpx; }
+.notices-page .notice-card {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 16rpx;
+  padding: 20rpx 23rpx;
+  text-align: left;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.notices-page .notice-card::after { border: 0; }
+.notices-page .notice-card.unread { border-left: 7rpx solid var(--primary); padding-left: 18rpx; }
+.notice-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12rpx; }
+.notice-kind { color: var(--primary); font-size: 23rpx; font-weight: 720; }
+.notice-new { color: var(--ink); background: var(--brand-paper-yellow); font-size: 21rpx; padding: 3rpx 10rpx; border-radius: 7rpx; }
+.notice-title { margin-top: 10rpx; font-size: 31rpx; font-weight: 760; overflow-wrap: anywhere; }
+.notice-copy { margin-top: 6rpx; color: var(--hint); font-size: 26rpx; line-height: 1.5; overflow-wrap: anywhere; }
+.notice-detail { margin-top: 10rpx; color: var(--primary); font-size: 24rpx; font-weight: 650; }

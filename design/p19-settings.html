@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P19 设置 · 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+.me{display:flex;align-items:center;gap:12px;background:#fff;border-radius:var(--r);padding:14px;}
+.me .avatar{width:48px;height:48px;}
+.me b{font-size:15px;font-weight:500;display:block;}
+.me span{font-size:11px;color:var(--hint);display:block;margin-top:3px;}
+.grp{background:#fff;border-radius:var(--r);overflow:hidden;}
+.grp .cell{min-height:50px;}
+.danger{color:var(--danger);}
+.center{display:flex;align-items:center;justify-content:center;height:50px;background:#fff;border-radius:var(--r);color:var(--danger);font-size:14px;}
+.ver{text-align:center;font-size:11px;color:var(--hint);margin-top:20px;line-height:1.8;}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="sb"><span>9:41</span>
+      <span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat" style="background:var(--ink)"></i></span>
+    </div>
+
+    <div class="nav">
+      <div class="nav-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="nav-title">设置</div>
+      <div class="nav-right"></div>
+    </div>
+
+    <div class="content">
+      <div class="me">
+        <div class="avatar">王</div>
+        <div class="flex1">
+          <b>王小明</b>
+          <span>北京大学 · 学生自选</span>
+        </div>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+      </div>
+
+      <div class="sect"><b class="h3">账号</b></div>
+      <div class="grp">
+        <div class="cell"><span class="t">手机号</span><span class="v num">138****8000</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+        <div class="cell"><span class="t">当前学校</span><span class="v">北京大学</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+      </div>
+      <p class="hint" style="margin:8px 2px 0">切换学校只影响之后的浏览与发布；已产生的订单仍在原学校，不受影响。</p>
+
+      <div class="sect"><b class="h3">通用</b></div>
+      <div class="grp">
+        <div class="cell"><span class="t">提醒设置</span><span class="v">关键词 3 个</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+        <div class="cell"><span class="t">清除缓存</span><span class="v">12.4 MB</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+        <div class="cell"><span class="t">用户协议</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+        <div class="cell"><span class="t">隐私政策</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+        <div class="cell"><span class="t">关于校园集市</span><span class="v">v1.0.0</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+      </div>
+
+      <div class="sect"><b class="h3">帮助</b></div>
+      <div class="grp">
+        <div class="cell"><span class="t">客服电话</span><span class="v num">400-820-1234</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+        <div class="cell"><span class="t">意见反馈</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+      </div>
+
+      <div class="sect"><b class="h3">其他</b></div>
+      <div class="center">注销账号</div>
+
+      <p class="ver">校园集市 v1.0.0（build 20261025）<br/>运营主体：XX 网络科技有限公司<br/>客服时间 9:00–21:00</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

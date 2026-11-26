@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小短弓 · 产品设计规范</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main class="guide">
+  <a href="./index.html">‹ 返回交互原型</a>
+  <header>
+    <div class="board-brand"><img src="./assets/logo.webp" alt="">小短弓</div>
+    <h1>拉满小短弓，亮出你的本事</h1>
+    <p>同校的闲置、技能和需求，在这里碰个面。</p>
+  </header>
+
+  <section>
+    <h2>校园公告栏</h2>
+    <p>拉紧的弧线对应「把本事使出来」，末端的光点对应「找到正需要的人」。手绘插画把剪辑电脑和闲置课本放在同一幅画面里，两类内容共享一个品牌。</p>
+    <p>口号用于首页、分享封面和品牌介绍。搜索、详情、发布等任务页用简短指令直接说明用户能做什么。</p>
+  </section>
+
+  <section>
+    <h2>色彩与排版</h2>
+    <div class="swatches">
+      <div class="swatch light-text" style="--swatch:#22234a"><strong>墨靛</strong><span>#22234A</span></div>
+      <div class="swatch light-text" style="--swatch:#3636d8"><strong>亮蓝</strong><span>#3636D8</span></div>
+      <div class="swatch" style="--swatch:#fce889"><strong>纸黄</strong><span>#FCE889</span></div>
+      <div class="swatch" style="--swatch:#f9f7ee"><strong>纸白</strong><span>#F9F7EE</span></div>
+      <div class="swatch" style="--swatch:#eeedff"><strong>浅蓝紫</strong><span>#EEEDFF</span></div>
+    </div>
+    <p>墨靛用于正文，亮蓝用于主操作和链接，纸黄用于需求或品牌贴纸，纸白承托内容，浅蓝紫提示当前选项。金额、状态和类型都保留文字。</p>
+    <p>品牌标题用粗体中文，移动端正文约 14 px，区块标题约 19 px，辅助信息约 12 px。页面边距约 19 px，图标按钮触控区至少 44 px。以 375 px 宽作为原生样式换算基准，继续验证窄屏、长字和底部安全区。</p>
+  </section>
+
+  <section>
+    <h2>关键界面</h2>
+    <ul>
+      <li><strong>逛校园</strong>　先看到学校和搜索，再看到一条同学需求及两张闲置照片。无内容时显示明确空状态。</li>
+      <li><strong>找同学</strong>　按「全部 / 找物品 / 找技能」浏览。标题优先，预算、时间和类型排在其后。</li>
+      <li><strong>搜索闲置</strong>　取消独立分类侧栏，筛选按需展开。无结果可带原关键词发布需求。</li>
+      <li><strong>详情</strong>　闲置用大图，需求用黄纸文字卡。主操作统一为「联系同学」，商品收藏做次操作。</li>
+      <li><strong>发布</strong>　用「出闲置 / 找物品 / 找人帮忙」分流。各表单保留原接口要求，预览时用示例内容说明字段。</li>
+      <li><strong>我的与通知</strong>　使用安静的纸白列表。我的发布、收藏和设置排在前面，通知显示来源和时间。有需要处理的旧交易时，在「我的」保留明显入口。</li>
+      <li><strong>登录、选校与设置</strong>　复用同一品牌字标与表单样式。登录讲清授权用途，选校突出检索，协议和账号操作保留文字与确认步骤。</li>
+      <li><strong>历史订单与售后</strong>　沿用同一字色和按钮。重点放在状态、金额、时间和下一步，退款与注销等操作继续使用明确的确认反馈。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>图像与使用场景</h2>
+    <div class="guide-assets">
+      <figure><img src="./assets/app-avatar.png" alt="黄色底的蓝色弧线标志"><figcaption><a href="./assets/app-avatar.png">头像 PNG</a></figcaption></figure>
+      <figure><img src="./assets/logo.png" alt="透明底弧线和光点"><figcaption><a href="./assets/logo.png">透明标志 PNG</a></figcaption></figure>
+      <figure><img src="./assets/hero.webp" alt="同学展示剪辑电脑和闲置课本"><figcaption><a href="./assets/hero.webp">首页主插画</a></figcaption></figure>
+      <figure><img src="./assets/publish-skill.webp" alt="蓝黄手绘场记板"><figcaption>发布入口插画组</figcaption></figure>
+      <figure><img src="./assets/empty.webp" alt="带落点光芒的放大镜"><figcaption><a href="./assets/empty.webp">搜索空状态</a></figcaption></figure>
+      <figure><img src="./assets/icon-bell.png" alt="墨靛色铃铛"><figcaption>六枚功能图标</figcaption></figure>
+    </div>
+    <p>图标始终配合文字或可访问名称，点按反馈用短促的缩放或选中态。图片不承载必读信息。耳机和教材照片为原型样例，正式帖子使用发帖人上传的照片。<a href="./image-prompts.txt">查看 ImageGen 生成提示</a>。</p>
+    <p>设计素材统一保存在本页同级的 assets 目录。微信首页使用 miniprogram/assets/xiaoduangong 中的精简 PNG 版本，包括 Logo、首页插画和搜索图标。其他素材随对应页面接入。</p>
+  </section>
+
+  <section>
+    <h2>落地边界</h2>
+    <p>原型使用演示数据，发布表单只预览。原生首版继续复用商品搜索、求购分类和现有联系方式接口。技能先从「找人帮忙」切入，分类由现有管理能力配置。联系入口上线前核对号码展示约定及跨校访问，旧交易和历史结算保留处理入口。</p>
+  </section>
+</main>
+</body>
+</html>

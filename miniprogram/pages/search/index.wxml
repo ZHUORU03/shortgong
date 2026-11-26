@@ -1,0 +1,82 @@
+<view class="page search-page">
+  <view class="search-heading">
+    <button class="search-back" aria-label="返回" bindtap="goBack"><view class="mk-icon icon-left"></view></button>
+    <text class="search-title">搜索闲置</text>
+  </view>
+
+  <view class="search-controls">
+    <view class="search-field">
+      <image src="/assets/xiaoduangong/search.png" class="search-icon" mode="aspectFit" />
+      <input class="search-input" placeholder="书名、型号、关键词" aria-label="搜本校闲置" maxlength="50" value="{{kw}}" bindinput="onInput" bindconfirm="onConfirm" confirm-type="search" />
+    </view>
+    <button class="search-submit" bindtap="onConfirm">搜索</button>
+  </view>
+
+  <block wx:if="{{!searched}}">
+    <view wx:if="{{history.length}}" class="search-section">
+      <view class="search-section-head">
+        <text class="search-section-title">最近搜过</text>
+        <button class="search-link" bindtap="clearHistory">清空</button>
+      </view>
+      <view class="search-chips">
+        <button wx:for="{{history}}" wx:key="*this" class="search-chip" data-kw="{{item}}" bindtap="onHistory">{{item}}</button>
+      </view>
+    </view>
+    <view class="search-section">
+      <view class="search-section-head">
+        <text class="search-section-title">按分类浏览</text>
+        <button class="search-link" bindtap="browseAll">全部闲置 ›</button>
+      </view>
+      <view class="search-chips">
+        <button wx:for="{{categories}}" wx:key="id" wx:if="{{item.id}}" class="search-chip" data-id="{{item.id}}" bindtap="chooseCategory">{{item.name}}</button>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="search-section-head result-head">
+      <view>
+        <text class="search-section-title">{{activeKw ? '搜索结果' : categories[categoryIndex].name}}</text>
+        <text class="result-count" wx:if="{{total !== null}}">{{total}} 件</text>
+      </view>
+      <button class="search-chip {{showFilters ? 'search-chip-active' : ''}}" bindtap="toggleFilters" aria-expanded="{{showFilters}}">筛选 {{showFilters ? '▴' : '▾'}}</button>
+    </view>
+    <view class="filter-panel" wx:if="{{showFilters}}">
+      <picker range="{{categories}}" range-key="name" value="{{categoryIndex}}" bindchange="selectCategory"><view class="filter-field">{{categories[categoryIndex].name}} ▾</view></picker>
+      <picker range="{{sortOptions}}" range-key="name" value="{{sortIndex}}" bindchange="selectSort"><view class="filter-field">{{sortOptions[sortIndex].name}} ▾</view></picker>
+      <picker range="{{conditionOptions}}" range-key="name" value="{{conditionIndex}}" bindchange="selectCondition"><view class="filter-field">{{conditionOptions[conditionIndex].name}} ▾</view></picker>
+      <picker range="{{priceOptions}}" range-key="name" value="{{priceIndex}}" bindchange="selectPrice"><view class="filter-field">{{priceOptions[priceIndex].name}} ▾</view></picker>
+    </view>
+
+    <view wx:if="{{loading}}" class="result-grid">
+      <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="skeleton result-skeleton"></view>
+    </view>
+
+    <view wx:elif="{{loadError}}" class="search-empty">
+      <text class="search-section-title">暂时无法加载</text>
+      <button class="search-submit" bindtap="retry">重试</button>
+    </view>
+
+    <view wx:elif="{{products.length}}" class="result-grid">
+      <view wx:for="{{products}}" wx:key="id" class="result-card" data-id="{{item.id}}" bindtap="goDetail" aria-role="button" aria-label="{{item.title + '，' + item.priceText + '元'}}">
+        <view class="result-cover">
+          <image wx:if="{{item.cover}}" class="result-image" src="{{item.cover}}" mode="aspectFill" lazy-load />
+          <view wx:else class="mk-icon icon-empty-box result-placeholder"></view>
+        </view>
+        <view class="result-content">
+          <text class="result-name clamp2">{{item.title}}</text>
+          <text class="result-price">¥{{item.priceText}}</text>
+          <text wx:if="{{item.metaText}}" class="result-meta">{{item.metaText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="search-empty">
+      <image class="empty-illustration" src="/assets/xiaoduangong/search-empty.png" mode="aspectFit" />
+      <text class="search-section-title">暂时没找到</text>
+      <text class="result-meta">{{activeKw ? '让同学知道你在找什么' : '也可以换个筛选条件看看'}}</text>
+      <button class="search-submit" bindtap="goPublishWanted">发布需求</button>
+    </view>
+    <view wx:if="{{loadingMore}}" class="loading-wrap"><view class="spinner"></view></view>
+  </block>
+</view>

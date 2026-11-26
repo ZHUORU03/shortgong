@@ -1,0 +1,578 @@
+@import "styles/icons.wxss";
+
+/* 小短弓 · 校园公告栏 */
+page {
+  --primary: #3636D8;
+  --primary-deep: #292994;
+  --primary-bright: #5151E8;
+  --soft: #EEEDFF;
+  --soft-2: #F4F3FF;
+  --bg: #F9F7EE;
+  --card: #FFFDF6;
+  --mask: rgba(34, 35, 74, .44);
+  --ink: #22234A;
+  --sub: #514F67;
+  --hint: #5E5C72;
+  --line: #DEDACB;
+  --line-strong: #D1CAB7;
+  --brand-paper-yellow: #FCE889;
+
+  /* 语义色 */
+  --danger: #C32C2C;
+  --danger-soft: #FBEBEB;
+  --warn: #B26A00;
+  --warn-soft: #FDF3E3;
+  --success: #1B8A5A;
+  --success-soft: #E8F5EF;
+  --info: #2E6CA4;
+  --info-soft: #EAF2F9;
+
+  /* 形状 */
+  --r: 32rpx;
+  --r-sm: 24rpx;
+  --r-xs: 16rpx;
+  --r-pill: 999rpx;
+
+  /* 阴影（极轻，靠圆角与留白分层，不靠重阴影） */
+  --shadow-card: 0 2rpx 8rpx rgba(34, 35, 74, .04);
+  --shadow-float: 0 12rpx 32rpx rgba(34, 35, 74, .12);
+
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 28rpx;
+  line-height: 1.6;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 全局盒模型（对齐设计稿 assets/app.css 的 *{box-sizing:border-box}）
+   ⚠️ 语义：显式 width/height 一律含 padding 与 border。
+   小程序不能安全地写 `*`（原生组件/自定义组件 shadow 节点行为不确定），
+   故显式列出会带 padding 的容器标签。 */
+/* 全局盒模型（对齐设计稿 assets/app.css 的 *{box-sizing:border-box}）
+   ⚠️ 语义：显式 width/height 一律含 padding 与 border。
+   小程序不能安全地写 `*`（原生组件/自定义组件 shadow 节点行为不确定），
+   故显式列出会带 padding 的容器标签。 */
+view, scroll-view, swiper, button, input, textarea, picker { box-sizing: border-box; }
+
+/* ============================================================
+   一、排版
+   ============================================================ */
+/* 字重口径（设计稿 app.css）：标题一律 500，600 只留给 .strong / .badge 这类语义强调 */
+.h1 { font-size: 44rpx; line-height: 1.35; font-weight: 500; letter-spacing: -.4rpx; }
+.h2 { font-size: 34rpx; line-height: 1.45; font-weight: 500; letter-spacing: -.2rpx; }
+.h3 { font-size: 30rpx; line-height: 1.5; font-weight: 500; }
+.body { font-size: 28rpx; line-height: 1.6; }
+.sub { font-size: 24rpx; line-height: 1.5; color: var(--sub); }
+.hint { font-size: 22rpx; line-height: 1.5; color: var(--hint); }
+.num { font-variant-numeric: tabular-nums; letter-spacing: -.4rpx; }
+.strong { font-weight: 600; }
+.muted { color: var(--sub); }
+.faint { color: var(--hint); }
+.primary-text { color: var(--primary); }
+.danger-text { color: var(--danger); }
+.success-text { color: var(--success); }
+.center { text-align: center; }
+.right { text-align: right; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clamp2 {
+  display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; overflow: hidden;
+}
+
+/* ============================================================
+   二、布局
+   ============================================================ */
+.page {
+  min-height: 100vh;
+  background: var(--bg);
+  /* v1.1 语义：根容器自带左右留白（旧页面内容全靠它）。
+     全宽页面（画廊等）在根节点加 page-flush 关掉，自己用 .wrap 控制留白 */
+  padding: 0 32rpx 40rpx;
+}
+.page-flush { padding: 0; }
+.wrap { padding: 0 32rpx; }
+.wrap-flush { padding: 0; }
+
+.row { display: flex; align-items: center; }
+.row-between { display: flex; align-items: center; justify-content: space-between; }
+.row-top { display: flex; align-items: flex-start; }
+.col { display: flex; flex-direction: column; }
+.grow { flex: 1; min-width: 0; }
+.gap4 { gap: 8rpx; }
+.gap8 { gap: 16rpx; }
+.gap12 { gap: 24rpx; }
+
+/* 外间距（设计稿 mt4/mt8/mt12/mt16 口径，2px=4rpx） */
+.mt4 { margin-top: 8rpx; }
+.mt8 { margin-top: 16rpx; }
+.mt12 { margin-top: 24rpx; }
+.mt16 { margin-top: 32rpx; }
+
+/* 安全区 */
+.safe-bottom {
+  padding-bottom: calc(24rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+}
+/* 自定义 tabBar 高度（与 custom-tab-bar/index.wxss 的 .tabbar/.safe-bottom 必须同步：
+   132rpx = 设计稿 66px；改一处必须改三处，否则 tab 页底部被遮或留空档） */
+.safe-tabbar {
+  height: calc(132rpx + constant(safe-area-inset-bottom));
+  height: calc(132rpx + env(safe-area-inset-bottom));
+}
+/* 自定义 tabBar 是 fixed 定位，tab 页根容器必须自己让出高度，否则最后一条被遮住 */
+.has-tabbar {
+  padding-bottom: calc(132rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(132rpx + env(safe-area-inset-bottom));
+}
+
+/* ============================================================
+   三、卡片与分区
+   ============================================================ */
+.card {
+  background: var(--card);
+  border-radius: var(--r);
+  padding: 28rpx;
+}
+.card + .card { margin-top: 20rpx; }
+.card-tight { padding: 20rpx 24rpx; }
+.card-line { box-shadow: inset 0 0 0 1rpx var(--line); }
+
+/* 分区容器（v1.1 语义：纯间距容器。⚠️ 不要在这里加 flex——
+   旧页面 .sect 里装着 sect-head+内容，flex 会把它们挤成横排导致文字竖排）
+   标题行需要横排的用 .sect-bar */
+.sect {
+  margin-top: 40rpx;
+}
+/* 标题行：标题 + 右侧操作（新页面用这个） */
+.sect-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 36rpx 0 18rpx;
+}
+.sect-title { font-size: 32rpx; font-weight: 500; }
+.sect-more { font-size: 24rpx; color: var(--sub); }
+
+/* 列表 cell（设计稿：min-height 52px、左右 14px；分隔线起点必须与 padding 同步） */
+.cell {
+  display: flex; align-items: center;
+  min-height: 104rpx; padding: 0 28rpx;
+  background: var(--card);
+  position: relative;
+}
+.cell::after {
+  content: ''; position: absolute; left: 28rpx; right: 0; bottom: 0;
+  height: 1rpx; background: var(--line);
+}
+.cell:last-child::after { display: none; }
+.cell-icon { width: 56rpx; display: flex; align-items: center; color: var(--sub); }
+.cell-title { flex: 1; min-width: 0; font-size: 30rpx; color: var(--ink); }
+.cell-sub { font-size: 24rpx; color: var(--hint); margin-top: 4rpx; }
+.cell-value { font-size: 28rpx; color: var(--sub); margin-right: 8rpx; }
+.cell-arrow { width: 32rpx; height: 32rpx; color: var(--hint); }
+
+/* 分割线 */
+.divider { height: 1rpx; background: var(--line); }
+.divider-inset { height: 1rpx; background: var(--line); margin: 0 32rpx; }
+
+/* ============================================================
+   四、按钮
+   ============================================================ */
+/* S6 可访问性：白字 on --primary 实测 3.11:1（AA 要 4.5）。
+   15px 未到大字号豁免线（18.7px bold），加粗到 600 走豁免路径；
+   底色换 --primary-deep 需设计拍板（改品牌观感），故先走字重。 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 96rpx; padding: 0 40rpx;
+  border-radius: var(--r-sm);
+  font-size: 30rpx; font-weight: 600;
+  background: var(--primary); color: #fff;
+  border: 0;
+}
+.btn::after { border: 0; }
+.btn:active { opacity: .88; }
+.btn-block { display: flex; width: 100%; }
+/* 小按钮：38px / radius 10px（设计稿 .btn.sm） */
+.btn-sm { height: 76rpx; padding: 0 28rpx; font-size: 26rpx; border-radius: 20rpx; }
+/* 大按钮：52px，必须比 .btn(48px) 更高，避免与 .btn 同级时失效 */
+.btn-lg { height: 104rpx; font-size: 32rpx; }
+
+.btn-ghost {
+  background: var(--card); color: var(--ink);
+  box-shadow: inset 0 0 0 1rpx var(--line-strong);
+}
+.btn-soft { background: var(--soft); color: var(--primary-deep); }
+.btn-danger { background: var(--danger-soft); color: var(--danger); }
+.btn-disabled { background: var(--line); color: var(--hint); pointer-events: none; }
+
+/* ============================================================
+   五、标签 · 胶囊 · 徽标
+   ============================================================ */
+.chips { display: flex; flex-wrap: wrap; gap: 16rpx; }
+.chips-scroll { white-space: nowrap; }
+.chips-scroll .chips { display: inline-flex; flex-wrap: nowrap; }
+
+.chip {
+  display: inline-flex; align-items: center;
+  flex: none; height: 70rpx; padding: 0 28rpx;
+  border-radius: var(--r-pill);
+  font-size: 26rpx; color: var(--sub);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1rpx var(--line);
+  white-space: nowrap;
+}
+.chip-on {
+  background: var(--primary); color: #fff;
+  font-weight: 500; box-shadow: none;
+}
+/* v1.1 页面写法兼容：多页 wxml 输出 `chip on`（my-orders/my-listings/my-income/…），
+   只补选中态视觉到 .chip-on 同款，避免每页重复写（原 my-orders 页面级补丁留作无害冗余） */
+.chip.on {
+  background: var(--primary); color: #fff;
+  font-weight: 500; box-shadow: none;
+}
+.chip-soft { background: var(--soft); color: var(--primary-deep); box-shadow: none; }
+
+/* 小标签（成色、状态）：设计稿为胶囊（radius 999），高度 20px，字重 400
+   S6：字号 20→22rpx（11px），10px 中文笔画粘连（设计稿自身问题 F 类，双端同改）。
+   ⚠️ .tag-* 变体只改颜色，不要在这里再改形状 */
+.tag {
+  display: inline-flex; align-items: center;
+  height: 40rpx; padding: 0 14rpx;
+  border-radius: var(--r-pill);
+  font-size: 22rpx; font-weight: 400;
+  background: var(--soft); color: var(--primary-deep);
+}
+.tag-gray { background: #F4F0ED; color: var(--sub); }
+.tag-danger { background: var(--danger-soft); color: var(--danger); }
+.tag-success { background: var(--success-soft); color: var(--success); }
+.tag-warn { background: var(--warn-soft); color: var(--warn); }
+.tag-info { background: var(--info-soft); color: var(--info); }
+
+/* 角标 */
+.badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 32rpx; height: 32rpx; padding: 0 8rpx;
+  border-radius: var(--r-pill);
+  background: var(--danger); color: #fff;
+  font-size: 20rpx; font-weight: 600; line-height: 1;
+}
+.dot-badge { position: relative; }
+.dot-badge::after {
+  content: ''; position: absolute; right: 2rpx; top: 2rpx;
+  width: 14rpx; height: 14rpx; border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 0 3rpx var(--bg);
+}
+
+/* ============================================================
+   六、价格（金额一律 tabular-nums，禁止无单位裸数字）
+   颜色口径（2026-10-27 调整）：商品价格统一走 --primary（品牌色），
+   ¥ 符与数字同色（.price-cny 继承父色）；原「默认 ink、仅焦点金额用主色」作废。
+   仍需保持中性的：辅助/参考价（购入价 .orig-hint、划掉原价 .strike、
+   同类均价 .price-ref-*）与表单输入区，避免全屏发橙。
+   ============================================================ */
+.price {
+  font-size: 34rpx; font-weight: 500;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.6rpx;
+}
+.price-cny { font-size: 24rpx; font-weight: 500; margin-right: 2rpx; }
+.price-lg { font-size: 48rpx; }
+.price-sm { font-size: 28rpx; }
+.strike { font-size: 22rpx; color: var(--hint); text-decoration: line-through; }
+
+/* ============================================================
+   七、表单
+   ============================================================ */
+/* v2.0 表单体系（设计稿口径）：一张白卡装多个字段，字段间细分隔线，
+   输入区透明无边框——不再用每个输入框自带底块的旧写法（那是「挤成一团」的根源） */
+
+/* 字段单元：卡内一个字段，底部细线分隔，最后一个字段由 .field:last-child 收线 */
+.field {
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid var(--line);
+  position: relative;
+}
+.field:last-child { border-bottom: 0; }
+
+/* 字段标签：小字号弱化色 + 右侧可选 hint / 必填星号 */
+.flabel {
+  display: flex; align-items: center;
+  font-size: 26rpx; color: var(--sub);
+  margin-bottom: 16rpx; font-weight: 400;
+  gap: 12rpx;
+}
+.flabel em { font-style: normal; color: var(--danger); font-weight: 400; }
+.flabel .fl-hint { font-size: 22rpx; color: var(--hint); font-weight: 400; margin-left: auto; }
+
+/* 输入区：透明、无底色、无圆角（v1.1 旧 .form-input 的粉底块是视觉拥挤来源）
+   字号 32rpx = 16px 是硬规则：iOS 上输入框字号 <16px 会在聚焦时自动放大页面 */
+.input, .textarea {
+  width: 100%; border: 0; outline: 0; background: transparent;
+  color: var(--ink); font-size: 32rpx; line-height: 1.6;
+  padding: 0; box-sizing: border-box; min-height: 48rpx;
+}
+/* G4：最小高 152rpx（= 设计稿 76px；180rpx 是 v1.1 遗留） */
+.textarea { width: 100%; min-height: 152rpx; font-size: 32rpx; line-height: 1.6; }
+.input::placeholder, .textarea::placeholder { color: #777389; font-size: 30rpx; }
+
+/* 字数计数器（标题/描述等输入右下角）G5：上间距 22rpx = 设计稿 11px */
+.counter { font-size: 20rpx; color: var(--hint); text-align: right; margin-top: 22rpx; }
+
+/* 卡内选择行（picker 触发区）：文字 + 右箭头，占满整行可点 */
+.picker2 {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 48rpx; font-size: 30rpx; color: var(--ink);
+}
+.picker2 .ph { color: #777389; }
+.picker2 .arrow { font-size: 28rpx; color: var(--hint); }
+
+/* 金额输入（¥ 前缀 + 大字号，设计稿 p13 价格字段） */
+.priceinput { display: flex; align-items: baseline; gap: 8rpx; }
+.priceinput .cny { font-style: normal; font-size: 34rpx; font-weight: 500; color: var(--ink); }
+.priceinput .cny-sub { font-style: normal; font-size: 28rpx; font-weight: 400; color: var(--hint); }
+.priceinput .input { font-size: 36rpx; font-weight: 500; flex: 1; min-height: 56rpx; }
+
+/* 预算区间双输入（设计稿 p21） */
+.range { display: flex; align-items: center; gap: 16rpx; }
+.range .box {
+  flex: 1; display: flex; align-items: baseline; gap: 6rpx;
+  background: var(--soft-2); border-radius: var(--r-xs); padding: 20rpx 24rpx;
+}
+.range .box .cny { font-style: normal; font-size: 26rpx; color: var(--hint); }
+.range .box .input { font-size: 30rpx; min-height: 44rpx; }
+.range .dash { color: var(--hint); font-size: 26rpx; }
+
+.field-line {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 104rpx; padding: 0 32rpx;
+  background: var(--card); position: relative;
+}
+.field-line::after {
+  content: ''; position: absolute; left: 32rpx; right: 0; bottom: 0;
+  height: 1rpx; background: var(--line);
+}
+.field-line:last-child::after { display: none; }
+
+/* 搜索框：设计稿是圆角矩形（14px）不是胶囊，高 44px / 字号 14px */
+.searchpill {
+  display: flex; align-items: center; gap: 16rpx;
+  height: 88rpx; padding: 0 28rpx;
+  border-radius: 28rpx;
+  background: var(--soft-2);
+  color: var(--hint); font-size: 28rpx;
+}
+
+/* ============================================================
+   八、状态：空 / 加载 / 骨架
+   ============================================================ */
+/* 空态规格（设计稿 p24）：留白 56/20px，图标 48px、60% 透明线性，主文案走 --ink */
+.empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 112rpx 40rpx;
+  text-align: center;
+}
+.empty-icon { width: 96rpx; height: 96rpx; color: var(--hint); opacity: .6; margin-bottom: 24rpx; }
+.empty-title { font-size: 28rpx; font-weight: 400; color: var(--ink); }
+.empty-desc { font-size: 24rpx; color: var(--hint); margin-top: 10rpx; line-height: 1.6; }
+/* 空态出口按钮统一到小号规格（38px/13px/10px，与 .btn-sm 完全一致），
+   home 用的是 .btn.btn-sm、messages 用的是 .btn，靠这一类收敛到同一尺寸 */
+.empty-btn { height: 76rpx; padding: 0 28rpx; font-size: 26rpx; border-radius: 20rpx; margin-top: 32rpx; }
+
+.loading-wrap { display: flex; align-items: center; justify-content: center; padding: 80rpx; }
+.spinner {
+  width: 48rpx; height: 48rpx;
+  border: 4rpx solid var(--line);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: mk-spin .8s linear infinite;
+}
+@keyframes mk-spin { to { transform: rotate(360deg); } }
+
+.skeleton {
+  background: linear-gradient(90deg, #F6F1EE 25%, #FBF8F6 37%, #F6F1EE 63%);
+  background-size: 400% 100%;
+  animation: mk-shimmer 1.4s ease infinite;
+  border-radius: var(--r-xs);
+}
+@keyframes mk-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+.skeleton-text { height: 28rpx; margin-bottom: 16rpx; }
+
+/* 错误兜底 */
+.err-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 120rpx 60rpx;
+}
+.err-text { font-size: 27rpx; color: var(--sub); margin-bottom: 28rpx; }
+
+/* ============================================================
+   九、浮层
+   ============================================================ */
+.mask {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 900;
+  background: var(--mask);
+}
+/* G2：顶部圆角 40rpx（= 设计稿 20px），设计稿唯一一处不随 --r 的形状（F2），字面写死 */
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 901;
+  background: var(--card);
+  border-radius: 40rpx 40rpx 0 0;
+  padding-bottom: calc(20rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  max-height: 82vh;
+  overflow-y: auto;
+}
+.sheet-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 32rpx;
+  border-bottom: 1rpx solid var(--line);
+}
+.sheet-title { font-size: 32rpx; font-weight: 500; }
+.sheet-body { padding: 24rpx 32rpx 32rpx; }
+
+/* 固定底部操作栏 */
+.actionbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+  display: flex; align-items: center; gap: 20rpx;
+  padding: 20rpx 32rpx;
+  padding-bottom: calc(20rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-top: 1rpx solid var(--line);
+}
+.actionbar .btn { flex: 1; }
+/* tab 页（发布页）底部有自定义 tabBar（132rpx+safe-area = 66px），操作栏要让出，否则两个浮层叠住。
+   z-index 必须高于 tabBar 凸起钮（850），否则中间圆钮压住操作栏导致「点发布没反应」 */
+.actionbar.above-tabbar {
+  z-index: 860;
+  bottom: calc(132rpx + constant(safe-area-inset-bottom));
+  bottom: calc(132rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid var(--line);
+  box-shadow: 0 -8rpx 24rpx rgba(120, 70, 40, .05);
+}
+
+/* ============================================================
+   十、杂项
+   ============================================================ */
+.avatar {
+  width: 88rpx; height: 88rpx; border-radius: 50%;
+  background: linear-gradient(145deg, #F4F3FF, #EEEDFF);
+  color: #A8441F;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30rpx; font-weight: 500;
+  overflow: hidden;
+}
+.avatar-sm { width: 64rpx; height: 64rpx; font-size: 26rpx; }
+.avatar-img { width: 100%; height: 100%; }
+
+.thumb-box {
+  position: relative; overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--soft-2);
+}
+.thumb-img { width: 100%; height: 100%; display: block; }
+
+.tap { transition: opacity .15s ease; }
+.tap:active { opacity: .7; }
+
+.hairline-top { border-top: 1rpx solid var(--line); }
+.hairline-bottom { border-bottom: 1rpx solid var(--line); }
+
+/* ============================================================
+   十一、v1.1 兼容层（旧页面仍用的类名，避免重写组件库后 UI 崩）
+   这些是 v1.1 里定义、v2.0 改名/删除的类，原样补回并套用新主题色。
+   待各页面逐步迁移到 v2.0 命名后，此段可删。
+   ============================================================ */
+
+/* 布局 */
+.sect-head { display: flex; align-items: baseline; justify-content: space-between; margin: 20rpx 0 20rpx; }
+
+/* 按钮旧变体（v2.0 用 btn-ghost/btn-soft/btn-danger/btn-sm 等，此处保留旧写法） */
+.btn.disabled { background: var(--line); color: var(--hint); }
+.btn.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2rpx var(--line-strong); }
+.btn.ghost-green { background: var(--soft); color: var(--primary-deep); }
+.btn.danger { background: var(--danger-soft); color: var(--danger); }
+/* v1.1 旧 .sm 与 v2.0 .btn-sm 必须是同一套尺寸（13px/38px/10px），
+   否则同一页混用两种写法会出现两种按钮高度 */
+.btn.sm { height: 76rpx; line-height: 76rpx; padding: 0 28rpx; font-size: 26rpx; border-radius: 20rpx; }
+/* 对齐设计稿 .btn.block{width:100%}：只加宽，不改 display，
+   否则覆盖 .btn 的 inline-flex，文字不再水平居中 */
+.btn.block { display: flex; width: 100%; }
+
+/* 状态标签旧写法 */
+.tag-ok { background: var(--success-soft); color: var(--success); }
+.tag-warn { background: var(--warn-soft); color: var(--warn); }
+.tag-danger { background: var(--danger-soft); color: var(--danger); }
+.tag-info { background: var(--info-soft); color: var(--info); }
+.tag-mute { background: #F6F1EE; color: var(--sub); }
+.tag-primary { background: var(--soft); color: var(--primary-deep); }
+
+/* 商品卡（旧 flex 双列；新页面用 pgrid grid 版，二者不冲突） */
+.pgrid { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.pcard { width: calc(50% - 10rpx); background: var(--card); border-radius: var(--r); overflow: hidden; margin-bottom: 20rpx; }
+.pcard .cover { width: 100%; height: 252rpx; background: var(--soft-2); display: block; }
+.pcard .info { padding: 18rpx 20rpx 22rpx; }
+.pcard .title {
+  font-size: 26rpx; line-height: 1.5; height: 78rpx;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.pcard .price { margin-top: 10rpx; font-size: 32rpx; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.6rpx; }
+.pcard .meta { margin-top: 6rpx; font-size: 22rpx; color: var(--hint); }
+/* 新首页的 grid 版 .pgrid 在页面 wxss 里定义，自动覆盖这里的 flex 版 */
+
+/* 列表 cell 旧子类 */
+.cell .cell-main { flex: 1; min-width: 0; }
+.cell .cell-title { font-size: 30rpx; }
+.cell .cell-sub { font-size: 24rpx; color: var(--hint); margin-top: 4rpx; }
+.cell .arrow { color: var(--hint); font-size: 24rpx; }
+
+/* 金额明细 kv（旧） */
+/* G3：合计行 = 标签保持 26rpx，只有金额 .v 放大到 38rpx（设计稿 .kv.total 语境） */
+.kv { display: flex; justify-content: space-between; font-size: 26rpx; color: var(--sub); padding: 14rpx 0; font-variant-numeric: tabular-nums; }
+.kv .v { color: var(--ink); }
+.kv.total { padding-top: 16rpx; margin-top: 8rpx; border-top: 2rpx solid var(--line); font-size: 26rpx; color: var(--ink); }
+.kv.total .v { font-size: 38rpx; font-weight: 500; }
+
+/* 空态旧子类（`.main` 是 8 页在用的兼容层主文案：wanted/search/my-orders/favorites/
+   my-income/my-listings/school-select/messages。必须与 .empty-title 同口径：14px/400，
+   否则字重回调在这 8 页等于没做。color 继承 --ink，无需声明） */
+.empty .icon { font-size: 104rpx; opacity: .6; }
+.empty .main { margin-top: 20rpx; font-size: 28rpx; font-weight: 400; }
+.empty .sub { margin-top: 10rpx; font-size: 24rpx; color: var(--hint); }
+.empty .btn { margin: 40rpx auto 0; width: 360rpx; }
+
+/* 错误旧子类 */
+.err-wrap .msg { color: var(--sub); font-size: 26rpx; margin-top: 16rpx; }
+.err-wrap .btn { margin: 32rpx auto 0; width: 300rpx; }
+
+/* 半屏弹层旧子类 */
+.sheet .grab { width: 72rpx; height: 8rpx; border-radius: 999rpx; background: var(--line-strong); margin: 8rpx auto 24rpx; }
+
+/* 分段控件（设计稿 assets/app.css .seg：灰底容器 #F6F1EE + 白底选中块；
+   选中态白底 --ink 字重500 轻阴影。此前误为主色实底，G1 旧账 2026-10-27 收口。
+   #F6F1EE 设计稿字面值，与 --line #F2E9E4 相近但不同源，勿替换） */
+.seg { display: flex; gap: 12rpx; background: #F6F1EE; border-radius: 24rpx; padding: 8rpx; }
+.seg .item { flex: 1; text-align: center; height: 68rpx; line-height: 68rpx; border-radius: 18rpx; font-size: 26rpx; color: var(--sub); }
+.seg .item.on { background: #fff; color: var(--ink); font-weight: 500; box-shadow: 0 2rpx 6rpx rgba(20, 33, 28, .08); }
+
+/* 表单（旧）
+   ⚠️ v2.0 表单体系见「七、表单」的 .field/.flabel/.input/.textarea/.counter/.picker2，
+   新页面一律用 v2.0 写法（白卡 + 分隔线 + 透明输入区，设计稿 design/assets/app.css 口径）。
+   以下旧类仅剩 upload-proof / refund-apply 两个页面在用，逐步迁移后删除。 */
+.form-item { margin-bottom: 32rpx; }
+.form-label { font-size: 28rpx; font-weight: 500; margin-bottom: 14rpx; display: block; }
+.form-input, .form-textarea {
+  width: 100%; background: var(--soft-2); border-radius: var(--r-sm);
+  padding: 24rpx; font-size: 32rpx; box-sizing: border-box;
+}
+.form-textarea { height: 240rpx; }
+.form-hint { font-size: 22rpx; color: var(--hint); margin-top: 10rpx; }
+
+/* 手机号脱敏 */
+.phone-masked { font-variant-numeric: tabular-nums; }

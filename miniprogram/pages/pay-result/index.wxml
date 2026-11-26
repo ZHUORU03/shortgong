@@ -1,0 +1,129 @@
+<view class="page">
+  <!-- ==================== 成功态 P07 ==================== -->
+  <block wx:if="{{payStatus === 'SUCCESS'}}">
+    <view class="result receipt-success">
+      <view class="badge badge-ok">
+        <view class="mk-icon icon-check badge-icon"></view>
+      </view>
+      <view class="result-title">支付成功</view>
+      <view class="amount" wx:if="{{order}}">¥{{order.totalText}}</view>
+      <view class="sub">已通知卖家，请按约定时间当面交付</view>
+    </view>
+
+    <!-- 订单信息（支付凭证） -->
+    <view class="card info-card" wx:if="{{order}}">
+      <view class="kv"><text>商品</text><text class="v">{{order.title}}</text></view>
+      <view class="kv"><text>订单号</text><text class="v num ono">{{order.orderNo}}</text></view>
+      <view class="kv"><text>支付方式</text><text class="v">微信支付</text></view>
+      <view class="kv kv-end"><text>卖家</text><text class="v">{{order.counterpartyText}}</text></view>
+    </view>
+
+    <!-- 接下来（流程引导） -->
+    <view class="sect"><text class="h3">面交与收货</text></view>
+    <view class="steps">
+      <view class="step">
+        <text class="step-no">1</text>
+        <view class="step-main">
+          <view class="step-t">和卖家约时间地点</view>
+          <view class="step-d">订单详情里可一键拨打卖家电话（部分隐藏）</view>
+        </view>
+      </view>
+      <view class="step">
+        <text class="step-no">2</text>
+        <view class="step-main">
+          <view class="step-t">当面验货再带走</view>
+          <view class="step-d">确认外观、配件、开机状态没问题</view>
+        </view>
+      </view>
+      <view class="step">
+        <text class="step-no">3</text>
+        <view class="step-main">
+          <view class="step-t">确认收货，钱款结算给卖家</view>
+          <view class="step-d">确认后不可撤销；有问题请先申请退款</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 开启提醒（D6：加真实开关——点拉起订阅消息授权，一次性授权后置为已开启；
+         不再渲染无交互的「已开启」假 tag） -->
+    <view class="remindbar" bindtap="onRemind">
+      <view class="remind-main">
+        <view class="remind-t">{{remindOn ? '已开启提醒' : '开启提醒'}}</view>
+        <view class="remind-d">{{remindOn ? '卖家交付、待确认收货时通知你' : '点开启卖家交付、待确认收货通知'}}</view>
+      </view>
+      <view class="remind-switch {{remindOn ? 'on' : ''}}">
+        <view wx:if="{{remindOn}}" class="mk-icon icon-check remind-switch-ic"></view>
+      </view>
+    </view>
+
+    <view class="btns">
+      <view class="btn ghost grow" bindtap="goHome">返回首页</view>
+      <view class="btn grow" bindtap="goOrder">查看订单</view>
+    </view>
+
+    <!-- D7：客服直连（不再三层跳转引导） -->
+    <button class="foot-contact" open-type="contact">
+      <view class="mk-icon icon-phone foot-contact-ic"></view>
+      <text>有疑问？直接联系客服</text>
+    </button>
+  </block>
+
+  <!-- ==================== 未完成态 P07b ==================== -->
+  <block wx:elif="{{payStatus === 'FAIL'}}">
+    <view class="result receipt-incomplete">
+      <view class="badge badge-warn">
+        <!-- 设计稿是线性感叹号（竖线 + 圆点），用两个几何元素还原，不用 emoji / 文字图标 -->
+        <view class="excl">
+          <view class="excl-bar"></view>
+          <view class="excl-dot"></view>
+        </view>
+      </view>
+      <view class="result-title">支付未完成</view>
+      <view class="sub">{{failReason === 'CANCELED' ? '你在微信支付页取消了付款，订单已为你保留' : (failReason === 'REFUNDED' ? '该订单已退款，无需再支付' : '订单已关闭，超时未支付')}}</view>
+      <view class="countdown" wx:if="{{remainText}}">
+        <view class="mk-icon icon-clock cd-icon"></view>
+        <text>剩余 {{remainText}}自动关闭</text>
+      </view>
+    </view>
+
+    <!-- 商品摘要 -->
+    <view class="card summary" wx:if="{{order}}">
+      <image wx:if="{{order.cover}}" class="sum-cover" src="{{order.cover}}" mode="aspectFill" />
+      <view wx:else class="sum-cover sum-cover-empty">
+        <view class="mk-icon icon-image sum-ph"></view>
+      </view>
+      <view class="sum-main">
+        <view class="sum-title">{{order.title}}</view>
+        <view class="sum-meta">订单 {{order.orderNo}} · {{order.counterpartyText}}</view>
+        <view class="sum-price">¥{{order.totalText}}</view>
+      </view>
+    </view>
+
+    <view class="btns btns-fail">
+      <view class="btn ghost grow" bindtap="goOrder">查看订单</view>
+      <view wx:if="{{failReason === 'CANCELED'}}" class="btn grow" bindtap="retryPay">重新支付</view>
+    </view>
+    <!-- 可能的原因 -->
+    <view class="card reasons">
+      <view class="h3 reasons-t">可能的原因</view>
+      <view class="reasons-p">· 微信支付页被手动关闭<br />· 余额或银行卡额度不足<br />· 网络中断，未能收到支付回调</view>
+      <view class="divider reasons-divider"></view>
+      <view class="reasons-hint">如果你已在微信里扣款成功，请稍等 1–2 分钟，订单会自动变为「待交付」，无需重复支付。</view>
+    </view>
+  </block>
+
+  <!-- ==================== 处理中 / 确认中（设计稿无此态，用中性线性图标兜底） ==================== -->
+  <block wx:else>
+    <view class="result receipt-pending">
+      <view class="badge badge-wait">
+        <view class="mk-icon icon-clock badge-icon"></view>
+      </view>
+      <view class="result-title">{{confirming ? '支付结果确认中' : '正在确认支付结果…'}}</view>
+      <view class="sub">{{confirming ? '请稍后在「历史交易」查看结果，无需重复支付' : '正在向微信查询这笔订单，请不要关闭页面'}}</view>
+    </view>
+    <view class="btns btns-fail">
+      <view class="btn ghost grow" bindtap="goOrder">查看订单</view>
+      <view class="btn grow" bindtap="retryPay">重新支付</view>
+    </view>
+  </block>
+</view>

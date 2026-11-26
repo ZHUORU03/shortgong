@@ -1,0 +1,72 @@
+name: campus-market-local
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: campus_market
+      MYSQL_USER: mk
+      MYSQL_PASSWORD: campus-market-local
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h 127.0.0.1 -u$$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1' >/dev/null"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+
+  backend:
+    image: eclipse-temurin:17-jre
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      MK_DB_HOST: mysql
+      MK_DB_PORT: 3306
+      MK_DB_PASSWORD: campus-market-local
+      MK_REDIS_HOST: redis
+      MK_JWT_SECRET: ${LOCAL_JWT_SECRET:?Set LOCAL_JWT_SECRET for local development}
+      MK_PAY_ENABLED: "false"
+      WX_APPID: ${LOCAL_WX_APPID:-}
+      WX_APP_SECRET: ${LOCAL_WX_APP_SECRET:-}
+    volumes:
+      - ../server/cm-app/target/campus-market.jar:/app.jar:ro
+      - upload:/data/mk/upload
+    command: ["java", "-jar", "/app.jar"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  gateway:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:18082:80"
+    volumes:
+      - upload:/data/mk/upload:ro
+    configs:
+      - source: gateway
+        target: /etc/nginx/conf.d/default.conf
+    depends_on:
+      - backend
+
+configs:
+  gateway:
+    content: |
+      server {
+        listen 80;
+        client_max_body_size 20m;
+        location /mk/api/ {
+          proxy_pass http://backend:8082/api/;
+        }
+        location /mk/upload/ {
+          alias /data/mk/upload/;
+        }
+      }
+
+volumes:
+  mysql:
+  upload:

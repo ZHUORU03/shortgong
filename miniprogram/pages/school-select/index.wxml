@@ -1,0 +1,108 @@
+<view class="page sch-page">
+  <!-- 页头引导（P01 #1） -->
+  <view class="wrap-h">
+    <image class="school-mark" src="/assets/xiaoduangong/logo.png" mode="aspectFit" />
+    <view class="h1">先选你的学校</view>
+    <view class="wrap-h-p">逛逛同学的闲置和需求。之后也可以切换学校。</view>
+  </view>
+
+  <!-- 搜索：设计稿 .searchpill 口径（44px / 14px 圆角 / --soft-2 底 / 18px 图标 / 14px 占位） -->
+  <view class="searchpill">
+    <image class="sp-icon" src="/assets/xiaoduangong/search.png" mode="aspectFit" />
+    <input
+      class="sp-input"
+      placeholder="搜索学校名称"
+      aria-label="搜索学校名称"
+      placeholder-class="sp-ph"
+      value="{{kw}}"
+      bindinput="onSearchInput"
+      confirm-type="search"
+    />
+  </view>
+
+  <!-- 热门推荐卡（设计稿 .near 的位置；数据来自接口 hot，不写「定位推测」、不编地址） -->
+  <view wx:if="{{!kw && !loadError && nearSchool}}" class="near" data-id="{{nearSchool.id}}" data-name="{{nearSchool.name}}" bindtap="onPick" aria-role="button">
+    <view class="near-badge">
+      <view class="mk-icon icon-star near-ic"></view>
+    </view>
+    <view class="near-main">
+      <view class="near-name">{{nearSchool.name}}</view>
+      <view class="near-sub">{{nearSchool.sub}}</view>
+    </view>
+    <view class="near-go">进入</view>
+  </view>
+
+  <view wx:if="{{loading}}">
+    <view class="skeleton sk-prov"></view>
+    <view class="skeleton sk-row"></view>
+    <view class="skeleton sk-row"></view>
+    <view class="skeleton sk-row"></view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="empty">
+    <view class="empty-title">暂时无法加载学校</view>
+    <button class="btn btn-sm" bindtap="retrySchools">重试</button>
+  </view>
+
+  <block wx:else>
+    <!-- 分组：接口按拼音首字母分组（不是省份），标题显示字母 + 真实总数 -->
+    <block wx:for="{{visibleGroups}}" wx:key="letter">
+      <view class="prov">
+        <text class="prov-b">{{item.letter}}</text>
+        <text class="prov-n">共 {{item.total}} 所</text>
+      </view>
+      <view class="list">
+        <view
+          wx:for="{{item.schools}}"
+          wx:for-item="s"
+          wx:key="id"
+          class="sch"
+          data-id="{{s.id}}"
+          data-name="{{s.name}}"
+          bindtap="onPick"
+          aria-role="button"
+        >
+          <view class="ini">{{s.ini}}</view>
+          <view class="txt">
+            <view class="sch-name">{{s.name}}</view>
+            <!-- 设计稿这里是「在售 N 件 · N 位同学」，接口列表不返回这两个计数 → 只显示城市 -->
+            <view class="sch-sub" wx:if="{{s.city}}">{{s.city}}</view>
+          </view>
+          <view class="mk-icon icon-right chev"></view>
+        </view>
+      </view>
+      <!-- 组内超过 5 所时才出这个入口，避免一次渲染上千行 -->
+      <view
+        wx:if="{{item.moreCount}}"
+        class="more group-more"
+        data-letter="{{item.letter}}"
+        catchtap="expandGroup"
+      >查看本组全部 {{item.total}} 所 ›</view>
+    </block>
+
+    <!-- 查看全部学校 -->
+    <view wx:if="{{canMore}}" class="more" bindtap="onShowAll">查看全部学校 ›</view>
+
+    <!-- 没找到 / 客服兜底 -->
+    <view wx:if="{{visibleGroups.length}}" class="kefu">没找到你的学校？可联系微信客服 campus_market</view>
+
+    <!-- 空态 -->
+    <view wx:if="{{!visibleGroups.length}}" class="empty">
+      <view class="mk-icon icon-empty-box empty-icon"></view>
+      <view class="empty-title">{{kw ? '没有找到「' + kw + '」' : '暂时没有可选学校'}}</view>
+      <view class="empty-desc">换个关键词试试，或者联系客服开通你的学校</view>
+    </view>
+  </block>
+
+  <!-- 底部协议条（合规：必须真能勾选，未勾选不能选校；两个协议名都可点开） -->
+  <view class="agree">
+    <view class="cb-hit" bindtap="onToggleAgree" aria-role="checkbox" aria-checked="{{agreed}}" aria-label="同意用户协议和隐私政策">
+      <view class="cb {{agreed ? 'on' : ''}}">
+        <view wx:if="{{agreed}}" class="mk-icon icon-check cb-ic"></view>
+      </view>
+    </view>
+    <view class="agree-p">
+      我已阅读并同意<text class="ag-link" catchtap="goAgreement">《小短弓用户协议》</text>与<text class="ag-link" catchtap="goAgreement">《隐私政策》</text>
+    </view>
+  </view>
+</view>

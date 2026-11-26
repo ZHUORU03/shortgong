@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>校园集市 · 主题色方向对比 v2</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:#EDEFF2;color:#1A1F1C;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  padding:40px 20px 60px;
+}
+.wrap{max-width:1240px;margin:0 auto;}
+.pagehead{text-align:center;margin-bottom:36px;}
+.pagehead h1{font-size:26px;font-weight:600;margin:0 0 8px;letter-spacing:-.3px;}
+.pagehead p{margin:0;color:#6B7671;font-size:14px;}
+.pagehead .note{
+  display:inline-block;margin-top:14px;padding:8px 16px;border-radius:999px;
+  background:#fff;font-size:12.5px;color:#4A5550;
+}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
+@media (max-width:1080px){.grid{grid-template-columns:1fr;max-width:420px;margin:0 auto;}}
+
+.dir{background:#fff;border-radius:22px;padding:18px 18px 22px;}
+.dir-head{display:flex;align-items:baseline;gap:9px;margin:2px 0 3px;}
+.dir-head b{font-size:17px;font-weight:600;letter-spacing:-.2px;}
+.dir-head .tag{
+  font-size:10.5px;padding:2px 8px;border-radius:999px;line-height:1.7;font-weight:500;
+}
+.dir-desc{font-size:12.5px;color:#6B7671;margin:0 0 16px;line-height:1.65;min-height:44px;}
+
+/* 手机 */
+.phone{
+  border-radius:26px;overflow:hidden;position:relative;
+  box-shadow:0 10px 30px rgba(20,26,30,.10),0 0 0 1px rgba(20,26,30,.06);
+}
+.content{padding:0 14px 14px;}
+/* 顶部 */
+.home-head{display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;}
+.school-btn{display:flex;align-items:center;gap:4px;font-size:16px;font-weight:600;color:var(--ink);background:none;border:0;padding:0;font-family:inherit;}
+.school-btn svg{width:15px;height:15px;fill:none;stroke:var(--hint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.iconbtn{width:38px;height:38px;display:flex;align-items:center;justify-content:center;color:var(--sub);position:relative;}
+.iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.iconbtn.dot::after{content:"";position:absolute;right:8px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 1.5px var(--bg);}
+/* 搜索 */
+.searchpill{display:flex;align-items:center;gap:8px;height:42px;border-radius:14px;background:var(--soft-2);padding:0 13px;color:var(--hint);font-size:13.5px;}
+.searchpill svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;}
+/* chips */
+.chips{display:flex;gap:7px;overflow-x:auto;padding:12px 0 2px;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex:none;font-size:12.5px;padding:6px 13px;border-radius:999px;background:#fff;color:var(--sub);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap;}
+.chip.on{background:var(--primary);color:#fff;box-shadow:none;font-weight:500;}
+/* 求购条 */
+.wantedbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:14px;background:var(--soft);margin-top:12px;}
+.wantedbar b{display:block;font-size:12.5px;font-weight:600;color:var(--primary-deep);}
+.wantedbar i{display:block;font-style:normal;font-size:10.5px;color:var(--sub);margin-top:2px;}
+.wantedbar .go{flex:none;font-size:11.5px;color:#fff;background:var(--primary);border-radius:999px;padding:5px 11px;font-weight:500;}
+/* 分区 */
+.sect{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 9px;}
+.sect b{font-size:14.5px;font-weight:600;}
+.sect .filter{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--sub);}
+.sect .filter svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+/* 商品卡 */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.pcard{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(20,26,30,.04);}
+.thumb{position:relative;height:108px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.thumb .glyph{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.3;}
+.thumb .cond{position:absolute;left:7px;top:7px;font-size:9.5px;line-height:1;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.9);color:#3C464C;font-weight:500;}
+.pb{padding:8px 9px 10px;}
+.pt{font-size:12.5px;line-height:1.4;height:35px;overflow:hidden;margin:0 0 5px;color:var(--ink);}
+.price{font-size:15px;font-weight:600;color:var(--primary-deep);font-variant-numeric:tabular-nums;letter-spacing:-.3px;}
+.pm{margin:5px 0 0;font-size:9.5px;color:var(--hint);}
+/* tabbar */
+.tabbar{display:flex;align-items:center;justify-content:space-around;height:58px;background:var(--card);border-top:1px solid var(--line);padding:0 4px;position:relative;}
+.ti{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9.5px;color:var(--hint);flex:1;}
+.ti.on{color:var(--primary);font-weight:500;}
+.ti svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.pub{
+  width:44px;height:44px;margin-top:-18px;border-radius:50%;
+  background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:23px;font-weight:300;line-height:1;flex:none;
+  box-shadow:0 6px 16px var(--pub-shadow);
+}
+
+/* 色板 */
+.swatches{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap;}
+.sw{flex:1;min-width:0;}
+.sw i{display:block;height:34px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);}
+.sw span{display:block;font-size:9px;color:#8A948F;text-align:center;margin-top:5px;font-family:ui-monospace,monospace;}
+
+/* ============ 方向 A：活力珊瑚橙 ============ */
+.theme-a{
+  --primary:#FF5A2E;
+  --primary-deep:#E2451C;
+  --soft:#FFEEE8;
+  --soft-2:#FFF5F1;
+  --pub-shadow:rgba(255,90,46,.30);
+  --bg:#FBF8F6;
+  --card:#FFFFFF;
+  --ink:#20140F;
+  --sub:#7A655C;
+  --hint:#A8968D;
+  --line:#F0E6E0;
+  --line-strong:#E6D8D0;
+  --danger:#E03B3B;
+}
+.theme-a .thumb.v1{background:linear-gradient(145deg,#FFE9E0,#FFD3C2);color:#B04A28;}
+.theme-a .thumb.v2{background:linear-gradient(145deg,#F5ECEA,#E8DAD4);color:#7A5F52;}
+.theme-a .thumb.v3{background:linear-gradient(145deg,#FFF1E4,#FBDFC6);color:#A97340;}
+.theme-a .thumb.v4{background:linear-gradient(145deg,#F7EFE9,#EADFD4);color:#8A6F55;}
+.theme-a .tag{background:#FFEEE8;color:#D94315;}
+
+/* ============ 方向 B：电光紫 ============ */
+.theme-b{
+  --primary:#6B4CF0;
+  --primary-deep:#5233D6;
+  --soft:#EFEBFF;
+  --soft-2:#F6F4FF;
+  --pub-shadow:rgba(107,76,240,.30);
+  --bg:#F8F7FD;
+  --card:#FFFFFF;
+  --ink:#17132A;
+  --sub:#6B6486;
+  --hint:#9C96B2;
+  --line:#EBE8F5;
+  --line-strong:#DDD8EE;
+  --danger:#E0405F;
+}
+.theme-b .thumb.v1{background:linear-gradient(145deg,#EDE9FF,#DAD2FF);color:#5B3FC4;}
+.theme-b .thumb.v2{background:linear-gradient(145deg,#EAEAF6,#D8D9EC);color:#505178;}
+.theme-b .thumb.v3{background:linear-gradient(145deg,#F0ECFF,#E1D8FB);color:#6B4BB0;}
+.theme-b .thumb.v4{background:linear-gradient(145deg,#EFEDF6,#DDDBE9);color:#5F5A76;}
+.theme-b .tag{background:#EFEBFF;color:#5233D6;}
+
+/* ============ 方向 C：元气蜜桃 ============ */
+.theme-c{
+  --primary:#FF4D7E;
+  --primary-deep:#DF2F62;
+  --soft:#FFEDF2;
+  --soft-2:#FFF5F7;
+  --pub-shadow:rgba(255,77,126,.30);
+  --bg:#FCF8F9;
+  --card:#FFFFFF;
+  --ink:#23151A;
+  --sub:#7E6470;
+  --hint:#AE96A0;
+  --line:#F4E5EA;
+  --line-strong:#EBD5DD;
+  --danger:#E0425F;
+}
+.theme-c .thumb.v1{background:linear-gradient(145deg,#FFEAF0,#FFD3DF);color:#C43A62;}
+.theme-c .thumb.v2{background:linear-gradient(145deg,#F6ECF0,#E9D8DF);color:#7D5B68;}
+.theme-c .thumb.v3{background:linear-gradient(145deg,#FFF0F3,#FBDCE5);color:#B85A76;}
+.theme-c .thumb.v4{background:linear-gradient(145deg,#F8EFF1,#EBDDE1);color:#8A6A74;}
+.theme-c .tag{background:#FFEDF2;color:#DF2F62;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="pagehead">
+    <h1>主题色方向对比 · 青春活力版</h1>
+    <p>同一个首页结构，只换配色 token — 选一个方向，我按它全量替换 23 页</p>
+    <div class="note">约束：避开深宝蓝大面积 / 避开偏黄橙 #FFC400 / 留白为主、单一色点睛</div>
+  </div>
+
+  <div class="grid">
+
+    <!-- ==================== A ==================== -->
+    <div class="dir">
+      <div class="dir-head">
+        <b>方向 A · 活力珊瑚</b>
+        <span class="tag theme-a">推荐</span>
+      </div>
+      <p class="dir-desc">热情有冲劲，校园市集的“抢手感”最强。橙红偏红不偏黄，和你的安全区（珊瑚红点睛）同族。</p>
+
+      <div class="phone theme-a" style="background:var(--bg)">
+        <div class="content">
+          <div class="home-head">
+            <button class="school-btn">北京大学
+              <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+            </button>
+            <div class="iconbtn dot">
+              <svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4l2-2z"/><path d="M10 21h4"/></svg>
+            </div>
+          </div>
+
+          <div class="searchpill">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+            <span>搜「考研资料」</span>
+          </div>
+
+          <div class="chips">
+            <span class="chip on">全部</span>
+            <span class="chip">教材</span>
+            <span class="chip">数码</span>
+            <span class="chip">生活</span>
+            <span class="chip">乐器</span>
+          </div>
+
+          <div class="wantedbar">
+            <div>
+              <b>求购广场</b>
+              <i>3 位同学在找台灯、考研书</i>
+            </div>
+            <span class="go">去看看</span>
+          </div>
+
+          <div class="sect">
+            <b>本校在售 128</b>
+            <span class="filter">最新发布
+              <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+            </span>
+          </div>
+
+          <div class="pgrid">
+            <article class="pcard">
+              <div class="thumb v1">
+                <span class="cond">9成新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M10 18.5h4"/></svg>
+              </div>
+              <div class="pb">
+                <p class="pt">iPad Air 5 64G 深空灰 附笔</p>
+                <span class="price">¥1,980</span>
+                <p class="pm">李同学 · 28 楼 · 2 小时前</p>
+              </div>
+            </article>
+            <article class="pcard">
+              <div class="thumb v2">
+                <span class="cond">8成新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v17"/></svg>
+              </div>
+              <div class="pb">
+                <p class="pt">高等数学 同济第七版 上下册</p>
+                <span class="price">¥18</span>
+                <p class="pm">张同学 · 图书馆自提 · 5 小时前</p>
+              </div>
+            </article>
+            <article class="pcard">
+              <div class="thumb v3">
+                <span class="cond">全新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><path d="M12 3v2.5"/><path d="M6 5.5h12l-2.5 6.5h-7z"/><path d="M12 12v6"/><path d="M9 20.5h6"/></svg>
+              </div>
+              <div class="pb">
+                <p class="pt">小米台灯 Pro 护眼 无划痕</p>
+                <span class="price">¥89</span>
+                <p class="pm">王同学 · 7 号楼 · 昨天</p>
+              </div>
+            </article>
+            <article class="pcard">
+              <div class="thumb v4">
+                <span class="cond">9成新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><circle cx="9" cy="16" r="4"/><path d="M12 13l7-8"/><path d="M16.5 4.5 19 7"/></svg>
+              </div>
+              <div class="pb">
+                <p class="pt">雅马哈 F310 民谣吉他 带琴包</p>
+                <span class="price">¥420</span>
+                <p class="pm">杨同学 · 东门 · 昨天</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="ti on">
+            <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>首页</span>
+          </div>
+          <div class="ti">
+            <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg><span>求购</span>
+          </div>
+          <div class="pub">+</div>
+          <div class="ti">
+            <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg><span>消息</span>
+          </div>
+          <div class="ti">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>我的</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="swatches theme-a">
+        <div class="sw"><i style="background:var(--primary)"></i><span>FF5A2E</span></div>
+        <div class="sw"><i style="background:var(--primary-deep)"></i><span>E2451C</span></div>
+        <div class="sw"><i style="background:var(--soft)"></i><span>FFEEE8</span></div>
+        <div class="sw"><i style="background:var(--bg)"></i><span>FBF8F6</span></div>
+      </div>
+    </div>
+
+    <!-- ==================== B ==================== -->
+    <div class="dir">
+      <div class="dir-head">
+        <b>方向 B · 电光紫</b>
+        <span class="tag theme-b">最潮</span>
+      </div>
+      <p class="dir-desc">潮玩/电竞那一挂的年轻感，紫调偏亮不压暗。适合想做出“和别的校园平台不一样”的辨识度。</p>
+
+      <div class="phone theme-b" style="background:var(--bg)">
+        <div class="content">
+          <div class="home-head">
+            <button class="school-btn">北京大学
+              <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+            </button>
+            <div class="iconbtn dot">
+              <svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4l2-2z"/><path d="M10 21h4"/></svg>
+            </div>
+          </div>
+
+          <div class="searchpill">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+            <span>搜「考研资料」</span>
+          </div>
+
+          <div class="chips">
+            <span class="chip on">全部</span>
+            <span class="chip">教材</span>
+            <span class="chip">数码</span>
+            <span class="chip">生活</span>
+            <span class="chip">乐器</span>
+          </div>
+
+          <div class="wantedbar">
+            <div>
+              <b>求购广场</b>
+              <i>3 位同学在找台灯、考研书</i>
+            </div>
+            <span class="go">去看看</span>
+          </div>
+
+          <div class="sect">
+            <b>本校在售 128</b>
+            <span class="filter">最新发布
+              <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+            </span>
+          </div>
+
+          <div class="pgrid">
+            <article class="pcard">
+              <div class="thumb v1">
+                <span class="cond">9成新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M10 18.5h4"/></svg>
+              </div>
+              <div class="pb">
+                <p class="pt">iPad Air 5 64G 深空灰 附笔</p>
+                <span class="price">¥1,980</span>
+                <p class="pm">李同学 · 28 楼 · 2 小时前</p>
+              </div>
+            </article>
+            <article class="pcard">
+              <div class="thumb v2">
+                <span class="cond">8成新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v17"/></svg>
+              </div>
+              <div class="pb">
+                <p class="pt">高等数学 同济第七版 上下册</p>
+                <span class="price">¥18</span>
+                <p class="pm">张同学 · 图书馆自提 · 5 小时前</p>
+              </div>
+            </article>
+            <article class="pcard">
+              <div class="thumb v3">
+                <span class="cond">全新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><path d="M12 3v2.5"/><path d="M6 5.5h12l-2.5 6.5h-7z"/><path d="M12 12v6"/><path d="M9 20.5h6"/></svg>
+              </div>
+              <div class="pb">
+                <p class="pt">小米台灯 Pro 护眼 无划痕</p>
+                <span class="price">¥89</span>
+                <p class="pm">王同学 · 7 号楼 · 昨天</p>
+              </div>
+            </article>
+            <article class="pcard">
+              <div class="thumb v4">
+                <span class="cond">9成新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><circle cx="9" cy="16" r="4"/><path d="M12 13l7-8"/><path d="M16.5 4.5 19 7"/></svg>
+              </div>
+              <div class="pb">
+                <p class="pt">雅马哈 F310 民谣吉他 带琴包</p>
+                <span class="price">¥420</span>
+                <p class="pm">杨同学 · 东门 · 昨天</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="ti on">
+            <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>首页</span>
+          </div>
+          <div class="ti">
+            <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg><span>求购</span>
+          </div>
+          <div class="pub">+</div>
+          <div class="ti">
+            <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg><span>消息</span>
+          </div>
+          <div class="ti">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>我的</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="swatches theme-b">
+        <div class="sw"><i style="background:var(--primary)"></i><span>6B4CF0</span></div>
+        <div class="sw"><i style="background:var(--primary-deep)"></i><span>5233D6</span></div>
+        <div class="sw"><i style="background:var(--soft)"></i><span>EFEBFF</span></div>
+        <div class="sw"><i style="background:var(--bg)"></i><span>F8F7FD</span></div>
+      </div>
+    </div>
+
+    <!-- ==================== C ==================== -->
+    <div class="dir">
+      <div class="dir-head">
+        <b>方向 C · 元气蜜桃</b>
+        <span class="tag theme-c">最甜</span>
+      </div>
+      <p class="dir-desc">社交感、亲和力最强的年轻色，女生用户好感度高。如果主力人群偏文科/女生，这个最讨喜。</p>
+
+      <div class="phone theme-c" style="background:var(--bg)">
+        <div class="content">
+          <div class="home-head">
+            <button class="school-btn">北京大学
+              <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+            </button>
+            <div class="iconbtn dot">
+              <svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4l2-2z"/><path d="M10 21h4"/></svg>
+            </div>
+          </div>
+
+          <div class="searchpill">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+            <span>搜「考研资料」</span>
+          </div>
+
+          <div class="chips">
+            <span class="chip on">全部</span>
+            <span class="chip">教材</span>
+            <span class="chip">数码</span>
+            <span class="chip">生活</span>
+            <span class="chip">乐器</span>
+          </div>
+
+          <div class="wantedbar">
+            <div>
+              <b>求购广场</b>
+              <i>3 位同学在找台灯、考研书</i>
+            </div>
+            <span class="go">去看看</span>
+          </div>
+
+          <div class="sect">
+            <b>本校在售 128</b>
+            <span class="filter">最新发布
+              <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+            </span>
+          </div>
+
+          <div class="pgrid">
+            <article class="pcard">
+              <div class="thumb v1">
+                <span class="cond">9成新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M10 18.5h4"/></svg>
+              </div>
+              <div class="pb">
+                <p class="pt">iPad Air 5 64G 深空灰 附笔</p>
+                <span class="price">¥1,980</span>
+                <p class="pm">李同学 · 28 楼 · 2 小时前</p>
+              </div>
+            </article>
+            <article class="pcard">
+              <div class="thumb v2">
+                <span class="cond">8成新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v17"/></svg>
+              </div>
+              <div class="pb">
+                <p class="pt">高等数学 同济第七版 上下册</p>
+                <span class="price">¥18</span>
+                <p class="pm">张同学 · 图书馆自提 · 5 小时前</p>
+              </div>
+            </article>
+            <article class="pcard">
+              <div class="thumb v3">
+                <span class="cond">全新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><path d="M12 3v2.5"/><path d="M6 5.5h12l-2.5 6.5h-7z"/><path d="M12 12v6"/><path d="M9 20.5h6"/></svg>
+              </div>
+              <div class="pb">
+                <p class="pt">小米台灯 Pro 护眼 无划痕</p>
+                <span class="price">¥89</span>
+                <p class="pm">王同学 · 7 号楼 · 昨天</p>
+              </div>
+            </article>
+            <article class="pcard">
+              <div class="thumb v4">
+                <span class="cond">9成新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><circle cx="9" cy="16" r="4"/><path d="M12 13l7-8"/><path d="M16.5 4.5 19 7"/></svg>
+              </div>
+              <div class="pb">
+                <p class="pt">雅马哈 F310 民谣吉他 带琴包</p>
+                <span class="price">¥420</span>
+                <p class="pm">杨同学 · 东门 · 昨天</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="ti on">
+            <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>首页</span>
+          </div>
+          <div class="ti">
+            <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg><span>求购</span>
+          </div>
+          <div class="pub">+</div>
+          <div class="ti">
+            <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg><span>消息</span>
+          </div>
+          <div class="ti">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>我的</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="swatches theme-c">
+        <div class="sw"><i style="background:var(--primary)"></i><span>FF4D7E</span></div>
+        <div class="sw"><i style="background:var(--primary-deep)"></i><span>DF2F62</span></div>
+        <div class="sw"><i style="background:var(--soft)"></i><span>FFEDF2</span></div>
+        <div class="sw"><i style="background:var(--bg)"></i><span>FCF8F9</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

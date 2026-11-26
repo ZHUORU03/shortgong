@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P04b 搜索（未输入）· 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+.searchnav{flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;height:52px;}
+.searchfield{flex:1;display:flex;align-items:center;gap:8px;height:38px;background:var(--soft-2);border-radius:12px;padding:0 12px;color:var(--hint);font-size:14px;}
+.searchfield svg{width:16px;height:16px;fill:none;stroke:var(--hint);stroke-width:1.9;stroke-linecap:round;}
+.cancel{font-size:14px;color:var(--sub);}
+.hist{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.hist .chip{font-size:12px;padding:6px 12px;}
+.hot{background:#fff;border-radius:var(--r);padding:4px 14px;}
+.hotrow{display:flex;align-items:center;gap:10px;padding:11px 0;position:relative;font-size:13px;}
+.hotrow + .hotrow::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line);}
+.hotrow i{font-style:normal;font-size:11px;color:var(--hint);width:12px;}
+.hotrow i.top{color:var(--primary);font-weight:500;}
+.guess{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.guess span{background:#fff;border-radius:12px;padding:12px 13px;font-size:13px;color:var(--ink);}
+.guess span em{font-style:normal;display:block;font-size:11px;color:var(--hint);margin-top:3px;}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="sb"><span>9:41</span>
+      <span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat" style="background:var(--ink)"></i></span>
+    </div>
+
+    <div class="searchnav">
+      <div class="nav-back" style="margin-left:-8px">
+        <svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M15 5l-7 7 7 7"/></svg>
+      </div>
+      <div class="searchfield">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span>搜本校闲置：书名、型号、关键词</span>
+      </div>
+      <span class="cancel">取消</span>
+    </div>
+
+    <div class="content" style="padding-top:8px">
+      <div class="sect" style="margin-top:4px">
+        <b class="h3" style="font-size:13px">搜索历史</b>
+        <span class="more">清空</span>
+      </div>
+      <div class="hist">
+        <span class="chip">iPad</span>
+        <span class="chip">考研书</span>
+        <span class="chip">台灯</span>
+        <span class="chip">自行车</span>
+        <span class="chip">耳机</span>
+      </div>
+
+      <div class="sect">
+        <b class="h3" style="font-size:13px">本校热搜</b>
+        <span class="more">今天</span>
+      </div>
+      <div class="hot">
+        <div class="hotrow"><i class="top">1</i><span class="flex1">考研英语 真题</span><span class="hint">86</span></div>
+        <div class="hotrow"><i class="top">2</i><span class="flex1">机械键盘</span><span class="hint">64</span></div>
+        <div class="hotrow"><i>3</i><span class="flex1">显示器 24 寸</span><span class="hint">41</span></div>
+        <div class="hotrow"><i>4</i><span class="flex1">羽绒服</span><span class="hint">33</span></div>
+      </div>
+
+      <div class="sect">
+        <b class="h3" style="font-size:13px">最近成交</b>
+        <span class="more">按校内热度</span>
+      </div>
+      <div class="guess">
+        <span>高数 同济第七版<em>本校 9 件在售</em></span>
+        <span>台灯 护眼<em>本校 4 件在售</em></span>
+        <span>AirPods 耳机<em>本校 6 件在售</em></span>
+        <span>自行车 通勤<em>本校 3 件在售</em></span>
+      </div>
+
+      <p class="hint" style="text-align:center;margin:22px 0 0">输入后会实时提示本校有多少件</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

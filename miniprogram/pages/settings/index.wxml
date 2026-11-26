@@ -1,0 +1,68 @@
+<view class="page account-page settings-page">
+  <view class="account-heading account-section">账号</view>
+  <view class="account-card settings-group">
+    <button class="account-row" bindtap="goProfile">
+      <text class="account-row-copy">个人主页</text>
+      <text class="account-row-value settings-nickname">{{me.nickname || (logged ? '校园同学' : '访客')}}</text>
+      <text class="account-row-arrow">›</text>
+    </button>
+    <button wx:if="{{logged && !demoMode}}" class="account-row" open-type="getPhoneNumber" bindgetphonenumber="onGetPhone">
+      <text class="account-row-copy">手机号</text>
+      <text class="account-row-value num">{{me.hasPhone ? ('**** ' + (me.phoneTail || '')) : '未绑定'}}</text>
+      <text class="account-row-arrow">›</text>
+    </button>
+    <button class="account-row" bindtap="goSchool">
+      <text class="account-row-copy">当前学校</text>
+      <text class="account-row-value settings-school">{{(me.school && me.school.name) || schoolName || '未选择'}}</text>
+      <text class="account-row-arrow">›</text>
+    </button>
+  </view>
+  <view class="account-note settings-hint">学校由同学自行选择。切换学校只影响之后的浏览与发布，已有订单保留在原学校。</view>
+
+  <view class="account-heading account-section">提醒与隐私</view>
+  <view class="account-card settings-group">
+    <button class="account-row" bindtap="goAlert">
+      <text class="account-row-copy">提醒设置</text>
+      <text wx:if="{{alertSummary}}" class="account-row-value">{{alertSummary}}</text>
+      <text class="account-row-arrow">›</text>
+    </button>
+    <button class="account-row" bindtap="onAgreement">
+      <text class="account-row-copy">用户协议</text>
+      <text class="account-row-value">{{agreementVersion}}</text>
+      <text class="account-row-arrow">›</text>
+    </button>
+    <button class="account-row" bindtap="onPrivacy">
+      <text class="account-row-copy">隐私政策</text>
+      <text class="account-row-arrow">›</text>
+    </button>
+  </view>
+
+  <view class="account-heading account-section">帮助与工具</view>
+  <view class="account-card settings-group">
+    <button wx:if="{{!demoMode && contactPhone}}" class="account-row" bindtap="onCallService">
+      <text class="account-row-copy">客服电话</text>
+      <text class="account-row-value num">{{contactPhone}}</text>
+      <text class="account-row-arrow">›</text>
+    </button>
+    <button wx:if="{{!demoMode}}" class="account-row" open-type="contact">
+      <text class="account-row-copy">意见反馈</text>
+      <text class="account-row-arrow">›</text>
+    </button>
+    <button wx:if="{{!demoMode}}" class="account-row" bindtap="onClearCache">
+      <text class="account-row-copy">清除缓存</text>
+      <text class="account-row-value num">{{cacheSize}}</text>
+      <text class="account-row-arrow">›</text>
+    </button>
+    <button class="account-row" bindtap="onAbout">
+      <text class="account-row-copy">关于小短弓</text>
+      <text class="account-row-value">{{version}}</text>
+      <text class="account-row-arrow">›</text>
+    </button>
+  </view>
+
+  <view wx:if="{{logged}}" class="settings-account-actions">
+    <button class="account-button logout" bindtap="onLogout">退出登录</button>
+    <button wx:if="{{!demoMode}}" class="account-button delete" bindtap="onDelete" disabled="{{submitting}}" loading="{{submitting}}">注销账号</button>
+  </view>
+  <view wx:if="{{!demoMode && contactPhone && serviceHours}}" class="account-footer">客服时间 {{serviceHours}}</view>
+</view>

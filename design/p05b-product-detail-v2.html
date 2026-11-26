@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>商品详情 · 美化版（元素不变） · campus-market</title>
+<style>
+:root{
+  --primary:#FF5A2E;
+  --primary-deep:#DB4500;
+  --primary-bright:#FF7A52;
+  --soft:#FFEEE8;
+  --soft-2:#FFF5F1;
+  --bg:#FBF7F4;
+  --card:#FFFFFF;
+  --ink:#241712;
+  --sub:#7A655C;
+  --hint:#8A7369;
+  --line:#F2E9E4;
+  --line-strong:#E8DBD4;
+  --success:#1B8A5A;
+  --success-soft:#E8F5EF;
+  --warn:#B26A00;
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --shadow-phone:0 20px 48px rgba(36,23,18,.13),0 0 0 1px rgba(36,23,18,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:#EFF1F4;color:var(--ink);font-family:var(--font);
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+
+/* ================= 页面外框 ================= */
+.page-head{padding:44px 24px 8px;max-width:880px;margin:0 auto;}
+.kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-deep);font-weight:600;}
+.page-head h1{margin:10px 0 8px;font-size:26px;line-height:1.35;font-weight:600;letter-spacing:-.3px;}
+.page-head p{margin:0;font-size:13.5px;line-height:1.7;color:var(--sub);max-width:620px;}
+
+.stage{padding:28px 24px 56px;display:flex;flex-direction:column;align-items:center;gap:36px;}
+.phones{display:flex;gap:36px;align-items:flex-start;flex-wrap:wrap;justify-content:center;}
+.col{margin:0;display:flex;flex-direction:column;gap:12px;align-items:center;}
+.col figcaption{font-size:12px;font-weight:600;letter-spacing:.02em;padding:5px 12px;border-radius:999px;background:#E3E6EA;color:var(--sub);}
+.col figcaption.accent{background:var(--soft);color:var(--primary-deep);}
+
+/* ================= 手机机身 ================= */
+.phone{
+  position:relative;width:375px;height:812px;flex:none;overflow:hidden;
+  display:flex;flex-direction:column;background:var(--bg);
+  border-radius:38px;box-shadow:var(--shadow-phone);
+}
+.sb{flex:none;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:12.5px;font-weight:600;color:var(--ink);}
+.sb-r{display:flex;align-items:center;gap:5px;}
+.sb-r i{display:block;background:currentColor;}
+.sb-sig{width:15px;height:10px;clip-path:polygon(0 68%,26% 68%,26% 100%,0 100%,32% 38%,58% 38%,58% 100%,32% 100%,62% 14%,88% 14%,88% 100%,62% 100%);}
+.sb-wifi{width:14px;height:10px;clip-path:polygon(50% 100%,0 32%,50% 2%,100% 32%);}
+.sb-bat{width:20px;height:10px;border-radius:3px;}
+.nav{flex:none;height:44px;display:flex;align-items:center;padding:0 8px 0 4px;}
+.nav-back{width:40px;height:44px;display:flex;align-items:center;justify-content:center;}
+.nav-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.nav-title{flex:1;text-align:center;font-size:16px;font-weight:500;}
+.nav-right{width:40px;height:44px;display:flex;align-items:center;justify-content:flex-end;color:var(--sub);}
+.nav-right svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.content{flex:1;overflow-y:auto;padding:0 16px 20px;}
+.content::-webkit-scrollbar{display:none;}
+
+/* ================= 通用原子（两屏共用） ================= */
+.card{background:var(--card);border-radius:16px;padding:14px;}
+.rowb{display:flex;align-items:center;justify-content:space-between;}
+.price{font-size:26px;font-weight:600;color:var(--primary);letter-spacing:-.5px;font-variant-numeric:tabular-nums;}
+.price .cny{font-size:15px;font-weight:600;margin-right:1px;}
+.h2{font-size:17px;line-height:1.45;font-weight:500;letter-spacing:-.2px;margin:8px 0 0;}
+.sub{font-size:12px;line-height:1.5;color:var(--sub);margin:8px 0 0;}
+.hint{font-size:11px;line-height:1.5;color:var(--hint);}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:11px;background:#F6F0EC;color:var(--sub);}
+.tag.primary{background:var(--soft);color:var(--primary-deep);}
+.btn{height:48px;border-radius:999px;border:0;background:var(--primary);color:#fff;font-family:var(--font);font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(140deg,#FFD9CB,#FFB59C);color:#8C3A1C;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;flex:none;}
+.chev{width:16px;height:16px;fill:none;stroke:var(--hint);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+
+/* ================= 左：当前线上版（1:1 还原） ================= */
+.v1-gallery{position:relative;height:312px;margin:0 -16px;background:linear-gradient(150deg,#FFEDE5,#FFD8C9);}
+.v1-gallery svg.art{width:100%;height:100%;display:block;}
+.v1-count{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.45);color:#fff;font-size:11px;padding:3px 10px;border-radius:999px;}
+.v1-dots{position:absolute;left:0;right:0;bottom:32px;display:flex;justify-content:center;gap:5px;}
+.v1-dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 3px rgba(0,0,0,.18);}
+.v1-dots i.on{width:13px;border-radius:999px;background:#fff;}
+.v1-body{margin-top:-14px;position:relative;}
+.v1-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.v1-ref{display:flex;gap:7px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--soft-2);align-items:flex-start;}
+.v1-ref svg{width:16px;height:16px;fill:none;stroke:var(--primary);stroke-width:1.7;margin-top:1px;flex:none;}
+.v1-ref b{display:block;font-size:12.5px;font-weight:500;color:var(--primary-deep);}
+.v1-ref span{font-size:11px;color:var(--sub);}
+.v1-trust{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:11px 12px;border-radius:12px;background:var(--soft);}
+.v1-trust svg{width:17px;height:17px;fill:none;stroke:var(--primary);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;margin-top:1px;}
+.v1-trust p{margin:0;font-size:12px;line-height:1.5;color:var(--primary-deep);}
+.v1-seller{display:flex;align-items:center;gap:12px;}
+.v1-desc{font-size:14px;line-height:1.75;margin:0;white-space:pre-line;}
+.v1-kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:13px;}
+.v1-kv span{color:var(--sub);flex:none;}
+.v1-kv b{font-weight:400;text-align:right;}
+.v1-report{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;}
+.v1-report span{font-size:11px;color:var(--hint);}
+.v1-report em{font-style:normal;font-size:11px;color:var(--primary-deep);}
+.v1-simrow{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;}
+.v1-simrow::-webkit-scrollbar{display:none;}
+.v1-sim{width:118px;flex:none;}
+.v1-thumb{height:96px;border-radius:12px;position:relative;overflow:hidden;}
+.v1-cond{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.92);color:var(--primary-deep);font-size:10px;padding:2px 6px;border-radius:999px;}
+.v1-sim p{margin:7px 0 2px;font-size:12px;line-height:1.45;height:35px;overflow:hidden;}
+.v1-sim .price{font-size:14px;}
+.v1-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:10px 16px 26px;background:#fff;border-top:1px solid var(--line);}
+.v1-iconbtn{width:52px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;color:var(--sub);flex:none;}
+.v1-iconbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.v1-iconbtn.on{color:var(--primary);}
+.v1-iconbtn.chat svg{stroke:var(--primary-deep);}
+.v1-bar .btn{flex:1;}
+
+/* =====================================================
+   右：美化版 —— 结构与左屏一一对应，只动视觉不动元素
+   ===================================================== */
+
+/* 卡片：统一节奏 + 发丝描边，白卡不飘 */
+.p .card{padding:15px 16px;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(242,233,228,.85);}
+.p .card + .card{margin-top:12px;}
+
+/* 画廊：仅指示点与徽章质感微调 */
+.p .v1-count{background:rgba(36,23,18,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-weight:500;font-variant-numeric:tabular-nums;}
+.p .v1-dots i{background:rgba(255,255,255,.45);}
+.p .v1-dots i.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);}
+
+/* 价格行：同元素，字级与对齐精修 */
+.p .price{font-size:27px;font-weight:650;letter-spacing:-.6px;}
+.p .price .cny{font-size:16px;}
+.p-price-row{display:flex;align-items:baseline;gap:8px;}
+.p-price-row .orig-hint{font-size:11px;color:var(--hint);}
+
+/* 标题与 stats */
+.p .h2{margin-top:10px;line-height:1.5;}
+.p .sub{margin-top:9px;}
+.p .stats-new{display:inline-flex;align-items:center;height:18px;padding:0 6px;margin-right:6px;border-radius:4px;background:var(--soft);color:var(--primary-deep);font-size:10.5px;font-weight:500;vertical-align:1px;}
+
+/* 标签：统一胶囊规格，主次靠底色区分（元素不变） */
+.p .v1-tags{gap:7px;margin-top:12px;}
+.p .tag{height:24px;padding:0 9px;border-radius:7px;font-size:11.5px;background:#F7F1EC;color:var(--sub);}
+.p .tag.primary{background:var(--soft);color:var(--primary-deep);font-weight:500;}
+
+/* 行情行与担保条：信息一字不改，只压薄、统一圆角 */
+.p .v1-ref{margin-top:13px;padding:11px 12px;border-radius:12px;gap:8px;align-items:center;}
+.p .v1-ref svg{width:17px;height:17px;stroke:var(--primary);margin-top:0;}
+.p .v1-ref b{font-size:12.5px;font-weight:600;}
+.p .v1-trust{margin-top:10px;padding:10px 12px;border-radius:12px;align-items:center;}
+.p .v1-trust svg{stroke:var(--primary-deep);width:17px;height:17px;margin-top:0;}
+.p .v1-trust p{font-size:12px;line-height:1.55;}
+
+/* 卖家卡：头像光环 + 姓名行精修 */
+.p .avatar{box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(255,90,46,.22);}
+.p .seller-name{font-size:14px;font-weight:600;letter-spacing:.1px;}
+.p .seller-meta{margin:4px 0 0;font-size:11.5px;color:var(--hint);}
+.p .chev{stroke:#C9B8AE;}
+
+/* 描述卡：行高与键值对排版 */
+.p .desc-title{font-size:15px;font-weight:500;margin-bottom:10px;}
+.p .v1-desc{line-height:1.8;}
+.p .desc-divider{height:1px;background:var(--line);margin:14px 0 4px;}
+.p .v1-kv{padding:8px 0;}
+.p .v1-kv span{color:var(--hint);}
+.p .v1-kv b{color:var(--ink);}
+
+/* 相似闲置：缩略图圆角统一 + 价格加重 */
+.p .sect-bar{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 10px;}
+.p .sim-title{font-size:15px;font-weight:500;}
+.p .sim-more{font-size:11px;color:var(--hint);}
+.p .v1-simrow{gap:9px;}
+.p .v1-thumb{border-radius:14px;}
+.p .v1-cond{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font-weight:500;}
+.p .v1-sim p{color:var(--ink);}
+.p .v1-sim .price{font-weight:600;}
+
+/* 底部栏：同三元素，按钮阴影减淡、底栏加毛玻璃 */
+.p .v1-bar{background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+.p .v1-iconbtn{gap:2px;}
+.p .v1-bar .btn{box-shadow:0 8px 20px rgba(219,69,0,.20);}
+
+/* ================= 改动说明 ================= */
+.notes{width:100%;max-width:830px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.note{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(36,23,18,.04);}
+.note h3{margin:0 0 6px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;}
+.note h3 i{width:18px;height:18px;border-radius:6px;background:var(--soft);color:var(--primary-deep);font-style:normal;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;}
+.note p{margin:0;font-size:12.5px;line-height:1.7;color:var(--sub);}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="kicker">campus-market · P05 polish</div>
+  <h1>商品详情页 · 美化版（元素不变）</h1>
+  <p>与左侧线上版逐块对应：不加新区块、不删旧区块、不改文案，只调字级字重、间距节奏、底色层级与圆角阴影。可滚动查看下半屏对比。</p>
+</header>
+
+<main class="stage">
+  <div class="phones">
+
+    <!-- ========== 左：当前线上版 ========== -->
+    <figure class="col">
+      <figcaption>当前线上版</figcaption>
+      <div class="phone">
+        <div class="sb"><span>9:41</span><span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat"></i></span></div>
+        <div class="nav">
+          <div class="nav-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+          <div class="nav-title">商品详情</div>
+          <div class="nav-right"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+        </div>
+
+        <div class="content">
+          <div class="v1-gallery">
+            <svg class="art" viewBox="0 0 343 312" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="g1" cx="26%" cy="14%" r="90%">
+                  <stop offset="0" stop-color="#FFF9F5"/><stop offset=".5" stop-color="#FFE7DD"/><stop offset="1" stop-color="#FFD0BC"/>
+                </radialGradient>
+                <linearGradient id="lgl" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <rect width="343" height="312" fill="url(#g1)"/>
+              <g transform="rotate(-6 150 158)">
+                <rect x="92" y="58" width="116" height="192" rx="12" fill="#4A4D54"/>
+                <rect x="98" y="64" width="104" height="180" rx="7" fill="#F1ECE4"/>
+                <rect x="98" y="64" width="104" height="180" rx="7" fill="url(#lgl)" opacity=".7"/>
+                <rect x="126" y="70" width="24" height="3" rx="1.5" fill="#C9C2B7" opacity=".6"/>
+                <rect x="110" y="98" width="48" height="6" rx="3" fill="#D8D0C4"/>
+                <rect x="110" y="113" width="76" height="4" rx="2" fill="#E2DBD0"/>
+                <rect x="110" y="124" width="58" height="4" rx="2" fill="#E2DBD0"/>
+                <rect x="110" y="148" width="34" height="34" rx="8" fill="#FFD3C2"/>
+                <rect x="150" y="148" width="34" height="34" rx="8" fill="#EFE7DB"/>
+              </g>
+              <g transform="rotate(13 248 172)">
+                <rect x="243" y="84" width="10" height="134" rx="5" fill="#FFFDFB"/>
+                <rect x="243" y="84" width="10" height="134" rx="5" fill="url(#lgl)" opacity=".5"/>
+                <path d="M243 218 h10 l-5 12 z" fill="#DCD4C7"/>
+              </g>
+            </svg>
+            <div class="v1-count">1/4</div>
+            <div class="v1-dots"><i class="on"></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="v1-body">
+            <div class="card" style="padding:16px">
+              <div class="rowb" style="justify-content:flex-start;gap:8px;align-items:baseline">
+                <span class="price"><span class="cny">¥</span>1,980</span>
+                <span class="hint">卖家购入价 ¥2,600</span>
+              </div>
+              <h2 class="h2">iPad Air 5 64G 深空灰 附 Apple Pencil 2</h2>
+              <p class="sub">新发布 浏览 86 · 收藏 12 · 2 小时前发布</p>
+              <div class="v1-tags">
+                <span class="tag">9 成新</span>
+                <span class="tag">校内面交</span>
+                <span class="tag primary">本校</span>
+              </div>
+              <div class="v1-ref">
+                <svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.6 6.1.6-4.6 4.1 1.3 6-5.3-3.1-5.3 3.1 1.3-6L3.4 9.2l6.1-.6z"/></svg>
+                <div><b>同类均价 ¥1,500–¥2,400</b><span>本单低于区间中位，成交概率较高</span></div>
+              </div>
+              <div class="v1-trust">
+                <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+                <p>平台担保交易：货款先由平台保管，确认收货后才转给卖家</p>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+              <div class="v1-seller">
+                <div class="avatar">李</div>
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <b style="font-size:14px;font-weight:500">李同学</b>
+                    <span class="tag primary">本校</span>
+                  </div>
+                  <p class="hint" style="margin:3px 0 0">计算机学院 · 已成交 6 笔 · 28 号楼</p>
+                </div>
+                <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:12px;padding:16px">
+              <div style="font-size:15px;font-weight:500;margin-bottom:10px">商品描述</div>
+              <p class="v1-desc">去年 9 月买的，一直带壳使用，屏幕无划痕、无磕碰，可当面验机。
+配 Apple Pencil 二代（笔尖换过一次），原装充电器在。</p>
+              <div style="height:1px;background:var(--line);margin:16px 0 4px"></div>
+              <div class="v1-kv"><span>交付方式</span><b>校内当面交付</b></div>
+              <div class="v1-kv"><span>交易地点</span><b>28 号楼楼下</b></div>
+              <div class="v1-kv"><span>发布者</span><b>北京大学</b></div>
+            </div>
+
+            <div class="v1-report"><span>商品信息不实、疑似违禁品？</span><em>举报该商品 ›</em></div>
+
+            <div style="display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 10px">
+              <b style="font-size:15px;font-weight:500">相似闲置</b>
+              <span class="hint">更多 ›</span>
+            </div>
+            <div class="v1-simrow">
+              <div class="v1-sim">
+                <div class="v1-thumb" style="background:linear-gradient(150deg,#E8F0E9,#CFE6D6)"><span class="v1-cond">9 成新</span></div>
+                <p>iPad 9 代 64G 学习用</p><span class="price" style="font-size:14px"><span class="cny">¥</span>1,450</span>
+              </div>
+              <div class="v1-sim">
+                <div class="v1-thumb" style="background:linear-gradient(150deg,#EAE7F3,#D6CFE8)"><span class="v1-cond">95 新</span></div>
+                <p>iPad mini 6 蜂窝版</p><span class="price" style="font-size:14px"><span class="cny">¥</span>2,300</span>
+              </div>
+              <div class="v1-sim">
+                <div class="v1-thumb" style="background:linear-gradient(150deg,#F3EEEA,#E3D9D0)"><span class="v1-cond">8 成新</span></div>
+                <p>AirPods Pro 2 国行</p><span class="price" style="font-size:14px"><span class="cny">¥</span>899</span>
+              </div>
+            </div>
+            <div style="height:56px"></div>
+          </div>
+        </div>
+
+        <div class="v1-bar">
+          <div class="v1-iconbtn on">
+            <svg viewBox="0 0 24 24" style="fill:var(--primary);stroke:var(--primary)"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>
+            <span>已收藏</span>
+          </div>
+          <div class="v1-iconbtn chat">
+            <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 16 0v3a4 4 0 0 1-4 4H4l2-3a8 8 0 0 1-2-4z"/></svg>
+            <span>聊一聊</span>
+          </div>
+          <button class="btn">立即购买</button>
+        </div>
+      </div>
+    </figure>
+
+    <!-- ========== 右：美化版（元素不变，只动视觉） ========== -->
+    <figure class="col">
+      <figcaption class="accent">美化版 · 元素不变</figcaption>
+      <div class="phone p">
+        <div class="sb"><span>9:41</span><span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat"></i></span></div>
+        <div class="nav">
+          <div class="nav-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+          <div class="nav-title">商品详情</div>
+          <div class="nav-right"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+        </div>
+
+        <div class="content">
+          <div class="v1-gallery">
+            <svg class="art" viewBox="0 0 343 312" preserveAspectRatio="xMidYMid slice">
+              <rect width="343" height="312" fill="url(#g1)"/>
+              <g transform="rotate(-6 150 158)">
+                <rect x="92" y="58" width="116" height="192" rx="12" fill="#4A4D54"/>
+                <rect x="98" y="64" width="104" height="180" rx="7" fill="#F1ECE4"/>
+                <rect x="98" y="64" width="104" height="180" rx="7" fill="url(#lgl)" opacity=".7"/>
+                <rect x="126" y="70" width="24" height="3" rx="1.5" fill="#C9C2B7" opacity=".6"/>
+                <rect x="110" y="98" width="48" height="6" rx="3" fill="#D8D0C4"/>
+                <rect x="110" y="113" width="76" height="4" rx="2" fill="#E2DBD0"/>
+                <rect x="110" y="124" width="58" height="4" rx="2" fill="#E2DBD0"/>
+                <rect x="110" y="148" width="34" height="34" rx="8" fill="#FFD3C2"/>
+                <rect x="150" y="148" width="34" height="34" rx="8" fill="#EFE7DB"/>
+              </g>
+              <g transform="rotate(13 248 172)">
+                <rect x="243" y="84" width="10" height="134" rx="5" fill="#FFFDFB"/>
+                <rect x="243" y="84" width="10" height="134" rx="5" fill="url(#lgl)" opacity=".5"/>
+                <path d="M243 218 h10 l-5 12 z" fill="#DCD4C7"/>
+              </g>
+            </svg>
+            <div class="v1-count">1/4</div>
+            <div class="v1-dots"><i class="on"></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="v1-body">
+            <div class="card" style="border-radius:16px 16px 16px 16px">
+              <div class="p-price-row">
+                <span class="price"><span class="cny">¥</span>1,980</span>
+                <span class="orig-hint">卖家购入价 ¥2,600</span>
+              </div>
+              <h2 class="h2">iPad Air 5 64G 深空灰 附 Apple Pencil 2</h2>
+              <p class="sub"><span class="stats-new">新发布</span>浏览 86 · 收藏 12 · 2 小时前发布</p>
+              <div class="v1-tags">
+                <span class="tag">9 成新</span>
+                <span class="tag primary">校内面交</span>
+                <span class="tag primary">本校</span>
+              </div>
+              <div class="v1-ref">
+                <svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.6 6.1.6-4.6 4.1 1.3 6-5.3-3.1-5.3 3.1 1.3-6L3.4 9.2l6.1-.6z"/></svg>
+                <div><b>同类均价 ¥1,500–¥2,400</b><span>本单低于区间中位，成交概率较高</span></div>
+              </div>
+              <div class="v1-trust">
+                <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+                <p>平台担保交易：货款先由平台保管，确认收货后才转给卖家</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="v1-seller">
+                <div class="avatar">李</div>
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <b class="seller-name">李同学</b>
+                    <span class="tag primary">本校</span>
+                  </div>
+                  <p class="seller-meta">计算机学院 · 已成交 6 笔 · 28 号楼</p>
+                </div>
+                <svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+              </div>
+            </div>
+
+            <div class="card" style="padding:15px 16px">
+              <div class="desc-title">商品描述</div>
+              <p class="v1-desc">去年 9 月买的，一直带壳使用，屏幕无划痕、无磕碰，可当面验机。
+配 Apple Pencil 二代（笔尖换过一次），原装充电器在。</p>
+              <div class="desc-divider"></div>
+              <div class="v1-kv"><span>交付方式</span><b>校内当面交付</b></div>
+              <div class="v1-kv"><span>交易地点</span><b>28 号楼楼下</b></div>
+              <div class="v1-kv"><span>发布者</span><b>北京大学</b></div>
+            </div>
+
+            <div class="v1-report"><span>商品信息不实、疑似违禁品？</span><em>举报该商品 ›</em></div>
+
+            <div class="sect-bar">
+              <b class="sim-title">相似闲置</b>
+              <span class="sim-more">更多 ›</span>
+            </div>
+            <div class="v1-simrow">
+              <div class="v1-sim">
+                <div class="v1-thumb" style="background:linear-gradient(150deg,#E8F0E9,#CFE6D6)"><span class="v1-cond">9 成新</span></div>
+                <p>iPad 9 代 64G 学习用</p><span class="price"><span class="cny">¥</span>1,450</span>
+              </div>
+              <div class="v1-sim">
+                <div class="v1-thumb" style="background:linear-gradient(150deg,#EAE7F3,#D6CFE8)"><span class="v1-cond">95 新</span></div>
+                <p>iPad mini 6 蜂窝版</p><span class="price"><span class="cny">¥</span>2,300</span>
+              </div>
+              <div class="v1-sim">
+                <div class="v1-thumb" style="background:linear-gradient(150deg,#F3EEEA,#E3D9D0)"><span class="v1-cond">8 成新</span></div>
+                <p>AirPods Pro 2 国行</p><span class="price"><span class="cny">¥</span>899</span>
+              </div>
+            </div>
+            <div style="height:56px"></div>
+          </div>
+        </div>
+
+        <div class="v1-bar">
+          <div class="v1-iconbtn on">
+            <svg viewBox="0 0 24 24" style="fill:var(--primary);stroke:var(--primary)"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>
+            <span>已收藏</span>
+          </div>
+          <div class="v1-iconbtn chat">
+            <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 16 0v3a4 4 0 0 1-4 4H4l2-3a8 8 0 0 1-2-4z"/></svg>
+            <span>聊一聊</span>
+          </div>
+          <button class="btn">立即购买</button>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <section class="notes">
+    <div class="note">
+      <h3><i>1</i>价格与标题排版</h3>
+      <p>数字等宽、价格加重到 650、标题行高放宽到 1.5。「新发布」做成小胶囊嵌在 stats 行首。元素和文案没动，只是字级与对齐更稳。</p>
+    </div>
+    <div class="note">
+      <h3><i>2</i>标签层级</h3>
+      <p>三个标签统一 24px 高、7px 圆角；交付方式与本校用主色弱底、成色用中性底，主次一眼可分，数量没变。</p>
+    </div>
+    <div class="note">
+      <h3><i>3</i>卡片节奏与质感</h3>
+      <p>内边距统一 15/16、卡距统一 12，加一圈发丝描边让白卡在暖白底上不飘；行情行与担保条压薄对齐，文案一字未改。</p>
+    </div>
+    <div class="note">
+      <h3><i>4</i>细节收口</h3>
+      <p>头像加主色光环、画廊徽章换半透毛玻璃、相似位缩略图圆角统一 14px、购买按钮阴影减淡、底栏加轻微毛玻璃——都是既有元素的品质修正。</p>
+    </div>
+  </section>
+</main>
+
+</body>
+</html>

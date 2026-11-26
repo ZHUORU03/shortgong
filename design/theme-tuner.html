@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>主题色调色台 · 校园集市</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:#EDEFF2;color:#1A1F1C;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;-webkit-font-smoothing:antialiased;
+  padding:26px 20px 50px;
+}
+.wrap{max-width:1060px;margin:0 auto;}
+h1{font-size:19px;font-weight:600;margin:0 0 4px;text-align:center;}
+.sub{text-align:center;color:#6B7671;font-size:12.5px;margin:0 0 22px;}
+
+.layout{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start;}
+@media (max-width:900px){.layout{grid-template-columns:1fr;}}
+
+/* --- 控制面板 --- */
+.panel{background:#fff;border-radius:20px;padding:20px;}
+.hexbox{text-align:center;margin-bottom:18px;}
+.hexbox .sw{width:100%;height:56px;border-radius:14px;margin-bottom:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);}
+.hexbox .code{font-family:ui-monospace,monospace;font-size:22px;font-weight:600;letter-spacing:.5px;}
+.hexbox .hsl{font-family:ui-monospace,monospace;font-size:11px;color:#8A948F;margin-top:3px;}
+
+.row{margin-bottom:15px;}
+.row label{display:flex;justify-content:space-between;font-size:12px;color:#4A5550;margin-bottom:6px;font-weight:500;}
+.row label span{font-family:ui-monospace,monospace;color:#8A948F;font-weight:400;}
+input[type=range]{
+  -webkit-appearance:none;width:100%;height:5px;border-radius:3px;outline:none;
+  background:#E5E8E6;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.22),inset 0 0 0 1px rgba(0,0,0,.06);
+  cursor:pointer;
+}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 0;}
+.quick button{
+  flex:1;min-width:62px;font-size:11.5px;padding:7px 6px;border-radius:9px;
+  border:0;background:#F1F3F2;color:#3C464C;font-family:inherit;cursor:pointer;font-weight:500;
+}
+.quick button:active{background:#E4E8E6;}
+.quick button.on{background:#1A1F1C;color:#fff;}
+.hintline{font-size:11px;color:#8A948F;margin:14px 0 0;line-height:1.6;}
+
+/* --- 手机预览 --- */
+.previewwrap{display:flex;justify-content:center;}
+.phone{width:100%;max-width:360px;border-radius:26px;overflow:hidden;box-shadow:0 12px 34px rgba(20,26,30,.12),0 0 0 1px rgba(20,26,30,.06);}
+.content{padding:0 14px 14px;}
+.home-head{display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;}
+.school-btn{display:flex;align-items:center;gap:4px;font-size:16px;font-weight:600;color:var(--ink);background:none;border:0;padding:0;font-family:inherit;}
+.school-btn svg{width:15px;height:15px;fill:none;stroke:var(--hint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.iconbtn{width:38px;height:38px;display:flex;align-items:center;justify-content:center;color:var(--sub);position:relative;}
+.iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.iconbtn.dot::after{content:"";position:absolute;right:8px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 1.5px var(--bg);}
+.searchpill{display:flex;align-items:center;gap:8px;height:42px;border-radius:14px;background:var(--soft-2);padding:0 13px;color:var(--hint);font-size:13.5px;}
+.searchpill svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;}
+.chips{display:flex;gap:7px;overflow:auto;padding:12px 0 2px;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex:none;font-size:12.5px;padding:6px 13px;border-radius:999px;background:#fff;color:var(--sub);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap;}
+.chip.on{background:var(--primary);color:#fff;box-shadow:none;font-weight:500;}
+.wantedbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:14px;background:var(--soft);margin-top:12px;}
+.wantedbar b{display:block;font-size:12.5px;font-weight:600;color:var(--primary-deep);}
+.wantedbar i{display:block;font-style:normal;font-size:10.5px;color:var(--sub);margin-top:2px;}
+.wantedbar .go{flex:none;font-size:11.5px;color:#fff;background:var(--primary);border-radius:999px;padding:5px 11px;font-weight:500;}
+.sect{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 9px;}
+.sect b{font-size:14.5px;font-weight:600;}
+.sect .filter{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--sub);}
+.sect .filter svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.pcard{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(20,26,30,.04);}
+.thumb{position:relative;height:106px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.thumb .glyph{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.3;}
+.thumb .cond{position:absolute;left:7px;top:7px;font-size:9.5px;line-height:1;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.9);color:#3C464C;font-weight:500;}
+.pb{padding:8px 9px 10px;}
+.pt{font-size:12.5px;line-height:1.4;height:35px;overflow:hidden;margin:0 0 5px;color:var(--ink);}
+.price{font-size:15px;font-weight:600;color:var(--primary-deep);font-variant-numeric:tabular-nums;letter-spacing:-.3px;}
+.pm{margin:5px 0 0;font-size:9.5px;color:var(--hint);}
+.tabbar{display:flex;align-items:center;justify-content:space-around;height:58px;background:var(--card);border-top:1px solid var(--line);padding:0 4px;}
+.ti{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9.5px;color:var(--hint);flex:1;}
+.ti.on{color:var(--primary);font-weight:500;}
+.ti svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.pub{width:44px;height:44px;margin-top:-18px;border-radius:50%;background:var(--primary-bright);color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:300;line-height:1;flex:none;box-shadow:0 6px 16px var(--pub-shadow);}
+
+.tokens{grid-column:1/-1;background:#fff;border-radius:16px;padding:16px 18px;margin-top:4px;}
+.tokens h3{font-size:12px;font-weight:600;margin:0 0 10px;color:#4A5550;}
+.tokens pre{
+  margin:0;font-family:ui-monospace,monospace;font-size:11.5px;line-height:1.75;
+  color:#2C3430;white-space:pre-wrap;word-break:break-all;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>主题色调色台</h1>
+  <p class="sub">拖动滑杆实时预览 · 调好后把 HEX 色值发我</p>
+
+  <div class="layout">
+    <!-- 控制面板 -->
+    <div class="panel">
+      <div class="hexbox">
+        <div class="sw" id="swPrev"></div>
+        <div class="code" id="hex">#5B45D9</div>
+        <div class="hsl" id="hsl">HSL 249° 66% 56%</div>
+      </div>
+
+      <div class="row">
+        <label>色相 H <span id="vH">249</span></label>
+        <input type="range" id="H" min="210" max="300" value="249"/>
+      </div>
+      <div class="row">
+        <label>饱和度 S <span id="vS">66</span></label>
+        <input type="range" id="S" min="15" max="100" value="66"/>
+      </div>
+      <div class="row">
+        <label>明度 L <span id="vL">56</span></label>
+        <input type="range" id="L" min="28" max="76" value="56"/>
+      </div>
+
+      <div class="quick">
+        <button data-p="249,66,56" class="on">B1 平衡</button>
+        <button data-p="247,55,50">B2 更稳</button>
+        <button data-p="251,90,62">B3 更活</button>
+      </div>
+      <div class="quick">
+        <button id="darker">暗一点</button>
+        <button id="lighter">亮一点</button>
+        <button id="grayer">灰一点</button>
+        <button id="vivid">艳一点</button>
+      </div>
+      <div class="quick">
+        <button data-p="250,62,44">深紫</button>
+        <button data-p="252,58,62">浅紫</button>
+        <button data-p="272,60,56">偏紫红</button>
+        <button data-p="228,58,54">偏紫蓝</button>
+      </div>
+
+      <p class="hintline">派生规则：deep = L−15 / bright = L+9 / soft = L 92%·S 60% / bg 带一点主色调的暖白</p>
+    </div>
+
+    <!-- 预览 -->
+    <div class="previewwrap">
+      <div class="phone" id="phone" style="background:var(--bg)">
+        <div class="content">
+          <div class="home-head">
+            <button class="school-btn">北京大学
+              <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+            </button>
+            <div class="iconbtn dot">
+              <svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4l2-2z"/><path d="M10 21h4"/></svg>
+            </div>
+          </div>
+          <div class="searchpill">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+            <span>搜「考研资料」</span>
+          </div>
+          <div class="chips">
+            <span class="chip on">全部</span><span class="chip">教材</span>
+            <span class="chip">数码</span><span class="chip">生活</span><span class="chip">乐器</span>
+          </div>
+          <div class="wantedbar">
+            <div><b>求购广场</b><i>3 位同学在找台灯、考研书</i></div>
+            <span class="go">去看看</span>
+          </div>
+          <div class="sect">
+            <b>本校在售 128</b>
+            <span class="filter">最新发布<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span>
+          </div>
+          <div class="pgrid">
+            <article class="pcard">
+              <div class="thumb" id="th1"><span class="cond">9成新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M10 18.5h4"/></svg>
+              </div>
+              <div class="pb"><p class="pt">iPad Air 5 64G 深空灰 附笔</p><span class="price">¥1,980</span><p class="pm">李同学 · 28 楼 · 2 小时前</p></div>
+            </article>
+            <article class="pcard">
+              <div class="thumb" id="th2"><span class="cond">8成新</span>
+                <svg class="glyph" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v17"/></svg>
+              </div>
+              <div class="pb"><p class="pt">高等数学 同济第七版 上下册</p><span class="price">¥18</span><p class="pm">张同学 · 图书馆自提 · 5 小时前</p></div>
+            </article>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="ti on"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></div>
+          <div class="ti"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg><span>求购</span></div>
+          <div class="pub">+</div>
+          <div class="ti"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg><span>消息</span></div>
+          <div class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>我的</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 生成好的 token 清单 -->
+    <div class="tokens">
+      <h3>调好后我会写入的 token（复制这段发我也行）</h3>
+      <pre id="code">--primary: #5B45D9;</pre>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function hsl2hex(h, s, l) {
+  s /= 100; l /= 100;
+  const k = n => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const to = x => Math.round(255 * x).toString(16).padStart(2, '0').toUpperCase();
+  return '#' + to(f(0)) + to(f(8)) + to(f(4));
+}
+
+function apply() {
+  const h = +$('H').value, s = +$('S').value, l = +$('L').value;
+  $('vH').textContent = h; $('vS').textContent = s; $('vL').textContent = l;
+
+  const primary       = hsl2hex(h, s, l);
+  const primaryDeep   = hsl2hex(h, Math.min(100, s + 4), Math.max(20, l - 15));
+  const primaryBright = hsl2hex(h, Math.min(100, s + 6), Math.min(78, l + 9));
+  const soft          = hsl2hex(h, Math.min(100, s * 0.9), 96 - (100 - s) * 0.04);
+  const soft2         = hsl2hex(h, Math.min(100, s * 0.7), 98);
+  const bg            = hsl2hex(h, Math.min(100, s * 0.35), 98.4);
+  const ink           = hsl2hex(h, Math.min(60, s * 0.55), 11);
+  const sub           = hsl2hex(h, Math.min(40, s * 0.35), 46);
+  const hint          = hsl2hex(h, Math.min(30, s * 0.24), 63);
+  const line          = hsl2hex(h, Math.min(30, s * 0.22), 92);
+  const danger        = hsl2hex(352, 68, 55);
+
+  // 缩略图渐变：主色 4 档由浅到深
+  const th = [
+    hsl2hex(h, Math.min(100, s * 0.75), 92),
+    hsl2hex(h, Math.min(12, s * 0.12), 90),
+    hsl2hex(h, Math.min(100, s * 0.6), 90),
+    hsl2hex(h, Math.min(14, s * 0.14), 89)
+  ];
+
+  const root = $('phone');
+  root.style.setProperty('--primary', primary);
+  root.style.setProperty('--primary-deep', primaryDeep);
+  root.style.setProperty('--primary-bright', primaryBright);
+  root.style.setProperty('--soft', soft);
+  root.style.setProperty('--soft-2', soft2);
+  root.style.setProperty('--bg', bg);
+  root.style.setProperty('--ink', ink);
+  root.style.setProperty('--sub', sub);
+  root.style.setProperty('--hint', hint);
+  root.style.setProperty('--line', line);
+  root.style.setProperty('--card', '#FFFFFF');
+  root.style.setProperty('--danger', danger);
+  root.style.setProperty('--pub-shadow', primary.replace('#', '') ? hexA(primary, .30) : '');
+  root.style.background = bg;
+
+  th.forEach((c, i) => {
+    const el = $('th' + (i + 1));
+    if (el) el.style.background = `linear-gradient(145deg,${c},${hsl2hex(h, Math.min(100, s * 0.5), 86)})`;
+  });
+
+  $('hex').textContent = primary;
+  $('hsl').textContent = `HSL ${h}° ${s}% ${l}%`;
+  $('swPrev').style.background = primary;
+
+  $('code').textContent =
+`--primary: ${primary};
+--primary-deep: ${primaryDeep};
+--primary-bright: ${primaryBright};
+--soft: ${soft};
+--soft-2: ${soft2};
+--bg: ${bg};
+--ink: ${ink};
+--sub: ${sub};
+--hint: ${hint};
+--line: ${line};
+--line-strong: ${hsl2hex(h, Math.min(30, s * 0.3), 86)};
+--danger: ${danger};`;
+}
+
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+['H', 'S', 'L'].forEach(id => $(id).addEventListener('input', () => {
+  document.querySelectorAll('.quick button[data-p]').forEach(b => b.classList.remove('on'));
+  apply();
+}));
+
+document.querySelectorAll('.quick button[data-p]').forEach(b => {
+  b.addEventListener('click', () => {
+    const [h, s, l] = b.dataset.p.split(',').map(Number);
+    $('H').value = h; $('S').value = s; $('L').value = l;
+    document.querySelectorAll('.quick button[data-p]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    apply();
+  });
+});
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+$('darker').onclick  = () => { $('L').value = clamp(+$('L').value - 4, 28, 76); apply(); };
+$('lighter').onclick = () => { $('L').value = clamp(+$('L').value + 4, 28, 76); apply(); };
+$('grayer').onclick  = () => { $('S').value = clamp(+$('S').value - 8, 15, 100); apply(); };
+$('vivid').onclick   = () => { $('S').value = clamp(+$('S').value + 8, 15, 100); apply(); };
+
+apply();
+</script>
+</body>
+</html>

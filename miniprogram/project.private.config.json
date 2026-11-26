@@ -1,0 +1,32 @@
+{
+  "libVersion": "3.17.5",
+  "projectname": "campus-market",
+  "condition": {
+    "miniprogram": {
+      "list": [
+        { "name": "小短弓 · 演示首页", "pathName": "pages/home/index", "query": "demo=1", "scene": null },
+        { "name": "小短弓 · 演示游客", "pathName": "pages/home/index", "query": "demo=1&guest=1", "scene": null },
+        { "name": "小短弓 · 演示搜索空状态", "pathName": "pages/search/index", "query": "demo=1&kw=投影仪", "scene": null },
+        { "name": "小短弓 · 演示支付结果", "pathName": "pages/pay-result/index", "query": "demo=1&orderNo=XD2026001", "scene": null },
+        { "name": "小短弓 · 演示确认订单", "pathName": "pages/order-confirm/index", "query": "demo=1&productId=101", "scene": null }
+      ]
+    }
+  },
+  "setting": {
+    "urlCheck": false,
+    "coverView": true,
+    "lazyloadPlaceholderEnable": false,
+    "skylineRenderEnable": false,
+    "preloadBackgroundData": false,
+    "autoAudits": false,
+    "useApiHook": true,
+    "showShadowRootInWxmlPanel": false,
+    "useStaticServer": false,
+    "useLanDebug": false,
+    "showES6CompileOption": false,
+    "compileHotReLoad": true,
+    "checkInvalidKey": true,
+    "ignoreDevUnusedFiles": true,
+    "bigPackageSizeSupport": false
+  }
+}

@@ -1,0 +1,28 @@
+<view class="page account-page login-page">
+  <view class="login-brand">
+    <view class="login-logo">
+      <image class="login-logo-image" src="/assets/xiaoduangong/logo.png" mode="aspectFit" aria-hidden="true" />
+    </view>
+    <view class="login-wordmark">小短弓</view>
+    <view class="login-tagline">拉满小短弓，亮出你的本事</view>
+  </view>
+
+  <view class="account-card login-card">
+    <block wx:if="{{!needPhone}}">
+      <view class="account-heading">{{demoMode ? '体验演示账号' : '登录小短弓'}}</view>
+      <view class="account-note">{{demoMode ? '使用模拟数据逛逛校园。' : '登录后可以发布、收藏和查看订单。'}}</view>
+      <button class="account-button account-primary login-main" bindtap="onLogin" loading="{{logging}}" disabled="{{logging}}">
+        {{demoMode ? '进入演示' : '微信登录'}}
+      </button>
+      <button class="account-button login-cancel" bindtap="onCancel">先逛逛</button>
+    </block>
+    <block wx:else>
+      <view class="account-heading">授权手机号</view>
+      <view class="account-note">用于交易联系，一个手机号可绑定一个账号。</view>
+      <button class="account-button account-primary login-main" open-type="getPhoneNumber" bindgetphonenumber="onPhone" loading="{{logging}}" disabled="{{logging}}">授权手机号</button>
+      <view class="account-note phone-footer">手机号不会在公开列表里显示。</view>
+    </block>
+  </view>
+
+  <view wx:if="{{!demoMode}}" class="login-agreement">登录即代表同意<text class="login-legal-link" catchtap="goAgreement">《用户协议》</text>和<text class="login-legal-link" catchtap="goAgreement">《隐私政策》</text></view>
+</view>

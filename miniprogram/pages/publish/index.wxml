@@ -1,0 +1,155 @@
+<view class="page has-tabbar publish-page">
+  <block wx:if="{{!formOpen}}">
+    <view class="publish-heading">今天想发什么？</view>
+    <view class="publish-choices">
+      <button class="publish-choice" bindtap="openProductForm">
+        <image class="choice-illustration" src="/assets/xiaoduangong/publish-item.png" mode="aspectFit" />
+        <view class="choice-copy"><text class="choice-title">出闲置</text><text class="choice-sub">把用不上的好物留给同学</text></view>
+        <text class="choice-arrow">›</text>
+      </button>
+      <button class="publish-choice" data-kind="item" bindtap="openWantedForm">
+        <image class="choice-illustration" src="/assets/xiaoduangong/publish-wanted.png" mode="aspectFit" />
+        <view class="choice-copy"><text class="choice-title">找物品</text><text class="choice-sub">让同学知道你想收什么</text></view>
+        <text class="choice-arrow">›</text>
+      </button>
+      <button wx:if="{{skillAvailable}}" class="publish-choice skill-choice" data-kind="skill" bindtap="openWantedForm">
+        <image class="choice-illustration" src="/assets/xiaoduangong/publish-skill.png" mode="aspectFit" />
+        <view class="choice-copy"><text class="choice-title">找人帮忙</text><text class="choice-sub">说清你想完成的任务</text></view>
+        <text class="choice-arrow">›</text>
+      </button>
+    </view>
+    <text wx:if="{{loadError}}" class="publish-link" bindtap="retryBootstrap" aria-role="button">发布分类暂时无法加载 · 重试</text>
+  </block>
+
+  <view wx:elif="{{loading}}">
+    <view class="skeleton" style="height:300rpx;margin-top:20rpx"></view>
+  </view>
+  <view wx:elif="{{loadError}}" class="empty">
+    <text class="empty-title">表单暂时无法加载</text>
+    <button class="btn btn-sm" bindtap="retryBootstrap">重试</button>
+    <text class="publish-link" bindtap="showChooser" aria-role="button">返回发布入口</text>
+  </view>
+  <block wx:else>
+    <view class="publish-form-head">
+      <text class="publish-heading">{{editId ? '编辑闲置' : '出闲置'}}</text>
+      <text class="publish-link" bindtap="showChooser" aria-role="button">返回发布入口</text>
+    </view>
+    <view wx:if="{{fromWanted}}" class="publish-prefill">已带入同学需求的分类</view>
+    <!-- 图集 -->
+    <view class="sect">
+      <view class="img-grid">
+        <view wx:for="{{images}}" wx:key="*this" class="img-item">
+          <image src="{{item}}" mode="aspectFill" class="img" />
+          <view class="img-x" data-idx="{{index}}" catchtap="remove">×</view>
+        </view>
+        <view wx:if="{{images.length < 9}}" class="img-add" bindtap="choose">＋</view>
+      </view>
+      <view class="hint mt8">第一张为主图，建议实拍，最多 9 张</view>
+    </view>
+
+    <!-- AI 帮写：QuotaResult.enabled=false 或额度用尽时藏额度文案，避免「剩 0 次」劝退 -->
+    <view wx:if="{{aiQuota && aiQuota.enabled}}" class="ai-bar sect" bindtap="onAiSuggest">
+      <view class="mk-icon icon-edit ai-ic"></view>
+      <view class="ai-main">
+        <view class="ai-t">AI 帮我写</view>
+        <view class="ai-s">拍下商品，自动生成标题和描述{{aiQuota && aiQuota.enabled && aiQuota.remainToday > 0 ? '（今日剩 ' + aiQuota.remainToday + ' 次）' : ''}}</view>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+
+    <!-- 基本信息：一张白卡 + 分隔线 -->
+    <view class="card sect formcard">
+      <view class="field">
+        <view class="flabel">标题 <text class="required">*</text> <text class="fl-hint">{{title.length}}/30</text></view>
+        <input class="input" placeholder="例：高等数学教材 同济第七版" value="{{title}}" bindinput="onTitle" maxlength="30" />
+      </view>
+      <view class="field">
+        <view class="flabel">描述 <text class="required">*</text> <text class="fl-hint">{{description.length}}/500，至少 10 字</text></view>
+        <textarea class="textarea" placeholder="成色、购买时间、转手原因…" value="{{description}}" bindinput="onDesc" maxlength="500" />
+      </view>
+      <view class="field">
+        <view class="flabel">分类 <text class="required">*</text></view>
+        <picker range="{{categories}}" range-key="name" value="{{catIndex}}" bindchange="onCat">
+          <view class="picker2">
+            <text class="{{catIndex >= 0 ? '' : 'ph'}}">{{catIndex >= 0 ? categories[catIndex].name : '选择分类'}}</text>
+            <text class="arrow">›</text>
+          </view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="flabel">成色 <text class="required">*</text></view>
+        <view class="chips">
+          <view wx:for="{{condLevels}}" wx:key="*this"
+                class="chip {{condIndex === index ? 'chip-on' : ''}}"
+                data-idx="{{index}}" bindtap="onCondTap">{{item}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 价格：一张白卡 -->
+    <view class="card sect formcard">
+      <view class="field">
+        <view class="flabel">价格 <text class="required">*</text></view>
+        <view class="priceinput">
+          <i class="cny">¥</i>
+          <input class="input" type="digit" placeholder="0.00" value="{{price}}" bindinput="onPrice" />
+        </view>
+        <view class="settle" wx:if="{{price}}">
+          <view class="kv"><text>买家实付</text><text class="v">¥{{price}}</text></view>
+          <view class="kv"><text>预计平台服务费</text><text class="v">-¥{{feeText || ''}}</text></view>
+          <view class="kv total"><text>预计到手</text><text class="v">¥{{settleText}}</text></view>
+        </view>
+      </view>
+      <view class="field">
+        <view class="flabel">购入价 <text class="fl-hint">选填，供价格参考</text></view>
+        <view class="priceinput">
+          <i class="cny-sub">¥</i>
+          <input class="input" type="digit" placeholder="0.00" value="{{origPrice}}" bindinput="onOrig" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 交付：一张白卡 -->
+    <view class="card sect formcard">
+      <view class="field">
+        <view class="flabel">交付方式 <text class="fl-hint">面交或校内自提</text></view>
+        <view class="chips">
+          <view class="chip {{deliveryType === 'MEET' ? 'chip-on' : ''}}" data-type="MEET" bindtap="onDelivery">面交</view>
+          <view class="chip {{deliveryType === 'PICKUP' ? 'chip-on' : ''}}" data-type="PICKUP" bindtap="onDelivery">校内自提</view>
+        </view>
+        <view wx:if="{{deliveryType === 'MEET'}}" class="meetwrap">
+          <input class="input" placeholder="约见地点（必填），例：图书馆东门" value="{{meetPlace}}" bindinput="onMeet" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 联系方式：后端 contact 契约三项至少一项（编辑态不回显密文，需重填一项） -->
+    <view class="card sect formcard">
+      <view class="field">
+        <view class="flabel">联系方式 <text class="required">*</text> <text class="fl-hint">手机号 / 微信号 / QQ 至少填一项</text></view>
+        <view class="contact-row">
+          <input class="input" type="number" maxlength="11" placeholder="手机号（选填）"
+                 value="{{contact.phone}}" bindinput="onContactPhone" />
+        </view>
+        <view class="contact-row">
+          <input class="input" maxlength="64" placeholder="微信号（选填）"
+                 value="{{contact.wechat}}" bindinput="onContactWechat" />
+        </view>
+        <view class="contact-row">
+          <input class="input" type="number" maxlength="12" placeholder="QQ 号（选填）"
+                 value="{{contact.qq}}" bindinput="onContactQq" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 发布规范（p13 .rule：合规文案，提交前告知底线） -->
+    <view class="pub-rule">请发布真实的闲置信息。禁止发布违禁品、代写代考或假冒商品。</view>
+
+    <view class="actionbar above-tabbar">
+      <button class="btn btn-block" bindtap="submit" disabled="{{submitting}}" loading="{{submitting}}">{{editId ? '保存修改' : '发布闲置'}}</button>
+    </view>
+    <!-- 给固定操作栏让位的占位 -->
+    <view style="height:180rpx"></view>
+  </block>
+
+</view>

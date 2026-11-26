@@ -1,0 +1,48 @@
+@import "../styles/icons.wxss";
+
+.tabbar {
+  position: fixed;
+  box-sizing: border-box;
+  inset: auto 0 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 850;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  padding: 8rpx 16rpx 10rpx;
+  background: #fffdf6;
+  border-top: 1rpx solid #dedacb;
+  min-height: 106rpx;
+}
+
+.safe-bottom {
+  padding-bottom: calc(10rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(10rpx + env(safe-area-inset-bottom));
+}
+
+.tabbar .ti {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rpx;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  height: 88rpx;
+  margin: 0;
+  padding: 0;
+  border-radius: 12rpx;
+  color: #22234a;
+  background: transparent;
+  line-height: 1.2;
+}
+
+.ti::after { border: 0; }
+.tabbar .ti.on { color: #292994; background: #eeedff; }
+.ti-image, .ti-icon { width: 42rpx; height: 42rpx; }
+.ti-publish { width: 50rpx; height: 50rpx; border-radius: 50%; background: #fce889; }
+.ti-text { font-size: 23rpx; font-weight: 650; }

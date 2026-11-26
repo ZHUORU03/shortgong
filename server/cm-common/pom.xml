@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.campusmarket</groupId>
+    <artifactId>cm-parent</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <artifactId>cm-common</artifactId>
+  <name>cm-common</name>
+  <description>共享内核：统一响应体、错误码、金额与费用计算、业务编号。**不依赖 Spring Web**，可被任何模块复用</description>
+
+  <dependencies>
+    <!-- 只依赖 jackson 注解，不引 web starter，保证 common 不被 Web 污染 -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-annotations</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

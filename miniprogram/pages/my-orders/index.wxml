@@ -1,0 +1,99 @@
+<view class="page">
+  <!-- 游客态：不请求鉴权接口，引导登录（2026-10-27 三轮修复） -->
+  <view wx:if="{{guest}}" class="empty">
+    <view class="mk-icon icon-box empty-icon"></view>
+    <view class="main">登录后查看订单</view>
+    <view class="sub">登录后可以查看买入、卖出与售后记录</view>
+    <button class="btn btn-sm empty-btn" bindtap="onLoginTap">去登录</button>
+  </view>
+
+  <block wx:else>
+  <view class="receipt-heading">
+    <view class="receipt-title">交易记录</view>
+    <view class="receipt-subtitle">查看订单进度与后续操作</view>
+  </view>
+  <view class="seg trade-seg">
+    <view class="item {{role === 'BUY' ? 'on' : ''}}" data-role="BUY" bindtap="onRole">我买到的</view>
+    <view class="item {{role === 'SELL' ? 'on' : ''}}" data-role="SELL" bindtap="onRole">我卖出的</view>
+  </view>
+
+  <!-- 状态筛选（通栏滚动：负 margin 抵消 .page 的左右 16px） -->
+  <scroll-view scroll-x class="chips-scroll" enhanced show-scrollbar="{{false}}">
+    <view class="chips">
+      <view
+        wx:for="{{statusTabs}}"
+        wx:key="value"
+        class="chip {{status === item.value ? 'on' : ''}}"
+        data-status="{{item.value}}"
+        bindtap="onStatus"
+      >{{item.label}}</view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{loading}}">
+    <view class="skeleton" style="height:220rpx;margin-top:20rpx"></view>
+    <view class="skeleton" style="height:220rpx;margin-top:20rpx"></view>
+  </view>
+
+  <!-- 加载失败：与「没有数据」严格区分，给可重试的错误态（p24 §3） -->
+  <view wx:elif="{{error}}" class="err-wrap">
+    <view class="mk-icon icon-refresh err-icon"></view>
+    <view class="err-text">加载失败，请检查网络后重试</view>
+    <view class="btn btn-sm" bindtap="retry">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view wx:for="{{list}}" wx:key="orderNo" class="ord" data-order-no="{{item.orderNo}}" bindtap="goDetail">
+      <!-- 卡头：订单号 + 状态标签 -->
+      <view class="ord-head">
+        <text class="no">订单 {{item.orderNo}}</text>
+        <text class="tag {{item.tagType}}">{{item.statusText}}</text>
+      </view>
+
+      <!-- 卡身：缩略图 + 标题 / 副文案 / 倒计时 -->
+      <view class="ord-body">
+        <image wx:if="{{item.cover}}" class="cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
+        <view wx:else class="cover cover-empty">
+          <view class="mk-icon icon-image cover-ph"></view>
+        </view>
+        <view class="ord-info">
+          <view class="ord-title">{{item.title}}</view>
+          <view class="ord-sub">{{item.subText}}</view>
+          <view wx:if="{{item.subText2}}" class="ord-sub">{{item.subText2}}</view>
+          <view wx:if="{{item.tipText}}" class="tip {{item.tipClass}}">
+            <view class="mk-icon icon-clock tip-icon"></view>
+            <text>{{item.tipText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 卡脚：金额 + 状态操作（本批核心补齐项） -->
+      <view class="ord-foot">
+        <text class="foot-price {{item.priceMute ? 'mute' : ''}}">¥{{item.totalText}}</text>
+        <view class="foot-btns">
+          <view
+            wx:for="{{item.actions}}"
+            wx:for-item="btn"
+            wx:key="act"
+            class="btn fbtn {{btn.variant}}"
+            data-act="{{btn.act}}"
+            data-no="{{item.orderNo}}"
+            data-title="{{item.title}}"
+            catchtap="onAction"
+          >{{btn.label}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空态（p24：线性图标 48px + 14px 主文案 + 12px 副文案 + 出口按钮） -->
+    <view wx:if="{{!list.length}}" class="empty">
+      <view class="mk-icon icon-empty-box empty-icon"></view>
+      <view class="empty-title">{{status ? '该状态暂无订单' : (role === 'BUY' ? '还没有买入记录' : '还没有卖出记录')}}</view>
+      <view class="empty-desc">{{status ? '可以切换筛选查看其他订单' : (role === 'BUY' ? '去看看本校同学的闲置' : '发一条闲置信息，让同学看到')}}</view>
+      <view wx:if="{{!status}}" class="btn btn-sm empty-btn" bindtap="goHome">{{role === 'BUY' ? '去逛逛' : '去发布'}}</view>
+    </view>
+
+    <view wx:if="{{!hasMore && list.length}}" class="list-end">没有更多订单了</view>
+  </block>
+  </block>
+</view>

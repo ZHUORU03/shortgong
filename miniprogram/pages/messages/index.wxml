@@ -1,0 +1,50 @@
+<view class="page has-tabbar account-page notices-page">
+  <view wx:if="{{guest}}" class="account-card account-empty">
+    <view class="mk-icon icon-bell" aria-hidden="true"></view>
+    <view class="account-heading">登录后查看通知</view>
+    <view class="account-note">系统、交易和订阅提醒集中在这里。</view>
+    <button class="account-button account-primary" bindtap="onLoginTap">去登录</button>
+  </view>
+
+  <block wx:else>
+    <view class="notice-head">
+      <view class="account-heading">{{unread.total ? unread.total + ' 条未读' : '通知记录'}}</view>
+      <button wx:if="{{list.length}}" class="account-button account-link" bindtap="onReadAll" disabled="{{loading || markingAll}}">全部已读</button>
+    </view>
+
+    <view class="notice-filters">
+      <button wx:for="{{types}}" wx:key="id"
+              class="account-button notice-filter {{type === item.id ? 'selected' : ''}}"
+              data-type="{{item.id}}" bindtap="onType" aria-pressed="{{type === item.id}}">{{item.name}}</button>
+    </view>
+
+    <view wx:if="{{loading}}" class="notice-loading" aria-label="正在加载">
+      <view class="skeleton"></view><view class="skeleton"></view>
+    </view>
+    <view wx:elif="{{error}}" class="account-card account-empty">
+      <view class="account-heading">暂时没能加载通知</view>
+      <button class="account-button account-primary" bindtap="refresh">重新加载</button>
+    </view>
+    <view wx:elif="{{!list.length}}" class="account-card account-empty">
+      <view class="mk-icon icon-bell" aria-hidden="true"></view>
+      <view class="account-heading">这里还没有通知</view>
+      <view class="account-note">有新的系统、交易或订阅提醒时，会在这里显示。</view>
+    </view>
+
+    <block wx:else>
+      <button wx:for="{{list}}" wx:key="id"
+              class="account-card notice-card {{item.isRead ? '' : 'unread'}}"
+              data-id="{{item.id}}" data-targetpath="{{item.targetPath}}" bindtap="onItem">
+        <view class="notice-meta">
+          <text class="notice-kind">{{item.typeText}}</text>
+          <text class="account-note">{{item.timeText}}</text>
+          <text wx:if="{{!item.isRead}}" class="notice-new">未读</text>
+        </view>
+        <view class="notice-title">{{item.title}}</view>
+        <view class="notice-copy">{{item.content}}</view>
+        <view wx:if="{{item.targetPath}}" class="notice-detail">查看详情 ›</view>
+      </button>
+      <view wx:if="{{!hasMore}}" class="account-footer">已显示全部通知</view>
+    </block>
+  </block>
+</view>

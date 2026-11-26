@@ -1,0 +1,106 @@
+.account-page {
+  background: var(--bg);
+  color: var(--ink);
+  padding-right: 36rpx;
+  padding-left: 36rpx;
+}
+
+.account-card {
+  border: 2rpx solid var(--line);
+  border-radius: 22rpx;
+  background: var(--card);
+}
+
+.account-heading {
+  font-size: 34rpx;
+  font-weight: 750;
+  line-height: 1.24;
+}
+
+.account-note {
+  color: var(--hint);
+  font-size: 24rpx;
+  line-height: 1.55;
+}
+
+.account-section { margin: 36rpx 0 14rpx; }
+
+.account-page .account-button {
+  width: auto;
+  max-width: none;
+  min-height: 88rpx;
+  margin: 0;
+  padding: 0 22rpx;
+  border: 0;
+  border-radius: 16rpx;
+  background: transparent;
+  color: var(--primary);
+  font-size: 27rpx;
+  font-weight: 690;
+  line-height: 1.3;
+}
+
+.account-page .account-button::after { border: 0; }
+.account-page .account-button:active { opacity: .78; }
+
+.account-page .account-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.account-page .account-link {
+  padding: 0;
+  text-align: right;
+}
+
+.account-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14rpx;
+  padding: 58rpx 22rpx;
+  text-align: center;
+}
+
+.account-empty .mk-icon {
+  width: 68rpx;
+  height: 68rpx;
+  color: var(--primary);
+}
+
+.account-empty .account-primary { margin-top: 8rpx; }
+
+.account-footer {
+  margin: 32rpx 0 0;
+  text-align: center;
+  color: var(--hint);
+  font-size: 24rpx;
+  line-height: 1.55;
+}
+
+.account-page .account-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  width: 100%;
+  max-width: none;
+  min-height: 96rpx;
+  margin: 0;
+  padding: 14rpx 24rpx;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font-size: 28rpx;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.account-page .account-row::after { border: 0; }
+.account-page .account-row + .account-row { border-top: 2rpx solid var(--line); }
+.account-page .account-row:active { background: var(--soft); }
+
+.account-row-copy { flex: 1; min-width: 0; }
+.account-row-value { color: var(--hint); font-weight: 500; }
+.account-row-arrow { flex: none; font-size: 36rpx; color: var(--primary); }

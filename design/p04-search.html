@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P04 搜索结果 · 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+.searchnav{flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;height:52px;}
+.searchfield{flex:1;display:flex;align-items:center;gap:8px;height:38px;background:var(--soft-2);border-radius:12px;padding:0 12px;}
+.searchfield svg{width:16px;height:16px;fill:none;stroke:var(--hint);stroke-width:1.9;stroke-linecap:round;}
+.searchfield span{font-size:14px;color:var(--ink);}
+.searchfield .caret{width:1.5px;height:16px;background:var(--primary);margin-left:1px;animation:blink 1.1s step-end infinite;}
+@keyframes blink{50%{opacity:0}}
+.cancel{font-size:14px;color:var(--sub);}
+.sorts{display:flex;align-items:center;gap:18px;padding:2px 0 12px;font-size:13px;color:var(--sub);}
+.sorts .on{color:var(--ink);font-weight:500;}
+.sorts .arw{display:inline-flex;flex-direction:column;gap:2px;margin-left:3px;vertical-align:middle;}
+.sorts .arw i{width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;}
+.sorts .arw i:first-child{border-bottom:4px solid var(--ink);}
+.sorts .arw i:last-child{border-top:4px solid var(--hint);}
+.res{display:flex;gap:12px;padding:12px 14px;position:relative;background:#fff;}
+.res:first-child{border-radius:var(--r) var(--r) 0 0;}
+.res:last-child{border-radius:0 0 var(--r) var(--r);}
+.res + .res::before{content:"";position:absolute;left:14px;right:0;top:0;height:1px;background:var(--line);}
+.res .thumb{width:66px;height:66px;flex:none;}
+.res p{margin:0;font-size:13px;line-height:1.45;}
+.res .price{font-size:15px;margin-top:6px;}
+.cta{background:#fff;border-radius:var(--r);padding:18px;text-align:center;margin-top:12px;}
+.cta p{margin:0 0 12px;font-size:13px;color:var(--sub);line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="sb"><span>9:41</span>
+      <span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat" style="background:var(--ink)"></i></span>
+    </div>
+
+    <div class="searchnav">
+      <div class="nav-back" style="margin-left:-8px">
+        <svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M15 5l-7 7 7 7"/></svg>
+      </div>
+      <div class="searchfield">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+        <span>吉他</span>
+        <span class="caret"></span>
+      </div>
+      <span class="cancel">取消</span>
+    </div>
+
+    <div class="content" style="padding-top:4px">
+      <div class="sorts">
+        <span class="on">最新</span>
+        <span>价格<span class="arw"><i></i><i></i></span></span>
+        <span style="margin-left:auto;font-size:12px;color:var(--hint)">本校 2 件</span>
+      </div>
+
+      <div class="card" style="overflow:hidden;padding:0">
+        <div class="res">
+          <div class="thumb v4"><svg class="glyph" viewBox="0 0 24 24"><circle cx="9" cy="16" r="4"/><path d="M12 13l7-8"/><path d="M16.5 4.5 19 7"/></svg></div>
+          <div class="flex1">
+            <p class="clamp2">雅马哈 F310 民谣吉他 带琴包 送变调夹</p>
+            <p class="hint mt4">杨同学 · 东门 · 昨天</p>
+            <div class="price">¥420</div>
+          </div>
+        </div>
+        <div class="res">
+          <div class="thumb v3"><svg class="glyph" viewBox="0 0 24 24"><circle cx="9" cy="16" r="4"/><path d="M12 13l7-8"/><path d="M16.5 4.5 19 7"/></svg></div>
+          <div class="flex1">
+            <p class="clamp2">卡马 D1C 初学者吉他 41 寸</p>
+            <p class="hint mt4">杨同学 · 西门 · 2 天前</p>
+            <div class="price">¥260</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta">
+        <p>没找到想要的？让本校同学帮你留意</p>
+        <button class="btn ghost-green sm" style="height:38px">发布求购「吉他」</button>
+      </div>
+
+      <p class="hint" style="text-align:center;margin:16px 0 0">只搜索本校在售商品，他校商品需切换学校</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

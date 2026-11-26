@@ -1,0 +1,42 @@
+@import "../upload-proof/image-grid.wxss";
+
+.refund-product { display: flex; align-items: center; gap: 20rpx; }
+
+.cover {
+  width: 124rpx;
+  height: 124rpx;
+  flex: none;
+  border-radius: 14rpx;
+  background: var(--soft-2);
+}
+.cover-empty { display: flex; align-items: center; justify-content: center; color: var(--hint); }
+.oinfo { flex: 1; min-width: 0; }
+.otitle { font-size: 30rpx; font-weight: 650; line-height: 1.4; }
+.oprice { margin-top: 6rpx; color: var(--ink); font-size: 38rpx; font-weight: 750; font-variant-numeric: tabular-nums; }
+.ometa { color: var(--sub); font-size: 24rpx; }
+
+.formcard { padding: 2rpx 28rpx; }
+.chip.on { background: #eeedff; color: #3636d8; box-shadow: inset 0 0 0 1rpx #3636d8; }
+.kv-hint { margin-left: 8rpx; font-size: 22rpx; color: var(--hint); }
+.refund-back { color: var(--primary-deep); font-weight: 750; }
+
+.foot-note { padding: 24rpx 26rpx; }
+.foot-text { color: var(--sub); font-size: 24rpx; line-height: 1.65; }
+
+.tip-refund {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  margin-top: 18rpx;
+  padding: 24rpx;
+  border-left: 7rpx solid #dfbf4a;
+  border-radius: 12rpx;
+  background: #fff2b6;
+  color: #4b3915;
+}
+.tip-ic { flex: none; width: 36rpx; height: 36rpx; margin-top: 3rpx; }
+.tip-title { font-size: 28rpx; font-weight: 680; }
+.tip-text { margin-top: 3rpx; font-size: 24rpx; line-height: 1.6; }
+.req-hint { margin-left: 8rpx; color: var(--danger); font-size: 22rpx; }
+.actionbar .btn { margin: 0; }
+.action-space { height: 155rpx; }

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P13 发布商品 · 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+.upgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.up{aspect-ratio:1;border-radius:var(--r-sm);position:relative;display:flex;align-items:center;justify-content:center;}
+.up.filled{border:0;}
+.up .glyph{width:38%;height:38%;}
+.up .del{position:absolute;right:5px;top:5px;width:18px;height:18px;border-radius:50%;background:rgba(20,33,28,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;}
+.up.add{background:#fff;border:1px dashed var(--line-strong);color:var(--hint);flex-direction:column;gap:4px;font-size:11px;}
+.up.add svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;}
+.ai{background:var(--soft);border-radius:var(--r);padding:14px;}
+.ai-head{display:flex;align-items:center;gap:8px;}
+.ai-head b{font-size:13px;font-weight:500;color:var(--primary-deep);}
+.ai-head .tag{background:#fff;}
+.ai-input{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:10px 12px;margin-top:10px;}
+.ai-input span{flex:1;font-size:12px;color:var(--hint);line-height:1.5;}
+.ai-input .go{flex:none;font-size:12px;color:#fff;background:var(--primary);border-radius:999px;padding:6px 12px;}
+.ai-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
+.ai-foot span{font-size:10px;color:var(--sub);}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap;}
+.chiprow .chip{font-size:12px;padding:6px 12px;}
+.priceinput{display:flex;align-items:baseline;gap:4px;}
+.priceinput i{font-style:normal;font-size:18px;font-weight:500;}
+.priceinput .input{font-size:20px;font-weight:500;width:auto;flex:1;}
+.settle{display:flex;align-items:center;justify-content:space-between;background:var(--soft-2);border-radius:10px;padding:9px 11px;margin-top:8px;}
+.settle span{font-size:11px;color:var(--sub);line-height:1.5;}
+.settle b{font-size:13px;font-weight:500;color:var(--primary-deep);font-variant-numeric:tabular-nums;}
+.rule{font-size:11px;line-height:1.7;color:var(--hint);margin:14px 2px 0;}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="sb"><span>9:41</span>
+      <span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat" style="background:var(--ink)"></i></span>
+    </div>
+
+    <div class="nav">
+      <div class="nav-back"><svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></div>
+      <div class="nav-title">发布闲置</div>
+      <div class="nav-right" style="font-size:13px;color:var(--sub)">存草稿</div>
+    </div>
+
+    <div class="content">
+      <div class="upgrid">
+        <div class="up filled thumb v2">
+          <svg class="glyph" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6"/></svg>
+          <span class="del">×</span>
+        </div>
+        <div class="up filled thumb v1">
+          <svg class="glyph" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10.5" r="1.8"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>
+          <span class="del">×</span>
+        </div>
+        <div class="up add">
+          <svg viewBox="0 0 24 24"><path d="M12 6v12"/><path d="M6 12h12"/></svg>
+          <span>2/9</span>
+        </div>
+      </div>
+      <p class="hint mt8">第一张为主图，建议实拍，别用官方图</p>
+
+      <div class="ai mt16">
+        <div class="ai-head">
+          <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:var(--primary-deep);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 16l.9 2.1L21 19l-2.1.9L18 22l-.9-2.1L15 19l2.1-.9z"/></svg>
+          <b>AI 发布助手</b>
+          <span class="tag tag-primary">省 2 分钟</span>
+        </div>
+        <div class="ai-input">
+          <span>说一句：Kindle Paperwhite 5，去年买的，带皮套</span>
+          <span class="go">帮我写</span>
+        </div>
+        <div class="ai-foot">
+          <span>生成后可以自己改，不会自动发布</span>
+          <span>今日还剩 17 次</span>
+        </div>
+      </div>
+
+      <div class="card mt16" style="padding:2px 14px 0">
+        <div class="field">
+          <div class="flabel">标题<em>*</em></div>
+          <input class="input" value="Kindle Paperwhite 5 8G 带原装皮套" />
+          <div class="counter">28/30</div>
+        </div>
+
+        <div class="field">
+          <div class="flabel">描述<em>*</em></div>
+          <textarea class="textarea" rows="4">去年双十一买的，一直带套使用，屏幕无划痕，背光正常。电池耐用，一周充一次。原装皮套和充电线都在，可当面验机。</textarea>
+          <div class="counter">54/500</div>
+        </div>
+
+        <div class="field">
+          <div class="flabel">分类<em>*</em></div>
+          <div class="picker">
+            <span>数码 › 电子书</span>
+            <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:var(--hint);stroke-width:1.8"><path d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="flabel">成色<em>*</em></div>
+          <div class="chiprow">
+            <span class="chip">全新</span>
+            <span class="chip">99 新</span>
+            <span class="chip on">9 成新</span>
+            <span class="chip">8 成新</span>
+            <span class="chip">有痕迹</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="flabel">价格<em>*</em></div>
+          <div class="priceinput">
+            <i>¥</i>
+            <input class="input" value="380" />
+          </div>
+          <p class="hint mt4">同款校内最近成交 ¥340 – ¥400</p>
+          <div class="settle">
+            <span>买家实付 ¥380.00<br/>平台服务费 2%（最低 ¥0.50）</span>
+            <b>你到手 ¥372.40</b>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="flabel">购入价<span class="hint">选填，不会展示给买家</span></div>
+          <div class="priceinput">
+            <i style="font-size:15px;color:var(--hint)">¥</i>
+            <input class="input" value="998" style="font-size:15px" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="flabel">交付地点<em>*</em></div>
+          <div class="picker">
+            <span>北京大学 · 12 号楼</span>
+            <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:var(--hint);stroke-width:1.8"><path d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="flabel">联系电话<em>*</em></div>
+          <div class="picker">
+            <span class="num">138 **** 8000</span>
+            <span class="hint">仅在交易中向对方展示</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="rule">发布即表示同意《校园集市商品发布规范》。禁止发布管制刀具、代写代考、假冒商品、药品等；违规将下架并限制发布。发布后 1 小时内完成审核。</p>
+    </div>
+
+    <div class="actionbar">
+      <button class="btn block">发布</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

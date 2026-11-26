@@ -1,0 +1,100 @@
+<view class="page">
+  <!-- 游客态：不请求鉴权接口，引导登录（2026-10-27 三轮修复） -->
+  <view wx:if="{{guest}}" class="empty">
+    <view class="mk-icon icon-tag empty-icon"></view>
+    <view class="main">登录后查看我的发布</view>
+    <view class="sub">登录后可以管理自己的闲置和需求</view>
+    <button class="btn btn-sm empty-btn" bindtap="onLoginTap">去登录</button>
+  </view>
+
+  <block wx:else>
+  <view class="listing-head">
+    <view class="listing-title">发布管理</view>
+    <button class="btn btn-sm new-post" bindtap="goPublish">发一条</button>
+  </view>
+  <view class="seg listing-kinds">
+    <view class="item {{kind === 'item' ? 'on' : ''}}" data-kind="item" bindtap="onKind">闲置</view>
+    <view class="item {{kind === 'wanted' ? 'on' : ''}}" data-kind="wanted" bindtap="onKind">需求</view>
+  </view>
+  <scroll-view wx:if="{{kind === 'item'}}" class="listing-filters" scroll-x>
+    <view class="listing-filters-inner">
+      <view wx:for="{{filters}}" wx:key="key"
+            class="chip {{status === item.key ? 'on' : ''}}"
+            data-status="{{item.key}}" bindtap="onStatus">
+        {{item.label}}{{counts[item.key] !== undefined ? ' ' + counts[item.key] : ''}}
+      </view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{loading}}">
+    <view class="skeleton" style="height:180rpx;margin-top:20rpx"></view>
+    <view class="skeleton" style="height:180rpx;margin-top:20rpx"></view>
+  </view>
+
+  <view wx:elif="{{error}}" class="empty">
+    <view class="empty-title">暂时无法加载</view>
+    <view class="empty-desc">请检查网络后再试</view>
+    <button class="btn btn-sm empty-btn" bindtap="refresh">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <block wx:if="{{kind === 'wanted'}}">
+      <view wx:for="{{list}}" wx:for-item="wanted" wx:key="id" class="wanted-post" data-id="{{wanted.id}}" bindtap="onWantedDetail">
+        <view class="wanted-category">{{wanted.categoryName || '同学需求'}}</view>
+        <view class="mtitle">{{wanted.title}}</view>
+        <view wx:if="{{wanted.description}}" class="wanted-copy clamp2">{{wanted.description}}</view>
+        <view class="wanted-post-foot">
+          <text class="wanted-budget">预算 {{wanted.budgetText}}</text>
+          <text class="wanted-time">{{wanted.timeText}}</text>
+        </view>
+      </view>
+    </block>
+    <block wx:else>
+    <view wx:for="{{list}}" wx:key="id" class="mine">
+      <view class="mtop" data-id="{{item.id}}" bindtap="{{item.editable ? 'onEdit' : ''}}">
+        <image wx:if="{{item.cover}}" class="mthumb" src="{{item.cover}}" mode="aspectFill" lazy-load />
+        <view wx:else class="mthumb mthumb-empty"><view class="mk-icon icon-image"></view></view>
+        <view class="mmain">
+          <view class="mtitle">{{item.title}}</view>
+          <view class="mrow">
+            <text class="mprice">¥{{item.priceText}}</text>
+            <text class="tag {{item.statusCls}}">{{item.statusText}}</text>
+          </view>
+          <view class="mstat">
+            <text>浏览 {{item.viewCount}}</text>
+            <text>收藏 {{item.favoriteCount}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 违规原因条（p14 .reason：danger-soft 底；后端暂无 reason 字段，用状态文案兜底） -->
+      <view wx:if="{{item.status === 'VIOLATED'}}" class="reason">
+        违规下架：{{item.statusText}}。修改商品内容后可重新发布。
+      </view>
+
+      <!-- 操作行（p14 .ops：31px ghost 小钮右对齐；actions 后端下发，前端只渲染） -->
+      <view wx:if="{{item.actions && item.actions.length}}" class="ops">
+        <block wx:for="{{item.actions}}" wx:for-item="act" wx:key="*this">
+          <view wx:if="{{act === 'SHARE'}}" class="op-btn" data-id="{{item.id}}" data-title="{{item.title}}" data-price="{{item.priceText}}" catchtap="onShare">分享</view>
+          <view wx:elif="{{act === 'EDIT'}}" class="op-btn" data-id="{{item.id}}" catchtap="onEdit">编辑</view>
+          <view wx:elif="{{act === 'OFF_SHELF'}}" class="op-btn" data-id="{{item.id}}" data-status="{{item.status}}" catchtap="onToggleShelf">下架</view>
+          <view wx:elif="{{act === 'ON_SHELF'}}" class="op-btn" data-id="{{item.id}}" data-status="{{item.status}}" catchtap="onToggleShelf">上架</view>
+          <view wx:elif="{{act === 'VIEW_ORDER'}}" class="op-btn" data-no="{{item.orderNo}}" catchtap="onViewOrder">查看订单</view>
+          <view wx:elif="{{act === 'DELETE'}}" class="op-btn danger" data-id="{{item.id}}" data-title="{{item.title}}" catchtap="onDelete">删除</view>
+        </block>
+      </view>
+    </view>
+    </block>
+
+    <view wx:if="{{!list.length}}" class="empty">
+      <view class="mk-icon icon-box empty-icon"></view>
+      <view class="main">{{kind === 'wanted' ? '还没有发布需求' : (status ? '该状态暂无闲置' : '还没有发布闲置')}}</view>
+      <view class="sub">{{kind === 'wanted' ? '告诉同学你想找什么，或需要哪方面的帮忙' : (status ? '可以切换筛选查看其他闲置' : '把用不上的物品分享给本校同学')}}</view>
+      <button wx:if="{{kind === 'wanted' || !status}}" class="btn ghost-green sm" bindtap="goPublish">去发布</button>
+    </view>
+
+    <view wx:if="{{loadingMore}}" class="loading-wrap"><view class="spinner"></view></view>
+    <view wx:elif="{{!hasMore && list.length}}" class="list-end">没有更多发布了</view>
+  </block>
+  </block>
+</view>

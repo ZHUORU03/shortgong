@@ -1,0 +1,25 @@
+# 生产：由 docker compose 注入环境变量，日志落文件，Swagger 全关
+spring:
+  flyway:
+    # 生产绝不允许 clean（会清库）
+    clean-disabled: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  file:
+    path: /opt/campus-market/logs
+  level:
+    root: INFO
+    com.campusmarket: INFO
+    # MyBatis 的 SQL 日志在生产会写爆磁盘，只留 WARN
+    org.mybatis: WARN

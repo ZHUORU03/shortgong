@@ -1,0 +1,101 @@
+<view class="page wanted-form-page">
+  <view class="form-mast {{skill ? 'form-mast-skill' : ''}}">
+    <image class="form-illustration" src="{{skill ? '/assets/xiaoduangong/publish-skill.png' : '/assets/xiaoduangong/publish-wanted.png'}}" mode="aspectFit" />
+    <view>
+      <view class="form-heading">{{skill ? '找人帮忙' : '找物品'}}</view>
+      <view class="form-note">{{skill ? '写清任务、时间和预算，让同学知道怎么帮你。' : '描述要找的物品和预算，让同学更容易找到你。'}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{allowKindChoice}}" class="form-kinds" aria-label="发布类型">
+    <button class="form-kind {{!skill ? 'form-kind-active' : ''}}" data-kind="item" bindtap="onKind" aria-pressed="{{!skill}}">找物品</button>
+    <button class="form-kind {{skill ? 'form-kind-active' : ''}}" data-kind="skill" bindtap="onKind" aria-pressed="{{skill}}">找技能</button>
+  </view>
+  <view wx:if="{{loadingCategories}}" class="skeleton form-skeleton"></view>
+  <view wx:elif="{{categoryError}}" class="empty">
+    <text class="empty-title">分类暂时无法加载</text>
+    <button class="btn btn-sm" bindtap="loadCategories">重试</button>
+  </view>
+  <view wx:elif="{{!categories.length}}" class="empty">
+    <text class="empty-title">{{skill ? '暂未开通技能需求分类' : '暂未开放物品分类'}}</text>
+  </view>
+  <block wx:else>
+    <view class="card sect formcard">
+      <view class="field">
+        <view class="flabel">{{skill ? '任务标题' : '需求标题'}} <text class="required">*</text> <text class="fl-hint">{{kw.length}}/40</text></view>
+        <textarea class="textarea" style="min-height:120rpx" placeholder="{{skill ? '例：找同学剪一条社团招新视频' : '例：收一把二手电吉他'}}"
+                  value="{{kw}}" bindinput="onKw" maxlength="40" />
+      </view>
+
+      <view class="field">
+        <view class="flabel">分类 <text class="required">*</text></view>
+        <picker range="{{categories}}" range-key="name" value="{{catIndex}}" bindchange="onCat">
+          <view class="picker2">
+            <text class="{{catIndex >= 0 ? '' : 'ph'}}">{{catIndex >= 0 ? categories[catIndex].name : '选择分类'}}</text>
+            <text class="arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <view class="flabel">预算区间 <text class="required">*</text> <text class="fl-hint">下限选填，写清预算更容易匹配</text></view>
+        <view class="range">
+          <view class="box">
+            <text class="cny">¥</text>
+            <input class="input" type="digit" placeholder="最低" value="{{budgetMin}}" bindinput="onMin" />
+          </view>
+          <text class="dash">—</text>
+          <view class="box">
+            <text class="cny">¥</text>
+            <input class="input" type="digit" placeholder="最高" value="{{budgetMax}}" bindinput="onMax" />
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{!skill}}" class="field">
+        <view class="flabel">成色要求 <text class="fl-hint">选填，默认不限</text></view>
+        <view class="chips">
+          <view wx:for="{{conds}}" wx:key="key"
+                class="chip {{condKey === item.key ? 'on' : ''}}"
+                data-key="{{item.key}}" bindtap="onCond">{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="flabel">补充说明 <text class="fl-hint">{{description.length}}/200</text></view>
+        <textarea class="textarea" style="min-height:100rpx" placeholder="{{skill ? '例：素材已准备好，周五前交初版' : '例：接受当面验机，工作日晚上有空'}}"
+                  value="{{description}}" bindinput="onDesc" maxlength="200" />
+      </view>
+
+      <view class="field">
+        <view class="flabel">交付方式 <text class="required">*</text></view>
+        <view class="chips">
+          <view class="chip {{deliveryType === 'MEET' ? 'chip-on' : ''}}" data-type="MEET" bindtap="onDelivery">校内面交</view>
+          <view class="chip {{deliveryType === 'PICKUP' ? 'chip-on' : ''}}" data-type="PICKUP" bindtap="onDelivery">自提点</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="flabel">联系方式 <text class="required">*</text> <text class="fl-hint">手机号 / 微信号 / QQ 至少填一项</text></view>
+        <view class="contact-row">
+          <input class="input" type="number" maxlength="11" placeholder="手机号（选填）" value="{{phone}}" bindinput="onPhone" />
+        </view>
+        <view class="contact-row">
+          <input class="input" maxlength="64" placeholder="微信号（选填）" value="{{wechat}}" bindinput="onWechat" />
+        </view>
+        <view class="contact-row">
+          <input class="input" type="number" maxlength="12" placeholder="QQ 号（选填）" value="{{qq}}" bindinput="onQq" />
+        </view>
+      </view>
+      <!-- 有效期 lock 行（p21 .lock：只读说明，天数来自公开配置） -->
+      <view class="lock-row">
+        <text class="lock-label">有效期</text>
+        <text class="lock-val">{{expireDays}} 天后自动关闭</text>
+      </view>
+    </view>
+
+    <view class="actionbar">
+      <button class="btn btn-block" bindtap="submit" disabled="{{submitting}}" loading="{{submitting}}">发布需求</button>
+    </view>
+  </block>
+</view>

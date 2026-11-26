@@ -1,0 +1,16 @@
+<view class="tabbar safe-bottom">
+  <block wx:for="{{list}}" wx:key="path">
+    <button
+      wx:if="{{!item.hidden}}"
+      class="ti {{selected === index ? 'on' : ''}}"
+      data-path="{{item.path}}"
+      data-index="{{index}}"
+      bindtap="onTap"
+      aria-label="{{item.text + (selected === index ? '，当前页' : '')}}"
+    >
+      <image wx:if="{{item.image}}" class="ti-image {{item.isPub ? 'ti-publish' : ''}}" src="/assets/xiaoduangong/{{item.image}}.png" mode="aspectFit" />
+      <view wx:else class="mk-icon icon-{{item.icon}} ti-icon"></view>
+      <text class="ti-text">{{item.text}}</text>
+    </button>
+  </block>
+</view>

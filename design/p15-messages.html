@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P15 消息中心 · 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+.head{display:flex;align-items:center;justify-content:space-between;padding:6px 0 12px;}
+.head h1{font-size:22px;font-weight:500;margin:0;}
+.head .read{font-size:12px;color:var(--sub);}
+.chips{margin:0 -16px 12px;padding:2px 16px;}
+.msg{display:flex;gap:12px;padding:14px;background:#fff;border-radius:var(--r);margin-bottom:10px;position:relative;}
+.msg .ic{width:36px;height:36px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;}
+.msg .ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.ic.deal{background:var(--soft);color:var(--primary-deep);}
+.ic.alert{background:var(--warn-soft);color:var(--warn);}
+.ic.sys{background:#F6F1EE;color:var(--sub);}
+.msg h4{margin:0;font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px;}
+.msg p{margin:5px 0 0;font-size:12px;line-height:1.55;color:var(--sub);}
+.msg .t{position:absolute;right:14px;top:14px;font-size:10px;color:var(--hint);}
+.msg.unread::after{content:"";position:absolute;right:14px;bottom:16px;width:6px;height:6px;border-radius:50%;background:var(--primary);}
+.msg .act{margin-top:8px;}
+.msg .act span{font-size:12px;color:var(--primary-deep);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="sb"><span>9:41</span>
+      <span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat" style="background:var(--ink)"></i></span>
+    </div>
+
+    <div class="content" style="padding-top:4px">
+      <div class="head">
+        <h1>消息</h1>
+        <span class="read">全部标为已读</span>
+      </div>
+
+      <div class="chips">
+        <span class="chip on">全部</span>
+        <span class="chip">交易</span>
+        <span class="chip">提醒</span>
+        <span class="chip">系统</span>
+      </div>
+
+      <div class="msg unread">
+        <span class="ic deal"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M8 6V4h8v2"/><path d="M3 11h18"/></svg></span>
+        <div class="flex1" style="padding-right:44px">
+          <h4>买家已付款，请尽快交付</h4>
+          <p>陈同学买了「雅马哈 FG800 民谣吉他」，请在 24 小时内上传交付凭证。</p>
+          <div class="act"><span>去上传凭证 ›</span></div>
+        </div>
+        <span class="t">2 分钟前</span>
+      </div>
+
+      <div class="msg unread">
+        <span class="ic deal"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 17v3h16v-3"/></svg></span>
+        <div class="flex1" style="padding-right:44px">
+          <h4>结算到账 ¥411.60</h4>
+          <p>订单「雅马哈 FG800 民谣吉他」已完成，钱款已转入你的微信零钱，请确认收款。</p>
+          <div class="act"><span>去确认收款 ›</span></div>
+        </div>
+        <span class="t">1 小时前</span>
+      </div>
+
+      <div class="msg unread">
+        <span class="ic alert"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
+        <div class="flex1" style="padding-right:44px">
+          <h4>有人想找的东西你正好在卖</h4>
+          <p>周同学在找「Kindle Paperwhite 4」，预算 ¥300–450，你有 1 条在售的 Kindle。</p>
+          <div class="act"><span>去看看 ›</span></div>
+        </div>
+        <span class="t">今天 09:12</span>
+      </div>
+
+      <div class="msg">
+        <span class="ic alert"><svg viewBox="0 0 24 24"><path d="M20.5 12.5 12 21l-9-9V4h8z"/><circle cx="16" cy="8" r="1.2"/></svg></span>
+        <div class="flex1" style="padding-right:44px">
+          <h4>你收藏的商品降价了</h4>
+          <p>「显示器 24 寸 IPS 屏」从 ¥680 降到 ¥560，比你收藏时便宜 ¥120。</p>
+          <div class="act"><span>去看看 ›</span></div>
+        </div>
+        <span class="t">昨天</span>
+      </div>
+
+      <div class="msg">
+        <span class="ic sys"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <div class="flex1" style="padding-right:44px">
+          <h4>商品审核通过</h4>
+          <p>你发布的「考研政治 1000 题」已通过审核，现在可以在本校搜索到。</p>
+        </div>
+        <span class="t">昨天</span>
+      </div>
+
+      <p class="hint" style="text-align:center;margin:6px 0 0">只显示最近 30 天的消息 · 3 条未读</p>
+    </div>
+
+    <div class="tabbar">
+      <div class="ti"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></div>
+      <div class="ti"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg><span>求购</span></div>
+      <div class="pub">+</div>
+      <div class="ti on"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><circle cx="18" cy="5" r="2.4" fill="var(--primary)" stroke="#fff" stroke-width="1.2"/></svg><span>消息</span></div>
+      <div class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>我的</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

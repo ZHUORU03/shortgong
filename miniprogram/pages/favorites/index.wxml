@@ -1,0 +1,57 @@
+<view class="page account-page favorite-page">
+  <view wx:if="{{guest}}" class="account-card account-empty">
+    <view class="mk-icon icon-heart" aria-hidden="true"></view>
+    <view class="account-heading">登录后查看收藏</view>
+    <view class="account-note">把想回头看的闲置放在这里。</view>
+    <button class="account-button account-primary" bindtap="onLoginTap">去登录</button>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{loading}}" class="favorite-loading" aria-label="正在加载">
+      <view class="skeleton"></view><view class="skeleton"></view>
+    </view>
+
+    <view wx:elif="{{error}}" class="account-card account-empty">
+      <view class="account-heading">暂时没能加载收藏</view>
+      <button class="account-button account-primary" bindtap="refresh">重新加载</button>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{droppedCount > 0 || onlyDropped || hasMore}}" class="favorite-filter">
+        <button class="account-button {{onlyDropped ? '' : 'selected'}}" bindtap="onShowAll" aria-pressed="{{!onlyDropped}}">全部</button>
+        <button class="account-button {{onlyDropped ? 'selected' : ''}}" bindtap="onShowDropped" aria-pressed="{{onlyDropped}}">已降价</button>
+      </view>
+
+      <view wx:for="{{viewList}}" wx:key="productId" class="account-card favorite-row">
+        <button class="favorite-item {{item.invalid ? 'invalid' : ''}}"
+                data-id="{{item.productId}}" data-invalid="{{item.invalid}}" bindtap="goDetail"
+                disabled="{{item.invalid}}">
+          <image wx:if="{{item.cover}}" class="favorite-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
+          <view wx:else class="favorite-cover favorite-placeholder">
+            <view class="mk-icon icon-box" aria-hidden="true"></view>
+          </view>
+          <view class="favorite-copy">
+            <view class="favorite-title clamp2">{{item.title}}</view>
+            <view class="favorite-value">
+              <text class="favorite-price">¥{{item.priceText}}</text>
+              <text wx:if="{{item.favPriceText}}" class="favorite-old">¥{{item.favPriceText}}</text>
+            </view>
+            <view class="account-note">{{item.invalid ? (item.invalidReason || '已失效') : (item.condText || item.timeText)}}</view>
+          </view>
+        </button>
+        <button class="account-button favorite-remove" data-id="{{item.productId}}" bindtap="onRemove" aria-label="{{'取消收藏 ' + item.title}}">
+          <view class="mk-icon icon-heart" aria-hidden="true"></view>
+        </button>
+      </view>
+
+      <view wx:if="{{!viewList.length}}" class="account-card account-empty">
+        <view class="mk-icon icon-heart" aria-hidden="true"></view>
+        <view class="account-heading">{{onlyDropped ? (hasMore ? '当前没有显示降价闲置' : '没有降价的收藏') : '还没有收藏'}}</view>
+        <view wx:if="{{!onlyDropped}}" class="account-note">遇到想留意的闲置，可以在详情里收藏。</view>
+      </view>
+
+      <button wx:if="{{hasMore}}" class="account-button favorite-more" bindtap="onReachBottom" loading="{{loadingMore}}" disabled="{{loadingMore}}">加载更多收藏</button>
+      <view wx:if="{{!onlyDropped && list.length}}" class="account-footer">收藏的闲置降价时，可按你的提醒设置接收通知。</view>
+    </block>
+  </block>
+</view>

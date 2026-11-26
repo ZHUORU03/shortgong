@@ -1,0 +1,23 @@
+ImageGen · built-in mode
+
+logo
+Use case: logo-brand. Transparent PNG, a single brand mark for Chinese campus peer matching app 小短弓. Very simple geometric emblem: a curved ultramarine arching band forming an open loop with a diagonal short ray continuing toward upper right, ends in a small cobalt dot and an optional golden spark, a suggestion of a stretched ribbon and pinpoint connection. It is an abstract monogram for potential and focus. Bold filled silhouette, extremely legible at 24px, one strong curve, central 78% crop. Color #3636D8, one small #FFD867 accent if useful. Smooth precise vector-like edges. No text, frame, lettering, backdrop, shadows, target rings, pointed object, weapon or archery equipment. Real alpha transparency, clean pixels.
+
+hero
+Use case: illustration-story. Transparent PNG transparent alpha for right side of compact campus mini-program brand banner. Rough-cut editorial paper collage, screenprinted Chinese student zine. Two expressive college-age students in casual everyday clothes, one holds up a laptop with an abstract edit timeline, the other holds a small stack of second-hand books; their objects nearly meet in the middle, a bold curved cobalt ribbon and a small star connect two dots near their hands. Warm, direct youthful faces, compact and readable as a two-person sticker, composition fills 86% height, all important artwork central and no clipped edges. Spot palette vivid #3636D8 cobalt, ink #202044, butter #FFE27B, off-white Apricot. Slight screenprint grain confined to inside shapes, clean silhouette. No text, logos, speech, backdrop, mockup or weapon. Actual alpha outside sticker.
+
+icons
+Use case: logo-brand UI icon set. Transparent PNG. Strict 3 columns by 2 rows identical in size and grid, each icon at its own cell center with generous safe margin, no overlaps and no elements between cells. Reading order top left a small home with door, top center magnifying glass, top right plus sign in rounded outline circle; bottom left person head and shoulders, bottom center bell, bottom right slider adjustments. Exactly six utilitarian icons. All strokes thick and smooth, rounded compact consistent shapes, single flat ink #29275A, same weight and scale, transparent actual alpha backdrop. No text, no texture, no labels, no frames, no extra icons, no container boxes other than the plus outline. 3:2 landscape.
+
+empty
+Use case: illustration-story. Transparent PNG sticker for empty search state of student peer discovery app. One charming magnifying glass over a small paper card, two cobalt connection dots with a single arcing line and a tiny warm yellow star. Cohesive DIY campus editorial screenprint visual, #3636D8 indigo, #FDDD69 yellow and cream, bold simple shapes, minimal grain confined inside objects. Central compact mark readable at 100px wide. Actual alpha around art. No words, no letters, no background, no weapon.
+
+photos
+Use case: photorealistic-natural. Two independent unlabeled campus secondhand product photography shots in an exactly two-column contact sheet, left half a single pair of used navy over-ear headphones on a sunlit pale-green university library desk with understated notebook partially cropped, right half a neat small stack of three used college textbooks with slightly worn colorful spines and no legible lettering on a peach classroom desk; exact straight center division, each subject centered exactly in its own half and generously framed for a square crop. Casual credible Chinese university student phone photography, warm daylight and realistic textures, visually beautiful everyday objects. No human figures, watermarks, logos, text overlays, furniture on edges. Landscape.
+
+publish stickers
+undefined
+
+
+additional demo listing photos
+Photorealistic user-generated product listing photography for a Chinese university peer market dry run. 2 by 2 grid of four 1:1 photographs with exact center boundaries and no gutters. Quadrant top-left dark olive adjustable dorm desk lamp on warm wood desk, top-right one silver acoustic guitar or honey wood guitar upright against campus rehearsal room chalk-white wall, bottom-left sage-green folding bicycle in an outdoor campus bike shed, bottom-right small ivory mechanical keyboard resting on pale lilac library desk. Each object fully enclosed and centered in its own quadrant with breathing room. Warm directional daylight, realistic gentle marks of use. Independent different environments, no labels, readable text, logos, people, black borders, or collage mixing between quadrants.

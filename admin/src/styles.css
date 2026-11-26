@@ -1,0 +1,65 @@
+:root {
+  --mk-primary: #e8604c;      /* 珊瑚红点睛（与小程序同一视觉系） */
+  --mk-bg: #f5f6f8;
+  --mk-card: #ffffff;
+}
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--mk-bg);
+  color: #303133;
+  font-size: 14px;
+}
+
+/* 金额等宽展示 */
+.num { font-variant-numeric: tabular-nums; }
+
+/* 页面通用 */
+.page-card { background: var(--mk-card); border-radius: 10px; padding: 18px 20px; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+.filter-bar .el-select, .filter-bar .el-input { width: 180px; }
+.pager { display: flex; justify-content: flex-end; margin-top: 14px; }
+
+/* 描述列表里的金额 */
+.money { color: #c45656; font-weight: 600; }
+
+/* 看板卡 */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--mk-card); border-radius: 10px; padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.stat-card .label { color: #909399; font-size: 13px; }
+.stat-card .value { font-size: 24px; font-weight: 700; color: #303133; font-variant-numeric: tabular-nums; }
+.stat-card .value.red { color: var(--mk-primary); }
+
+/* 登录页 */
+.login-wrap {
+  height: 100%; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #fdf1ee 0%, var(--mk-bg) 55%);
+}
+.login-card {
+  width: 380px; background: #fff; border-radius: 16px; padding: 36px 32px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.06);
+}
+.login-card h1 { font-size: 20px; margin: 0 0 4px; color: #303133; }
+.login-card .sub { color: #909399; font-size: 13px; margin-bottom: 24px; }
+
+/* 图片预览缩略 */
+.thumb { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; display: block; }
+
+/* 布局 */
+.layout { height: 100%; }
+.layout .aside { background: #262733; color: #cfd0d8; width: 210px !important; }
+.layout .aside .logo {
+  height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 18px;
+  color: #fff; font-weight: 700; font-size: 15px; letter-spacing: 1px;
+}
+.layout .aside .logo .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--mk-primary); }
+.layout .aside .el-menu { border-right: none; background: transparent; }
+.layout .header {
+  height: 56px; background: #fff; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 20px; border-bottom: 1px solid #eceef1;
+}
+.layout .main { padding: 16px 18px; overflow: auto; }

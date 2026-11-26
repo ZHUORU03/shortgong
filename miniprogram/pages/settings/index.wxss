@@ -1,0 +1,11 @@
+@import "../profile/account-surface.wxss";
+
+.settings-page { padding-bottom: 56rpx; }
+.settings-page .account-section:first-child { margin-top: 18rpx; }
+.settings-group { overflow: hidden; }
+.settings-hint { margin: 12rpx 4rpx 0; }
+.settings-nickname, .settings-school { max-width: 44%; overflow-wrap: anywhere; text-align: right; }
+.settings-account-actions { margin-top: 30rpx; display: flex; gap: 14rpx; }
+.settings-page .settings-account-actions .account-button { flex: 1; padding: 8rpx; }
+.settings-page .settings-account-actions .logout { background: var(--soft); }
+.settings-page .settings-account-actions .delete { color: var(--danger); border: 2rpx solid var(--line-strong); }

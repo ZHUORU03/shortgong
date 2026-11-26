@@ -1,0 +1,30 @@
+# 构建产物
+target/
+*.jar
+*.class
+node_modules/
+dist/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.DS_Store
+.trae/
+.workbuddy/
+
+# 本地配置与密钥，绝不入库
+.env
+/deploy/.env.local
+*.pem
+*.p12
+application-local.yml.bak
+
+# 日志
+logs/
+*.log
+
+# 上传的图片（本地联调用）
+upload/

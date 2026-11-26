@@ -1,0 +1,73 @@
+<view class="page has-tabbar account-page profile-page">
+  <view class="profile-intro">
+    <image class="profile-brand" src="/assets/xiaoduangong/logo.png" mode="aspectFit" aria-hidden="true" />
+    <view wx:if="{{isLogged}}" class="profile-copy">
+      <view class="profile-name">{{me.nickname || '校园同学'}}</view>
+      <button class="account-button profile-school" bindtap="goSchool">
+        {{(me.school && me.school.name) || '选择学校'}} ›
+      </button>
+    </view>
+    <view wx:else class="profile-copy">
+      <view class="profile-name">在小短弓认识同学</view>
+      <view class="account-note">登录后管理你发布的闲置、求购和收藏。</view>
+    </view>
+    <text wx:if="{{demoMode}}" class="profile-demo">{{isLogged ? '演示账号' : '演示模式'}}</text>
+  </view>
+
+  <block wx:if="{{isLogged}}">
+    <view class="account-heading account-section">我发布的</view>
+    <view class="profile-shortcuts">
+      <button class="profile-shortcut account-card" bindtap="goListings">
+        <view class="mk-icon icon-tag"></view>
+        <view class="shortcut-title">闲置</view>
+        <text class="account-note">{{loading ? '查看发布' : (overview.onSale || 0) + ' 件在售'}}</text>
+      </button>
+      <button class="profile-shortcut request-shortcut account-card" bindtap="goWantedMine">
+        <view class="mk-icon icon-wanted"></view>
+        <view class="shortcut-title">找同学</view>
+        <text class="account-note">{{overview.activeWanted == null ? '查看我的需求' : overview.activeWanted + ' 条进行中'}}</text>
+      </button>
+    </view>
+
+    <view class="account-heading account-section">收藏与通知</view>
+    <view class="account-card profile-group">
+      <button class="account-row" bindtap="goFavorites">
+        <view class="mk-icon icon-heart profile-icon"></view>
+        <text class="account-row-copy">我的收藏</text>
+        <text wx:if="{{!loading}}" class="account-row-value">{{overview.favorites || 0}} 件</text>
+        <text class="account-row-arrow">›</text>
+      </button>
+      <button class="account-row" bindtap="goNotices">
+        <view class="mk-icon icon-bell profile-icon"></view>
+        <text class="account-row-copy">通知</text>
+        <text class="account-row-arrow">›</text>
+      </button>
+    </view>
+
+    <view class="account-heading account-section">交易记录</view>
+    <view class="account-card profile-group">
+      <button class="account-row" bindtap="goOrders">
+        <view class="mk-icon icon-box profile-icon"></view>
+        <text class="account-row-copy">我的订单</text>
+        <text class="account-row-arrow">›</text>
+      </button>
+      <button class="account-row" bindtap="goIncome">
+        <view class="mk-icon icon-wallet profile-icon"></view>
+        <text class="account-row-copy">查看结算</text>
+        <text wx:if="{{income}}" class="account-row-value">待结算 ¥{{income.pendingText}}</text>
+        <text class="account-row-arrow">›</text>
+      </button>
+    </view>
+  </block>
+  <view wx:else class="profile-login-area">
+    <button class="account-button account-primary" bindtap="onAvatarTap">登录小短弓</button>
+  </view>
+
+  <view class="account-card profile-group profile-settings">
+    <button class="account-row" bindtap="goSettings">
+      <view class="mk-icon icon-more profile-icon"></view>
+      <text class="account-row-copy">设置与帮助</text>
+      <text class="account-row-arrow">›</text>
+    </button>
+  </view>
+</view>

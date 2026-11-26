@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P11 上传交付凭证 · 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+.tip{display:flex;gap:8px;background:var(--soft-2);border-radius:var(--r-sm);padding:12px;margin-bottom:14px;}
+.tip svg{width:15px;height:15px;flex:none;margin-top:1px;fill:none;stroke:var(--primary-deep);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.tip p{margin:0;font-size:11px;line-height:1.6;color:var(--sub);}
+.upgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.up{aspect-ratio:1;border-radius:var(--r-sm);position:relative;display:flex;align-items:center;justify-content:center;}
+.up .glyph{width:38%;height:38%;}
+.up .del{position:absolute;right:5px;top:5px;width:18px;height:18px;border-radius:50%;background:rgba(20,33,28,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;}
+.up.add{background:#fff;border:1px dashed var(--line-strong);color:var(--hint);flex-direction:column;gap:4px;font-size:11px;}
+.up.add svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.quick .chip{font-size:12px;padding:6px 11px;background:var(--soft);color:var(--primary-deep);box-shadow:none;}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="sb"><span>9:41</span>
+      <span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat" style="background:var(--ink)"></i></span>
+    </div>
+
+    <div class="nav">
+      <div class="nav-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="nav-title">上传交付凭证</div>
+      <div class="nav-right"></div>
+    </div>
+
+    <div class="content">
+      <div class="tip">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <p>凭证用于买家确认与后续纠纷举证，不会公开。请拍清楚物品与放置位置。</p>
+      </div>
+
+      <div class="upgrid">
+        <div class="up filled thumb v1">
+          <svg class="glyph" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10.5" r="1.8"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>
+          <span class="del">×</span>
+        </div>
+        <div class="up add">
+          <svg viewBox="0 0 24 24"><path d="M12 6v12"/><path d="M6 12h12"/></svg>
+          <span>1/3</span>
+        </div>
+      </div>
+      <p class="hint mt8">至少 1 张，最多 3 张</p>
+
+      <div class="card mt16" style="padding:2px 14px 0">
+        <div class="field">
+          <div class="flabel">交付说明<em>*</em></div>
+          <textarea class="textarea" rows="4">吉他放在 12 号楼快递柜，取件码 3312。琴包里有变调夹和背带。</textarea>
+          <div class="counter">34/200</div>
+          <div class="quick">
+            <span class="chip">已放快递柜</span>
+            <span class="chip">当面交付</span>
+            <span class="chip">已放宿舍楼下</span>
+          </div>
+        </div>
+        <div class="field">
+          <div class="flabel">交付时间</div>
+          <div class="picker">
+            <span class="num">2026-10-24 20:12</span>
+            <span class="hint">自动记录</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt12" style="padding:14px">
+        <p class="hint" style="line-height:1.7">提交后买家会收到「待确认收货」通知，72 小时未确认将自动确认并结算。买家申请退款时，这里的凭证会作为仲裁依据。</p>
+      </div>
+    </div>
+
+    <div class="actionbar">
+      <button class="btn block">提交凭证</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

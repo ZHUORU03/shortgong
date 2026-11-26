@@ -1,0 +1,97 @@
+<view class="page">
+  <view wx:if="{{loading}}">
+    <view class="skeleton" style="height:180rpx;margin-top:20rpx"></view>
+    <view class="skeleton" style="height:300rpx;margin-top:20rpx"></view>
+  </view>
+
+  <block wx:elif="{{p}}">
+    <!-- 商品摘要：紧贴导航，不带 .sect 的 40rpx 顶距 -->
+    <view class="summary">
+      <view class="thumb-box summary-thumb">
+        <image wx:if="{{p.cover}}" class="thumb-img" src="{{p.cover}}" mode="aspectFill" />
+      </view>
+      <view class="cinfo">
+        <view class="ctitle clamp2">{{p.title}}</view>
+        <view wx:if="{{p.metaText}}" class="hint cmeta">{{p.metaText}}</view>
+        <view class="row-between cpricerow">
+          <view class="price cprice"><text class="price-cny">¥</text>{{p.priceText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 现有订单的交付方式固定为校内面交 -->
+    <view class="sect"><view class="h3">交付方式</view></view>
+    <view class="card dcard">
+      <view class="row drow">
+        <view class="mk-icon icon-location delivery-icon"></view>
+        <view class="grow">
+          <view class="dtitle">校内当面交付</view>
+          <view class="hint dsub">和卖家约时间地点，当面验货后再确认收货</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 联系与约见：一张白卡 + 分隔线 -->
+    <view class="sect"><view class="h3">联系与约见</view></view>
+    <view class="card formcard">
+      <view class="field">
+        <view class="flabel">联系人 <em>*</em></view>
+        <input class="input" placeholder="怎么称呼你" value="{{contact.name}}" bindinput="onContact" />
+      </view>
+      <view class="field">
+        <view class="flabel">手机号 <em>*</em></view>
+        <input class="input num" type="number" maxlength="11" placeholder="仅本次交易的对方可见" value="{{contact.phone}}" bindinput="onPhone" />
+      </view>
+      <view class="field">
+        <view class="flabel">约见地点 <em>*</em></view>
+        <input class="input" placeholder="校内具体位置" value="{{meetPlace}}" bindinput="onMeet" />
+      </view>
+      <view class="field">
+        <view class="flabel">给卖家留言 <text class="fl-hint">选填 {{note.length}}/100</text></view>
+        <input class="input" placeholder="比如：晚上 7 点方便吗" value="{{note}}" bindinput="onNote" maxlength="100" />
+      </view>
+    </view>
+
+    <!-- 金额明细：买家侧服务费只写「由卖家承担」（契约 §10.1） -->
+    <view class="sect"><view class="h3">金额明细</view></view>
+    <view class="card feecard">
+      <view class="kv"><text>商品金额</text><text class="v">¥{{p.priceText}}</text></view>
+      <view class="kv"><text>平台服务费</text><text class="v">由卖家承担</text></view>
+      <view class="kv total"><text>你需支付</text><text class="v totalnum">¥{{p.priceText}}</text></view>
+    </view>
+
+    <!-- 支付方式 -->
+    <view class="sect"><view class="h3">支付方式</view></view>
+    <view class="card payrow">
+      <view class="wx">微</view>
+      <view class="grow">
+        <view class="ptitle">微信支付</view>
+        <view class="hint psub">零钱、银行卡均可</view>
+      </view>
+    </view>
+
+    <!-- 安全提示 -->
+    <view class="notice">
+      <text class="notice-text">平台不会以任何理由要求你转账到私人账户。货款由平台保管，确认收货后才结算给卖家。</text>
+    </view>
+
+    <view class="action-space"></view>
+
+    <!-- 底部：实付 + 提交订单 -->
+    <view class="actionbar">
+      <view class="grow">
+        <view class="hint">实付</view>
+        <view class="price payprice"><text class="price-cny">¥</text>{{p.priceText}}</view>
+      </view>
+      <button class="btn submit-btn" disabled="{{submitting}}" bindtap="submit">
+        <view wx:if="{{submitting}}" class="spinner submit-spin"></view>
+        {{submitting ? '正在提交订单…' : '提交订单'}}
+      </button>
+    </view>
+  </block>
+  <view wx:else class="empty">
+    <view class="empty-title">确认信息暂未加载</view>
+    <view class="empty-desc">请检查网络后再试</view>
+    <button class="btn btn-sm empty-btn" bindtap="load">重新加载</button>
+  </view>
+</view>

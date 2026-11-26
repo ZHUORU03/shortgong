@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>校园集市 · 设计稿总览（方向 A）</title>
+<style>
+*{box-sizing:border-box;}
+body{margin:0;background:#ECEEF1;color:#15181C;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1240px;margin:0 auto;padding:44px 40px 80px;}
+h1{font-size:22px;font-weight:500;margin:0 0 10px;}
+.lead{font-size:13px;line-height:1.75;color:#5D6469;max-width:800px;margin:0;}
+.tags{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.tags span{font-size:12px;color:#4E555A;background:#fff;border-radius:999px;padding:6px 12px;border:1px solid rgba(0,0,0,.04);}
+h2{font-size:14px;font-weight:500;margin:38px 0 14px;color:#2B3136;letter-spacing:.3px;}
+h2 em{font-style:normal;font-size:12px;font-weight:400;color:#7A8085;margin-left:8px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:26px 22px;}
+figure{margin:0;}
+.frame{width:100%;aspect-ratio:375/812;border-radius:22px;overflow:hidden;box-shadow:0 12px 30px rgba(16,24,32,.10),0 0 0 1px rgba(16,24,32,.06);position:relative;background:#fff;}
+.frame iframe{width:375px;height:812px;border:0;transform-origin:top left;position:absolute;top:0;left:0;}
+figure.doc .frame{aspect-ratio:auto;height:auto;border-radius:16px;}
+figure.doc .frame iframe{position:relative;width:100%;height:560px;transform:none;}
+figcaption{display:flex;align-items:baseline;gap:8px;margin-top:10px;font-size:13px;flex-wrap:wrap;}
+figcaption b{font-weight:500;}
+figcaption span{font-size:11px;color:#7A8085;}
+.foot{margin-top:44px;padding-top:18px;border-top:1px solid rgba(0,0,0,.08);font-size:12px;line-height:1.9;color:#7A8085;}
+.foot a{color:var(--primary-deep);text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>校园集市 · 设计稿总览</h1>
+  <p class="lead">方向 A「清爽薄荷」已锁定，并完成一轮独立复审（24 项问题，P0 全修）。25 个页面文件 + 1 张全局状态规范，全部共用 <code>assets/app.css</code> 一套 token；改主色只改那一个文件的 <code>:root</code>。每屏都可滚动、可点，浏览器直接打开就能看。</p>
+  <div class="tags">
+    <span>375 × 812 · 微信小程序</span>
+    <span>主色 #FF5A2E</span>
+    <span>圆角 16 / 12</span>
+    <span>系统字体 · 离线可开</span>
+    <span>25 页 + 1 规范页</span>
+  </div>
+
+  <h2>首启与浏览<em>P01 – P05</em></h2>
+  <div class="grid">
+    <figure><div class="frame"><iframe src="p01-school-select.html" scrolling="yes"></iframe></div><figcaption><b>P01 选择学校</b><span>首启 · 定位推荐</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p02-home.html" scrolling="yes"></iframe></div><figcaption><b>P02 首页</b><span>求购条 + 双列流</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p03-category.html" scrolling="yes"></iframe></div><figcaption><b>P03 分类</b><span>左栏 + 排序</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p04-search.html" scrolling="yes"></iframe></div><figcaption><b>P04 搜索结果</b><span>排序 + 无结果兜底</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p04b-search-idle.html" scrolling="yes"></iframe></div><figcaption><b>P04b 搜索（未输入）</b><span>历史 / 热搜 / 推荐</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p05-product-detail.html" scrolling="yes"></iframe></div><figcaption><b>P05 商品详情</b><span>担保条 + 卖家</span></figcaption></figure>
+  </div>
+
+  <h2>交易闭环<em>P06 – P12 / P17</em></h2>
+  <div class="grid">
+    <figure><div class="frame"><iframe src="p06-order-confirm.html" scrolling="yes"></iframe></div><figcaption><b>P06 确认订单</b><span>交付方式 + 明细</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p07-pay-success.html" scrolling="yes"></iframe></div><figcaption><b>P07 支付成功</b><span>下一步引导</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p07b-pay-fail.html" scrolling="yes"></iframe></div><figcaption><b>P07b 支付未完成</b><span>倒计时 + 重付</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p08-my-orders.html" scrolling="yes"></iframe></div><figcaption><b>P08 我的订单</b><span>四种状态</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p09-order-detail-buyer.html" scrolling="yes"></iframe></div><figcaption><b>P09 订单详情（买家）</b><span>凭证 + 自动确认</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p10-order-detail-seller.html" scrolling="yes"></iframe></div><figcaption><b>P10 订单详情（卖家）</b><span>应结金额 + 服务费</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p11-upload-proof.html" scrolling="yes"></iframe></div><figcaption><b>P11 上传凭证</b><span>图 + 交付说明</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p12-refund-apply.html" scrolling="yes"></iframe></div><figcaption><b>P12 申请退款</b><span>原因枚举 + 凭证</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p17-my-income.html" scrolling="yes"></iframe></div><figcaption><b>P17 我的收入</b><span>确认收款引导</span></figcaption></figure>
+  </div>
+
+  <h2>发布与账号<em>P13 – P16 / P18 / P19</em></h2>
+  <div class="grid">
+    <figure><div class="frame"><iframe src="p13-publish.html" scrolling="yes"></iframe></div><figcaption><b>P13 发布闲置</b><span>AI 助手 + 表单</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p14-my-listings.html" scrolling="yes"></iframe></div><figcaption><b>P14 我的发布</b><span>在售 / 审核 / 违规</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p15-messages.html" scrolling="yes"></iframe></div><figcaption><b>P15 消息中心</b><span>交易 / 提醒 / 系统</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p16-profile.html" scrolling="yes"></iframe></div><figcaption><b>P16 我的</b><span>收入卡 + 入口</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p18-favorites.html" scrolling="yes"></iframe></div><figcaption><b>P18 我的收藏</b><span>降价标记</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p19-settings.html" scrolling="yes"></iframe></div><figcaption><b>P19 设置</b><span>账号 / 协议 / 注销</span></figcaption></figure>
+  </div>
+
+  <h2>求购与提醒<em>P20 – P23</em></h2>
+  <div class="grid">
+    <figure><div class="frame"><iframe src="p20-wanted.html" scrolling="yes"></iframe></div><figcaption><b>P20 求购广场</b><span>轻卡 + 我有去发布</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p21-publish-wanted.html" scrolling="yes"></iframe></div><figcaption><b>P21 发布求购</b><span>三项必填</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p22-wanted-detail.html" scrolling="yes"></iframe></div><figcaption><b>P22 求购详情</b><span>预填去发布</span></figcaption></figure>
+    <figure><div class="frame"><iframe src="p23-alert-settings.html" scrolling="yes"></iframe></div><figcaption><b>P23 提醒设置</b><span>开关组 + 免打扰</span></figcaption></figure>
+  </div>
+
+  <h2>全局规范<em>跨页复用</em></h2>
+  <div class="grid">
+    <figure class="doc"><div class="frame"><iframe src="p24-states.html" scrolling="yes"></iframe></div><figcaption><b>P24 状态规范</b><span>空 / 加载 / 错误 / Toast / 二次确认 / 提交中</span></figcaption></figure>
+  </div>
+
+  <div class="foot">
+    23 个页面编号（P01–P23）+ P04b 搜索未输入态 + P07b 支付未完成态，共 25 个页面文件，加 1 张全局状态规范页。<br/>
+    已有演示数据说明：所有页面共用同一套人 / 货 / 订单号，改一处数字时请对照 <a href="../document/design/ui-review-v1.md">审查记录</a> 里的数据契约。<br/>
+    设计契约：<a href="../document/design/design-contract.md">document/design/design-contract.md</a> · Token 文件：<a href="assets/app.css">design/assets/app.css</a>
+  </div>
+</div>
+
+<script>
+function fit(){
+  document.querySelectorAll('.frame').forEach(function(f){
+    var ifr = f.querySelector('iframe');
+    if(!ifr || f.parentElement.classList.contains('doc')) return;
+    ifr.style.transform = 'scale(' + (f.clientWidth / 375) + ')';
+  });
+}
+window.addEventListener('resize', fit);
+fit();
+</script>
+</body>
+</html>

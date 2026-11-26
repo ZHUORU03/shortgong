@@ -1,0 +1,3163 @@
+# campus-market 校园集市 · OpenAPI 3.0.3
+# 依据：document/api/06_接口设计说明书_campus-market_v1.0.md（v1.0）
+# 说明：
+#   1) 所有业务响应 HTTP 200，成败看 code（0 成功）；401/403/429/500 见说明书 §1.2
+#   2) 金额一律 string（两位小数），时间一律 "yyyy-MM-dd HH:mm:ss"（东八区）
+#   3) ID 一律 string（BIGINT 转 string，防 JS 精度丢失）
+#   4) 后台 /admin/** 的 data 结构随列表页而变，统一用自由对象表示，字段以说明书 §4.12 为准
+openapi: 3.0.3
+
+info:
+  title: campus-market API
+  version: 1.0.0
+  description: |
+    校园二手交易平台（微信小程序 + 管理后台）。
+    数据边界（schoolId）只来自 JWT，任何请求体传 schoolId 都会被忽略。
+  contact:
+    name: campus-market
+
+servers:
+  - url: https://hyfastservice.com/mk/api
+  - url: http://127.0.0.1:8082/api
+    description: 本地开发（nginx 前缀由前端 baseURL 处理）
+
+tags:
+  - name: auth
+    description: 登录、用户、切校
+  - name: school
+    description: 学校主数据
+  - name: catalog
+    description: 分类、商品、搜索、收藏、分享
+  - name: upload
+    description: 图片上传
+  - name: trade
+    description: 订单
+  - name: payment
+    description: 支付与回调
+  - name: refund
+    description: 退款
+  - name: settlement
+    description: 结算与收入
+  - name: transferAuth
+    description: 免确认收款授权与回调
+  - name: wanted
+    description: 求购
+  - name: message
+    description: 消息、订阅、提醒
+  - name: ai
+    description: AI 发布助手
+  - name: config
+    description: 客户端公共配置
+  - name: admin
+    description: 管理后台
+
+security:
+  - bearerAuth: []
+
+paths:
+  # ===================================================================
+  # 认证与用户
+  # ===================================================================
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: 微信登录（首次自动建档）
+      security: []
+      x-error-codes: [1001, 1101, 1102, 1107]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, agreementAccepted]
+              properties:
+                code: { type: string, description: wx.login 返回的 code }
+                agreementAccepted: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/LoginResp' } } }
+
+  /auth/phone:
+    post:
+      tags: [auth]
+      operationId: bindPhone
+      summary: 绑定手机号（换取新 token）
+      x-error-codes: [1103, 1104]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, description: getPhoneNumber 返回的 code }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/BindPhoneResp' } } }
+
+  /user/me:
+    get:
+      tags: [auth]
+      operationId: getMe
+      summary: 当前用户
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/UserMe' } } }
+
+  /user/profile:
+    put:
+      tags: [auth]
+      operationId: updateProfile
+      summary: 更新昵称/头像
+      x-error-codes: [1001]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nickname: { type: string, minLength: 2, maxLength: 20 }
+                avatar: { type: string, description: 必须为 /mk/upload/ 前缀 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/UserMe' } } }
+
+  /user/school:
+    put:
+      tags: [auth]
+      operationId: switchSchool
+      summary: 切换学校（返回新 token）
+      x-error-codes: [1201, 1007]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schoolId]
+              properties:
+                schoolId: { type: integer }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/SwitchSchoolResp' } } }
+
+  /user/overview:
+    get:
+      tags: [auth]
+      operationId: getOverview
+      summary: 我的页面汇总（数据卡 + 红点）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/UserOverview' } } }
+
+  /user/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: 退出登录（token 入黑名单）
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /user/account:
+    delete:
+      tags: [auth]
+      operationId: deleteAccount
+      summary: 注销账号
+      x-error-codes: [1001, 1105, 1106]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirmText]
+              properties:
+                confirmText: { type: string, enum: ['注销'] }
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /user/agreement:
+    post:
+      tags: [auth]
+      operationId: acceptAgreement
+      summary: 记录协议同意（落库 ct_user.agreement_version + agreement_time）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                version:
+                  type: string
+                  description: 必须等于 mk.site.agreement.version，否则 1001（防前端缓存旧版本）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          agreementVersion: { type: string, example: v1.0 }
+                          agreedAt: { $ref: '#/components/schemas/DateTime' }
+
+  # ===================================================================
+  # 学校
+  # ===================================================================
+  /schools:
+    get:
+      tags: [school]
+      operationId: listSchools
+      summary: 学校列表（分组 + 热门）
+      security: []
+      parameters:
+        - { name: kw, in: query, schema: { type: string, maxLength: 20 } }
+        - { name: province, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/SchoolListResp' } } }
+
+  /schools/nearby:
+    get:
+      tags: [school]
+      operationId: nearbySchool
+      summary: 定位推荐学校（仅建议，不自动选校）
+      security: []
+      parameters:
+        - { name: lat, in: query, required: true, schema: { type: number, format: double } }
+        - { name: lng, in: query, required: true, schema: { type: number, format: double } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/NearbySchoolResp' } } }
+
+  /schools/{id}:
+    get:
+      tags: [school]
+      operationId: getSchool
+      summary: 学校详情
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/SchoolDetail' } } }
+
+  # ===================================================================
+  # 图片上传
+  # ===================================================================
+  /upload/image:
+    post:
+      tags: [upload]
+      operationId: uploadImage
+      summary: 上传图片（≤5MB，jpg/png/webp）
+      x-error-codes: [1005, 2101, 2102, 2103]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/UploadResp' } } }
+
+  # ===================================================================
+  # 分类与商品
+  # ===================================================================
+  /categories:
+    get:
+      tags: [catalog]
+      operationId: listCategories
+      summary: 分类列表（含本校在售数）
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/CategoryListResp' } } }
+
+  /products:
+    get:
+      tags: [catalog]
+      operationId: listProducts
+      summary: 商品列表（首页/分类）
+      security: []
+      x-error-codes: [1007]
+      parameters:
+        - { name: categoryId, in: query, schema: { type: integer } }
+        - { name: guestSchoolId, in: query, schema: { type: integer }, description: 游客浏览学校（仅无 token 时生效；带 token 忽略） }
+        - { name: sort, in: query, schema: { type: string, enum: [NEW, PRICE_ASC, PRICE_DESC], default: NEW } }
+        - { name: priceMin, in: query, schema: { $ref: '#/components/schemas/Money' } }
+        - { name: priceMax, in: query, schema: { $ref: '#/components/schemas/Money' } }
+        - { name: condLevels, in: query, schema: { type: string }, description: 逗号分隔，如 NEW,LIKE_NEW }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/ProductCardPage' } } }
+    post:
+      tags: [catalog]
+      operationId: createProduct
+      summary: 发布商品
+      x-error-codes: [1001, 1007, 1009, 2005, 2008, 2011]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductUpsertReq' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/ProductCreateResp' } } }
+
+  /products/search:
+    get:
+      tags: [catalog]
+      operationId: searchProducts
+      summary: 搜索（仅本校在售）
+      security: []
+      x-error-codes: [1001, 1007]
+      parameters:
+        - { name: kw, in: query, required: true, schema: { type: string, maxLength: 50 } }
+        - { name: guestSchoolId, in: query, schema: { type: integer }, description: 游客浏览学校（仅无 token 时生效；带 token 忽略） }
+        - { name: sort, in: query, schema: { type: string, enum: [NEW, PRICE_ASC, PRICE_DESC] } }
+        - { name: priceMin, in: query, schema: { $ref: '#/components/schemas/Money' } }
+        - { name: priceMax, in: query, schema: { $ref: '#/components/schemas/Money' } }
+        - { name: condLevels, in: query, schema: { type: string } }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/ProductSearchPage' } } }
+
+  /products/mine:
+    get:
+      tags: [catalog]
+      operationId: myProducts
+      summary: 我的发布（按状态）
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ProductStatus' } }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/MyProductPage' } } }
+
+  /products/{id}:
+    get:
+      tags: [catalog]
+      operationId: getProduct
+      summary: 商品详情（跨校可看）
+      security: []
+      x-error-codes: [2001]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/ProductDetail' } } }
+    put:
+      tags: [catalog]
+      operationId: updateProduct
+      summary: 编辑商品（仅卖家，重新机审）
+      x-error-codes: [1009, 2001, 2006, 2005]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductUpsertReq' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/ProductCreateResp' } } }
+    delete:
+      tags: [catalog]
+      operationId: deleteProduct
+      summary: 删除商品（逻辑删除）
+      x-error-codes: [2001, 2007]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /products/{id}/contact:
+    get:
+      tags: [catalog]
+      operationId: getProductContact
+      summary: 查看卖家联系方式（20 次/日）
+      x-error-codes: [1005, 2001, 2003]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/ContactInfo' } } }
+
+  /products/{id}/favorite:
+    post:
+      tags: [catalog]
+      operationId: favoriteProduct
+      summary: 收藏（同时订阅降价提醒）
+      x-error-codes: [2001]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/FavoriteToggleResp' } } }
+    delete:
+      tags: [catalog]
+      operationId: unfavoriteProduct
+      summary: 取消收藏（同时退订降价提醒）
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/FavoriteToggleResp' } } }
+
+  /favorites:
+    get:
+      tags: [catalog]
+      operationId: listFavorites
+      summary: 我的收藏
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/FavoritePage' } } }
+
+  /products/{id}/share:
+    post:
+      tags: [catalog]
+      operationId: shareProduct
+      summary: 记录分享（曝光加权，不承诺位置）
+      x-error-codes: [2001]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [channel]
+              properties:
+                channel: { type: string, enum: [FRIEND, TIMELINE, COPY_LINK] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/ShareResp' } } }
+
+  /products/{id}/on-shelf:
+    post:
+      tags: [catalog]
+      operationId: onShelf
+      summary: 上架（重新机审）
+      x-error-codes: [1009, 2001, 3002]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/ProductStatusResp' } } }
+
+  /products/{id}/off-shelf:
+    post:
+      tags: [catalog]
+      operationId: offShelf
+      summary: 下架
+      x-error-codes: [2001, 3002]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/ProductStatusResp' } } }
+
+  # ===================================================================
+  # 订单
+  # ===================================================================
+  /orders:
+    get:
+      tags: [trade]
+      operationId: listOrders
+      summary: 我的订单（我买到的 / 我卖出的）
+      parameters:
+        - { name: role, in: query, required: true, schema: { type: string, enum: [BUY, SELL] } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/TradeStatus' } }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/OrderLimit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/OrderCardPage' } } }
+    post:
+      tags: [trade]
+      operationId: createOrder
+      summary: 创建订单（返回订单号 + 支付参数）
+      x-error-codes: [1007, 1008, 2001, 2002, 2003, 2004, 3004, 3005]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateOrderReq' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/CreateOrderResp' } } }
+
+  /orders/confirm-info:
+    get:
+      tags: [trade]
+      operationId: getConfirmInfo
+      summary: 确认订单页信息
+      x-error-codes: [1007, 1008, 2001, 2002, 2003]
+      parameters:
+        - { name: productId, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/ConfirmInfo' } } }
+
+  /orders/{orderNo}:
+    get:
+      tags: [trade]
+      operationId: getOrder
+      summary: 订单详情（双视角，字段按角色裁剪）
+      x-error-codes: [3001, 3006]
+      parameters:
+        - $ref: '#/components/parameters/OrderNo'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/OrderDetail' } } }
+
+  /orders/{orderNo}/prepay:
+    post:
+      tags: [trade, payment]
+      operationId: prepay
+      summary: 发起 / 重新发起支付
+      x-error-codes: [3001, 3002, 3003, 3101, 3104]
+      parameters:
+        - $ref: '#/components/parameters/OrderNo'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/PrepayResp' } } }
+
+  /orders/{orderNo}/pay-status:
+    get:
+      tags: [trade, payment]
+      operationId: getPayStatus
+      summary: 支付结果查询（回调延迟补偿）
+      parameters:
+        - $ref: '#/components/parameters/OrderNo'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/PayStatusResp' } } }
+
+  /orders/{orderNo}/cancel:
+    post:
+      tags: [trade]
+      operationId: cancelOrder
+      summary: 取消未支付订单（仅买家）
+      x-error-codes: [3001, 3002, 3006]
+      parameters:
+        - $ref: '#/components/parameters/OrderNo'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, enum: [NOT_WANT, WRONG_INFO, OTHER] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/CancelOrderResp' } } }
+
+  /orders/{orderNo}/proof:
+    post:
+      tags: [trade]
+      operationId: uploadProof
+      summary: 上传交付凭证（仅卖家，幂等）
+      x-error-codes: [3001, 3002, 3006, 3007]
+      parameters:
+        - $ref: '#/components/parameters/OrderNo'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [images]
+              properties:
+                images:
+                  type: array
+                  minItems: 1
+                  maxItems: 3
+                  items: { type: string }
+                note: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/ProofResp' } } }
+
+  /orders/{orderNo}/confirm:
+    post:
+      tags: [trade]
+      operationId: confirmOrder
+      summary: 确认收货（MARKET 唯一完成入口，触发结算）
+      x-error-codes: [1001, 1003, 3001, 3002, 3006, 3301]
+      parameters:
+        - $ref: '#/components/parameters/OrderNo'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirmed]
+              properties:
+                confirmed: { type: boolean, description: 二次确认弹窗结果，false 直接拒绝 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/ConfirmOrderResp' } } }
+
+  /orders/{orderNo}/view-contact:
+    post:
+      tags: [trade]
+      operationId: viewContact
+      summary: 查看对方联系方式（支付后可见，留痕）
+      x-error-codes: [3001, 3006, 3008]
+      parameters:
+        - $ref: '#/components/parameters/OrderNo'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/OrderContactResp' } } }
+
+  /orders/{orderNo}/logs:
+    get:
+      tags: [trade]
+      operationId: getOrderLogs
+      summary: 订单状态流转日志
+      x-error-codes: [3001, 3006]
+      parameters:
+        - $ref: '#/components/parameters/OrderNo'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/OrderLogListResp' } } }
+
+  # ===================================================================
+  # 退款
+  # ===================================================================
+  /orders/{orderNo}/refunds:
+    post:
+      tags: [refund]
+      operationId: applyRefund
+      summary: 买家申请退款（仅全额）
+      x-error-codes: [1001, 3001, 3201, 3203]
+      parameters:
+        - $ref: '#/components/parameters/OrderNo'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reasonType, reason]
+              properties:
+                reasonType: { type: string, enum: [NOT_DELIVERED, MISMATCH, DAMAGED, OTHER] }
+                reason: { type: string, minLength: 5, maxLength: 300 }
+                evidence:
+                  type: array
+                  maxItems: 3
+                  items: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/ApplyRefundResp' } } }
+
+  /orders/{orderNo}/refunds/latest:
+    get:
+      tags: [refund]
+      operationId: getLatestRefund
+      summary: 最近一笔退款单
+      x-error-codes: [3001]
+      parameters:
+        - $ref: '#/components/parameters/OrderNo'
+      responses:
+        '200':
+          description: OK（无退款时 data 为 null）
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/RefundDetail' } } }
+
+  /refunds/{refundNo}/agree:
+    post:
+      tags: [refund]
+      operationId: agreeRefund
+      summary: 卖家同意退款（立即发起微信退款）
+      x-error-codes: [3202, 3205]
+      parameters:
+        - $ref: '#/components/parameters/RefundNo'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/RefundStatusResp' } } }
+
+  /refunds/{refundNo}/reject:
+    post:
+      tags: [refund]
+      operationId: rejectRefund
+      summary: 卖家拒绝退款（转客服仲裁）
+      x-error-codes: [1001, 3202, 3205]
+      parameters:
+        - $ref: '#/components/parameters/RefundNo'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rejectReason]
+              properties:
+                rejectReason: { type: string, minLength: 5, maxLength: 300 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/RefundStatusResp' } } }
+
+  /refunds/{refundNo}/withdraw:
+    post:
+      tags: [refund]
+      operationId: withdrawRefund
+      summary: 买家撤回退款
+      x-error-codes: [3202, 3203]
+      parameters:
+        - $ref: '#/components/parameters/RefundNo'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/RefundStatusResp' } } }
+
+  # ===================================================================
+  # 支付回调
+  # ===================================================================
+  /payment/notify:
+    post:
+      tags: [payment]
+      operationId: payNotify
+      summary: 微信支付回调（验签 + 报文落库 + CAS）
+      security: []
+      x-error-codes: [3102, 3103]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, description: 微信 V3 加密报文，原样接收 }
+      responses:
+        '200':
+          description: 成功（微信要求格式）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, example: SUCCESS }
+                  message: { type: string, example: 成功 }
+        '500':
+          description: 失败（触发微信重推）
+
+  /payment/refund/notify:
+    post:
+      tags: [payment]
+      operationId: refundNotify
+      summary: 微信退款回调
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, example: SUCCESS }
+                  message: { type: string }
+
+  /payment/config:
+    get:
+      tags: [payment, admin]
+      operationId: getPayConfig
+      summary: 支付配置自检（仅管理端）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/PayConfigResp' } } }
+
+  # ===================================================================
+  # 结算
+  # ===================================================================
+  /settlements:
+    get:
+      tags: [settlement]
+      operationId: listSettlements
+      summary: 我的收入（结算单列表，待确认置顶）
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/SettleStatus' } }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/SettlementPage' } } }
+
+  /settlements/summary:
+    get:
+      tags: [settlement]
+      operationId: settlementSummary
+      summary: 收入汇总卡
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/SettlementSummary' } } }
+
+  /settlements/{billNo}/sync:
+    post:
+      tags: [settlement]
+      operationId: syncSettlement
+      summary: 确认收款后主动查单
+      x-error-codes: [3302]
+      parameters:
+        - { name: billNo, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/SettlementSyncResp' } } }
+
+  /settlement/notify:
+    post:
+      tags: [settlement]
+      operationId: settlementNotify
+      summary: 微信商家转账回调
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, example: SUCCESS }
+                  message: { type: string }
+
+  # ===================================================================
+  # 收款授权（免确认收款）
+  # ===================================================================
+  /transfer-auth/status:
+    get:
+      tags: [transferAuth]
+      operationId: transferAuthStatus
+      summary: 查询收款授权状态
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          status: { type: integer, description: '0 未授权 / 1 授权中 / 2 已授权' }
+                          authorized: { type: boolean }
+                          enabled: { type: boolean, description: 商家转账是否已开通配置 }
+                          authorizationId: { type: string, nullable: true }
+
+  /transfer-auth/init:
+    post:
+      tags: [transferAuth]
+      operationId: transferAuthInit
+      summary: 发起收款授权（返回 packageInfo 供 wx.requestMerchantTransfer）
+      x-error-codes: [3401]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          outAuthorizationNo: { type: string }
+                          packageInfo: { type: string, nullable: true }
+                          status: { type: integer }
+
+  /transfer-auth/reset:
+    post:
+      tags: [transferAuth]
+      operationId: transferAuthReset
+      summary: 重置卡住的「授权中」
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          status: { type: integer }
+
+  /payment/transfer-auth/notify:
+    post:
+      tags: [transferAuth]
+      operationId: transferAuthNotify
+      summary: 微信收款授权结果回调
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, example: SUCCESS }
+                  message: { type: string }
+
+  # ===================================================================
+  # 求购
+  # ===================================================================
+  /wanted:
+    get:
+      tags: [wanted]
+      operationId: listWanted
+      summary: 求购广场（本校有效）
+      security: []
+      x-error-codes: [1007]
+      parameters:
+        - { name: categoryId, in: query, schema: { type: integer } }
+        - { name: guestSchoolId, in: query, schema: { type: integer }, description: 游客浏览学校（仅无 token 时生效；带 token 忽略） }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/WantedCardPage' } } }
+    post:
+      tags: [wanted]
+      operationId: createWanted
+      summary: 发布求购
+      x-error-codes: [1001, 1007, 1009, 4005]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WantedUpsertReq' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/WantedCreateResp' } } }
+
+  /wanted/mine:
+    get:
+      tags: [wanted]
+      operationId: myWanted
+      summary: 我的求购
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/WantedStatus' } }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/WantedCardPage' } } }
+
+  /wanted/new-count:
+    get:
+      tags: [wanted]
+      operationId: wantedNewCount
+      summary: 首页求购角标（本校近 7 天新增）
+      security: []
+      x-error-codes: [1007]
+      parameters:
+        - { name: guestSchoolId, in: query, schema: { type: integer }, description: 游客浏览学校（仅无 token 时生效；带 token 忽略） }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { type: object, properties: { weekNewCount: { type: integer } } } } }
+
+  /wanted/{id}:
+    get:
+      tags: [wanted]
+      operationId: getWanted
+      summary: 求购详情（不含联系方式）
+      security: []
+      x-error-codes: [4001]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/WantedDetail' } } }
+
+  /wanted/{id}/contact:
+    post:
+      tags: [wanted]
+      operationId: wantedContact
+      summary: 查看求购人联系方式（10 次/日）
+      x-error-codes: [4001, 4003, 4004]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/WantedContactResp' } } }
+
+  /wanted/{id}/resolve:
+    post:
+      tags: [wanted]
+      operationId: resolveWanted
+      summary: 标记已解决（仅发布人）
+      x-error-codes: [4001, 4004]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/WantedStatusResp' } } }
+
+  /wanted/{id}/close:
+    post:
+      tags: [wanted]
+      operationId: closeWanted
+      summary: 关闭求购
+      x-error-codes: [4001, 4004]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 100 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/WantedStatusResp' } } }
+
+  /wanted/{id}/republish:
+    post:
+      tags: [wanted]
+      operationId: republishWanted
+      summary: 重新发布（生成新求购）
+      x-error-codes: [4001]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/WantedCreateResp' } } }
+
+  # ===================================================================
+  # 消息与订阅
+  # ===================================================================
+  /messages:
+    get:
+      tags: [message]
+      operationId: listMessages
+      summary: 消息列表
+      parameters:
+        - { name: type, in: query, schema: { type: string, enum: [TRADE, SYSTEM, ALERT] } }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/MessagePage' } } }
+
+  /messages/unread-count:
+    get:
+      tags: [message]
+      operationId: unreadCount
+      summary: 未读数（TabBar 红点）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/UnreadCountResp' } } }
+
+  /messages/read-all:
+    post:
+      tags: [message]
+      operationId: readAll
+      summary: 全部已读
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type: { type: string, enum: [TRADE, SYSTEM, ALERT] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/UnreadCountResp' } } }
+
+  /messages/{id}/read:
+    post:
+      tags: [message]
+      operationId: readMessage
+      summary: 单条已读
+      x-error-codes: [5001]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { type: object, properties: { unreadTotal: { type: integer } } } } }
+
+  /subscriptions:
+    get:
+      tags: [message]
+      operationId: listSubscriptions
+      summary: 订阅列表 + 设置
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/SubscriptionListResp' } } }
+    post:
+      tags: [message]
+      operationId: addSubscription
+      summary: 新增关键词/分类订阅
+      x-error-codes: [5002]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: { type: string, enum: [KEYWORD, CATEGORY] }
+                keyword: { type: string, minLength: 2, maxLength: 20 }
+                targetId: { type: integer }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/SubscriptionItem' } } }
+
+  /subscriptions/{id}:
+    delete:
+      tags: [message]
+      operationId: deleteSubscription
+      summary: 删除订阅
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /subscriptions/settings:
+    get:
+      tags: [message]
+      operationId: getAlertSettings
+      summary: 提醒设置
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/AlertSettings' } } }
+    put:
+      tags: [message]
+      operationId: updateAlertSettings
+      summary: 提醒总开关
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AlertSettingsUpdate' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/AlertSettings' } } }
+
+  /subscriptions/wx-quota:
+    post:
+      tags: [message]
+      operationId: reportWxQuota
+      summary: 上报微信一次性订阅授权（额度 +1）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [templateKey]
+              properties:
+                templateKey:
+                  type: string
+                  enum: [PAY_SUCCESS, TO_CONFIRM, REFUND_RESULT, SETTLE_ARRIVE, NEW_PRODUCT, PRICE_DROP, WANTED_HIT]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { type: object, properties: { templateKey: { type: string }, remainCount: { type: integer } } } } }
+
+  # ===================================================================
+  # 公共配置
+  # ===================================================================
+  /configs/public:
+    get:
+      tags: [config]
+      operationId: publicConfig
+      summary: 客户端公共配置（客服、协议、开关）
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/PublicConfig' } } }
+
+  # ===================================================================
+  # AI
+  # ===================================================================
+  /ai/publish-suggest:
+    post:
+      tags: [ai]
+      operationId: aiSuggest
+      summary: 图生文建议（失败走模板，不阻断发布）
+      x-error-codes: [6001, 6002, 6003]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [imageUrl]
+              properties:
+                imageUrl: { type: string }
+                categoryId: { type: integer }
+                titleDraft: { type: string, maxLength: 40 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/AiSuggestResp' } } }
+
+  /ai/price-reference:
+    get:
+      tags: [ai]
+      operationId: priceReference
+      summary: 价格参考（近 90 天成交，样本<5 不编造）
+      parameters:
+        - { name: categoryId, in: query, required: true, schema: { type: integer } }
+        - { name: kw, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/PriceReference' } } }
+
+  /ai/quota:
+    get:
+      tags: [ai]
+      operationId: aiQuota
+      summary: AI 额度与开关
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResultBase'
+                  - { type: object, properties: { data: { $ref: '#/components/schemas/AiQuota' } } }
+
+  # ===================================================================
+  # 管理后台（41 个操作）
+  # data 结构随列表页而变，统一为自由对象；字段清单见说明书 §4.12
+  # ===================================================================
+  /admin/login:
+    post:
+      tags: [admin]
+      operationId: adminLogin
+      summary: 管理员登录（连错 5 次锁 15 分钟）
+      security: []
+      x-error-codes: [9001, 9002]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string, format: password }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/logout:
+    post:
+      tags: [admin]
+      operationId: adminLogout
+      summary: 管理员退出
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /admin/me:
+    get:
+      tags: [admin]
+      operationId: adminMe
+      summary: 当前管理员 + 菜单 + 权限码
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/schools:
+    get:
+      tags: [admin]
+      operationId: adminListSchools
+      summary: 学校列表
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: kw, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+    post:
+      tags: [admin]
+      operationId: adminCreateSchool
+      summary: 新增学校
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, province]
+              properties:
+                name: { type: string }
+                shortName: { type: string }
+                province: { type: string }
+                city: { type: string }
+                pinyin: { type: string }
+                sort: { type: integer }
+                isHot: { type: boolean }
+                status: { type: integer, enum: [0, 1] }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/schools/{id}:
+    put:
+      tags: [admin]
+      operationId: adminUpdateSchool
+      summary: 修改学校
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+    delete:
+      tags: [admin]
+      operationId: adminDeleteSchool
+      summary: 删除学校（有关联数据仅可停用）
+      x-error-codes: [1003]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /admin/categories:
+    get:
+      tags: [admin]
+      operationId: adminListCategories
+      summary: 分类列表
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+    post:
+      tags: [admin]
+      operationId: adminCreateCategory
+      summary: 新增分类
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                icon: { type: string }
+                sort: { type: integer }
+                status: { type: integer, enum: [0, 1] }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/categories/{id}:
+    put:
+      tags: [admin]
+      operationId: adminUpdateCategory
+      summary: 修改分类
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+    delete:
+      tags: [admin]
+      operationId: adminDeleteCategory
+      summary: 删除分类（有在售商品仅可停用）
+      x-error-codes: [1003]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /admin/products:
+    get:
+      tags: [admin]
+      operationId: adminListProducts
+      summary: 商品管理列表
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: schoolId, in: query, schema: { type: integer } }
+        - { name: categoryId, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ProductStatus' } }
+        - { name: kw, in: query, schema: { type: string } }
+        - { name: sellerId, in: query, schema: { type: string } }
+        - { name: dateRange, in: query, schema: { type: string }, description: 'yyyy-MM-dd,yyyy-MM-dd' }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/products/{id}:
+    get:
+      tags: [admin]
+      operationId: adminGetProduct
+      summary: 商品详情（含审核记录）
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/products/{id}/approve:
+    post:
+      tags: [admin]
+      operationId: adminApproveProduct
+      summary: 审核通过
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /admin/products/{id}/reject:
+    post:
+      tags: [admin]
+      operationId: adminRejectProduct
+      summary: 驳回（必填理由）
+      x-error-codes: [1001]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 2, maxLength: 200 }
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /admin/products/{id}/off-shelf:
+    post:
+      tags: [admin]
+      operationId: adminOffShelfProduct
+      summary: 强制下架（必填理由）
+      x-error-codes: [1001]
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 2, maxLength: 200 }
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /admin/products/{id}/restore:
+    post:
+      tags: [admin]
+      operationId: adminRestoreProduct
+      summary: 恢复上架
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /admin/orders:
+    get:
+      tags: [admin]
+      operationId: adminListOrders
+      summary: 订单管理列表
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: orderNo, in: query, schema: { type: string } }
+        - { name: schoolId, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/TradeStatus' } }
+        - { name: buyerId, in: query, schema: { type: string } }
+        - { name: sellerId, in: query, schema: { type: string } }
+        - { name: dateRange, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/orders/export:
+    get:
+      tags: [admin]
+      operationId: adminExportOrders
+      summary: 导出 CSV（同步生成，超 5 万行拒绝）
+      x-error-codes: [1005]
+      parameters:
+        - { name: schoolId, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/TradeStatus' } }
+        - { name: dateRange, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/orders/{orderNo}:
+    get:
+      tags: [admin]
+      operationId: adminGetOrder
+      summary: 订单详情（含日志/凭证/退款/结算）
+      parameters:
+        - $ref: '#/components/parameters/OrderNo'
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/orders/{orderNo}/remark:
+    post:
+      tags: [admin]
+      operationId: adminRemarkOrder
+      summary: 标记异常单（内部备注）
+      parameters:
+        - $ref: '#/components/parameters/OrderNo'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [remark]
+              properties:
+                remark: { type: string, maxLength: 300 }
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /admin/refunds:
+    get:
+      tags: [admin]
+      operationId: adminListRefunds
+      summary: 退款单列表
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/RefundStatus' } }
+        - { name: schoolId, in: query, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/refunds/{refundNo}:
+    get:
+      tags: [admin]
+      operationId: adminGetRefund
+      summary: 退款详情（双方陈述与凭证）
+      parameters:
+        - $ref: '#/components/parameters/RefundNo'
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/refunds/{refundNo}/arbitrate:
+    post:
+      tags: [admin]
+      operationId: adminArbitrate
+      summary: 仲裁（必填理由，全程留痕）
+      x-error-codes: [1001, 3202, 3204]
+      parameters:
+        - $ref: '#/components/parameters/RefundNo'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [result, remark]
+              properties:
+                result: { type: string, enum: [BUYER, SELLER] }
+                remark: { type: string, minLength: 2, maxLength: 300 }
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /admin/refunds/{refundNo}/retry:
+    post:
+      tags: [admin]
+      operationId: adminRetryRefund
+      summary: 退款失败重试
+      parameters:
+        - $ref: '#/components/parameters/RefundNo'
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /admin/settlements:
+    get:
+      tags: [admin]
+      operationId: adminListSettlements
+      summary: 结算单列表（失败/人工优先）
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/SettleStatus' } }
+        - { name: sellerId, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/settlements/{billNo}/retry:
+    post:
+      tags: [admin]
+      operationId: adminRetrySettlement
+      summary: 手动重试转账
+      parameters:
+        - { name: billNo, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /admin/finance/daily:
+    get:
+      tags: [admin]
+      operationId: adminFinanceDaily
+      summary: 对账视图（GMV/服务费/退款/已出账/差异）
+      parameters:
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+        - { name: schoolId, in: query, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/wanted:
+    get:
+      tags: [admin]
+      operationId: adminListWanted
+      summary: 求购管理列表
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: schoolId, in: query, schema: { type: integer } }
+        - { name: categoryId, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/WantedStatus' } }
+        - { name: kw, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/wanted/{id}:
+    get:
+      tags: [admin]
+      operationId: adminGetWanted
+      summary: 求购详情 + 撮合统计
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/wanted/{id}/off-shelf:
+    post:
+      tags: [admin]
+      operationId: adminOffShelfWanted
+      summary: 强制下架（必填理由）
+      x-error-codes: [1001]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 2, maxLength: 200 }
+      responses:
+        '200': { $ref: '#/components/responses/OkVoid' }
+
+  /admin/configs:
+    get:
+      tags: [admin]
+      operationId: adminListConfigs
+      summary: 参数列表
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: kw, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/configs/{key}:
+    put:
+      tags: [admin]
+      operationId: adminUpdateConfig
+      summary: 修改参数值（禁止新增键）
+      x-error-codes: [1001, 9004]
+      parameters:
+        - { name: key, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value]
+              properties:
+                value: { type: string }
+                remark: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/dashboard/overview:
+    get:
+      tags: [admin]
+      operationId: adminDashboardOverview
+      summary: 数据看板（今日/7 日/30 日 + 待办卡）
+      parameters:
+        - { name: schoolId, in: query, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/dashboard/trend:
+    get:
+      tags: [admin]
+      operationId: adminDashboardTrend
+      summary: 趋势折线
+      parameters:
+        - { name: metric, in: query, required: true, schema: { type: string, enum: [USER, PRODUCT, WANTED, ORDER, GMV, REFUND] } }
+        - { name: range, in: query, required: true, schema: { type: string, enum: ['7d', '30d'] } }
+        - { name: schoolId, in: query, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/logs:
+    get:
+      tags: [admin]
+      operationId: adminListLogs
+      summary: 操作日志检索
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: adminId, in: query, schema: { type: integer } }
+        - { name: action, in: query, schema: { type: string } }
+        - { name: targetType, in: query, schema: { type: string } }
+        - { name: dateRange, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/admins:
+    get:
+      tags: [admin]
+      operationId: adminListAdmins
+      summary: 管理员列表
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+    post:
+      tags: [admin]
+      operationId: adminCreateAdmin
+      summary: 新增管理员
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password, roleId]
+              properties:
+                username: { type: string }
+                password: { type: string, format: password }
+                realName: { type: string }
+                roleId: { type: integer }
+                schoolId: { type: integer, nullable: true }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/admins/{id}:
+    put:
+      tags: [admin]
+      operationId: adminUpdateAdmin
+      summary: 修改管理员（含启停）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/roles:
+    get:
+      tags: [admin]
+      operationId: adminListRoles
+      summary: 角色与权限码
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+  /admin/roles/{id}:
+    put:
+      tags: [admin]
+      operationId: adminUpdateRole
+      summary: 修改角色权限
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                perms: { type: array, items: { type: string } }
+                status: { type: integer, enum: [0, 1] }
+      responses:
+        '200': { $ref: '#/components/responses/OkAny' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 'Payload: {uid, schoolId, scope, exp}；7 天有效，切校换发'
+
+  parameters:
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string }
+      description: 不透明游标，原样回传，禁止解析
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, default: 20, minimum: 1, maximum: 50 }
+    OrderLimit:
+      name: limit
+      in: query
+      schema: { type: integer, default: 10, minimum: 1, maximum: 50 }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, default: 1, minimum: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, default: 20, minimum: 1, maximum: 100 }
+    ProductId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    OrderNo:
+      name: orderNo
+      in: path
+      required: true
+      schema: { type: string, example: CM20261025203155007 }
+    RefundNo:
+      name: refundNo
+      in: path
+      required: true
+      schema: { type: string }
+
+  responses:
+    OkVoid:
+      description: 成功（data 为 null）
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiResultBase'
+              - { type: object, properties: { data: { nullable: true, example: null } } }
+    OkAny:
+      description: 成功（data 结构见说明书对应章节）
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiResultBase'
+              - { type: object, properties: { data: { type: object, additionalProperties: true } } }
+
+  schemas:
+    # ---------- 通用 ----------
+    ApiResultBase:
+      type: object
+      required: [code, msg]
+      properties:
+        code: { type: integer, description: '0 成功；非 0 见说明书 §1.4 错误码表' }
+        msg: { type: string, description: 可直接展示的中文文案 }
+        traceId: { type: string }
+        data: { nullable: true, description: 由各接口的 allOf 覆写为具体结构 }
+
+    Money:
+      type: string
+      pattern: '^\d+\.\d{2}$'
+      example: '45.00'
+      description: 金额一律字符串两位小数，前端不做运算
+
+    MoneyNullable:
+      type: string
+      pattern: '^\d+\.\d{2}$'
+      nullable: true
+      example: '0.90'
+      description: 金额或 null（null 表示当前视角不可见，前端必须整行隐藏，不得显示为 0.00）
+
+    DateTime:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$'
+      example: '2026-10-25 20:31:55'
+
+    DateOnly:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}$'
+      example: '2026-10-25'
+
+    # ---------- 枚举 ----------
+    TradeStatus:
+      type: string
+      enum: [WAIT_PAY, WAIT_DELIVER, WAIT_CONFIRM, FINISHED, CANCELED, REFUNDING, REFUNDED]
+
+    ProductStatus:
+      type: string
+      enum: [ON_SALE, OFF_SHELF, TRADING, SOLD, VIOLATED, DELETED]
+
+    RefundStatus:
+      type: string
+      enum: [WAIT_SELLER, WAIT_ARBITRATE, REFUNDING, REFUNDED, REJECTED, WITHDRAWN]
+
+    SettleStatus:
+      type: string
+      enum: [WAIT_TRANSFER, TRANSFERING, WAIT_CONFIRM, ARRIVED, RETRYING, MANUAL, EXPIRED]
+
+    WantedStatus:
+      type: string
+      enum: [ACTIVE, RESOLVED, EXPIRED, CLOSED, VIOLATED]
+
+    CondLevel:
+      type: string
+      enum: [NEW, LIKE_NEW, LIGHT_USED, HEAVY_USED]
+
+    DeliveryType:
+      type: string
+      enum: [MEET, PICKUP]
+
+    ActionCode:
+      type: string
+      enum: [PAY, CANCEL, VIEW_CONTACT, UPLOAD_PROOF, CONFIRM, APPLY_REFUND, AGREE_REFUND,
+             REJECT_REFUND, WITHDRAW_REFUND, VIEW_ORDER, VIEW_PRODUCT, EDIT, OFF_SHELF, ON_SHELF,
+             DELETE, CONFIRM_SETTLE, RESOLVE, CLOSE, REPUBLISH]
+
+    # ---------- 基础对象 ----------
+    SchoolBrief:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        shortName: { type: string }
+
+    SchoolDetail:
+      allOf:
+        - $ref: '#/components/schemas/SchoolBrief'
+        - type: object
+          properties:
+            province: { type: string }
+            city: { type: string }
+            onSaleCount: { type: integer }
+
+    UserBrief:
+      type: object
+      properties:
+        id: { type: string }
+        nickname: { type: string }
+        avatar: { type: string }
+
+    ContactInfo:
+      type: object
+      properties:
+        phone: { type: string, nullable: true }
+        wechat: { type: string }
+        qq: { type: string }
+
+    UploadResp:
+      type: object
+      required: [url, thumbUrl]
+      properties:
+        url: { type: string, example: '/mk/upload/2026/10/25/9f3c1a.jpg' }
+        thumbUrl: { type: string }
+        width: { type: integer }
+        height: { type: integer }
+        size: { type: integer, description: 字节 }
+
+    # ---------- 认证 ----------
+    LoginResp:
+      type: object
+      properties:
+        token: { type: string }
+        expiresIn: { type: integer, example: 604800 }
+        user: { $ref: '#/components/schemas/UserMe' }
+        needSchool: { type: boolean, description: 'true → 跳选校页' }
+
+    BindPhoneResp:
+      type: object
+      properties:
+        phoneTail: { type: string, example: '8000' }
+        token: { type: string, description: 补 hasPhone 声明后的新 token }
+
+    UserMe:
+      type: object
+      properties:
+        id: { type: string }
+        nickname: { type: string }
+        avatar: { type: string }
+        phoneTail: { type: string, nullable: true }
+        school: { $ref: '#/components/schemas/SchoolBrief' }
+        hasPhone: { type: boolean }
+        soldCount: { type: integer }
+        createdAt: { $ref: '#/components/schemas/DateTime' }
+        alertEnabled: { type: boolean, description: ct_user.alert_enabled，提醒总开关 }
+        agreementVersion: { type: string, description: ct_user.agreement_version，空串=从未同意 }
+        agreementAccepted: { type: boolean, description: agreementVersion == mk.site.agreement.version；false 时前端弹协议 }
+
+    UserOverview:
+      type: object
+      properties:
+        boughtCount: { type: integer }
+        soldCount: { type: integer }
+        publishedCount: { type: integer }
+        pendingSettleAmount: { $ref: '#/components/schemas/Money' }
+        unreadMessageCount: { type: integer }
+        wantedActiveCount: { type: integer }
+
+    SwitchSchoolResp:
+      type: object
+      properties:
+        token: { type: string }
+        school: { $ref: '#/components/schemas/SchoolBrief' }
+        hasActiveOrder: { type: boolean }
+        tip: { type: string }
+
+    SchoolListResp:
+      type: object
+      properties:
+        groups:
+          type: array
+          items:
+            type: object
+            properties:
+              letter: { type: string }
+              schools: { type: array, items: { $ref: '#/components/schemas/SchoolBrief' } }
+        hot: { type: array, items: { $ref: '#/components/schemas/SchoolBrief' } }
+        total: { type: integer }
+
+    NearbySchoolResp:
+      type: object
+      properties:
+        matched: { type: boolean }
+        school: { $ref: '#/components/schemas/SchoolBrief' }
+        distanceKm: { type: number }
+
+    PublicConfig:
+      type: object
+      description: 客户端公共配置，全部来自 ct_config（后台可改，前端不硬编码）
+      properties:
+        contactPhone: { type: string, description: mk.support.phone }
+        contactEmail: { type: string, description: mk.support.email }
+        agreementVersion: { type: string, description: mk.site.agreement.version；与 ct_user.agreement_version 不等则需重认 }
+        agreementUrl: { type: string, description: mk.site.agreement.url }
+        privacyUrl: { type: string, description: mk.site.privacy.url }
+        aiEnabled: { type: boolean, description: mk.ai.enabled }
+        feeVisibleToBuyer:
+          type: boolean
+          description: >-
+            mk.fee.buyer.visible（INT 0/1）解析结果，当前默认 0 → false。
+            false=买家订单页不展示服务费明细；true=展示且必须标注"由卖家承担"。
+            只影响展示，买家实付恒等于标价。
+        payTimeoutMinutes: { type: integer, description: mk.order.pay.timeout.minutes }
+        autoConfirmHours: { type: integer, description: mk.order.auto.confirm.hours }
+        wantedExpireDays: { type: integer, description: mk.wanted.expire.days }
+
+    # ---------- 商品 ----------
+    CategoryListResp:
+      type: object
+      properties:
+        list:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              name: { type: string }
+              icon: { type: string }
+              onSaleCount: { type: integer }
+
+    ProductImage:
+      type: object
+      properties:
+        url: { type: string }
+        thumbUrl: { type: string }
+        width: { type: integer }
+        height: { type: integer }
+
+    ProductCard:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        price: { $ref: '#/components/schemas/Money' }
+        origPrice: { $ref: '#/components/schemas/Money' }
+        cover: { type: string }
+        condLevel: { $ref: '#/components/schemas/CondLevel' }
+        condText: { type: string }
+        schoolId: { type: integer }
+        isFavorite: { type: boolean }
+        rankTime: { $ref: '#/components/schemas/DateTime' }
+
+    ProductCardPage:
+      type: object
+      properties:
+        list: { type: array, items: { $ref: '#/components/schemas/ProductCard' } }
+        nextCursor: { type: string, nullable: true }
+        hasMore: { type: boolean }
+
+    ProductSearchPage:
+      allOf:
+        - $ref: '#/components/schemas/ProductCardPage'
+        - type: object
+          properties:
+            kw: { type: string }
+            total: { type: integer }
+            suggestWanted: { type: boolean, description: 无结果时为 true，前端展示"发布求购" }
+
+    ProductDetail:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        price: { $ref: '#/components/schemas/Money' }
+        origPrice: { $ref: '#/components/schemas/Money' }
+        condLevel: { $ref: '#/components/schemas/CondLevel' }
+        condText: { type: string }
+        categoryId: { type: integer }
+        categoryName: { type: string }
+        images: { type: array, items: { $ref: '#/components/schemas/ProductImage' } }
+        deliveryType: { $ref: '#/components/schemas/DeliveryType' }
+        meetPlace: { type: string }
+        status: { $ref: '#/components/schemas/ProductStatus' }
+        statusText: { type: string }
+        viewCount: { type: integer }
+        favoriteCount: { type: integer }
+        isFavorite: { type: boolean }
+        isOwner: { type: boolean }
+        school: { $ref: '#/components/schemas/SchoolBrief' }
+        crossSchool: { type: boolean, description: 商品学校 ≠ token.schoolId }
+        seller:
+          allOf:
+            - $ref: '#/components/schemas/UserBrief'
+            - type: object
+              properties:
+                schoolName: { type: string }
+                joinedAt: { $ref: '#/components/schemas/DateOnly' }
+                soldCount: { type: integer }
+        publishedAt: { $ref: '#/components/schemas/DateTime' }
+        buyBlockedReason: { type: string, nullable: true }
+
+    ProductUpsertReq:
+      type: object
+      required: [title, description, categoryId, condLevel, price, images, deliveryType, contact]
+      properties:
+        title: { type: string, minLength: 2, maxLength: 40 }
+        description: { type: string, minLength: 10, maxLength: 1000 }
+        categoryId: { type: integer }
+        condLevel: { $ref: '#/components/schemas/CondLevel' }
+        price: { $ref: '#/components/schemas/Money' }
+        origPrice: { $ref: '#/components/schemas/Money' }
+        images: { type: array, minItems: 1, maxItems: 9, items: { type: string } }
+        deliveryType: { $ref: '#/components/schemas/DeliveryType' }
+        meetPlace: { type: string, maxLength: 50, description: deliveryType=MEET 时必填 }
+        contact:
+          type: object
+          description: 手机号/微信/QQ 至少一项
+          properties:
+            phone: { type: string }
+            wechat: { type: string }
+            qq: { type: string }
+        aiGenerated: { type: boolean }
+
+    ProductCreateResp:
+      type: object
+      properties:
+        id: { type: string }
+        status: { $ref: '#/components/schemas/ProductStatus' }
+        rankTime: { $ref: '#/components/schemas/DateTime' }
+
+    ProductStatusResp:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/ProductStatus' }
+        statusText: { type: string }
+
+    MyProductCard:
+      allOf:
+        - $ref: '#/components/schemas/ProductCard'
+        - type: object
+          properties:
+            statusText: { type: string }
+            viewCount: { type: integer }
+            favoriteCount: { type: integer }
+            actions: { type: array, items: { $ref: '#/components/schemas/ActionCode' } }
+            orderNo: { type: string, nullable: true }
+
+    MyProductPage:
+      type: object
+      properties:
+        list: { type: array, items: { $ref: '#/components/schemas/MyProductCard' } }
+        counts:
+          type: object
+          properties:
+            ON_SALE: { type: integer }
+            OFF_SHELF: { type: integer }
+            TRADING: { type: integer }
+            SOLD: { type: integer }
+        nextCursor: { type: string, nullable: true }
+        hasMore: { type: boolean }
+
+    FavoriteToggleResp:
+      type: object
+      properties:
+        isFavorite: { type: boolean }
+        favoriteCount: { type: integer }
+
+    FavoritePage:
+      type: object
+      properties:
+        list:
+          type: array
+          items:
+            type: object
+            properties:
+              productId: { type: string }
+              title: { type: string }
+              price: { $ref: '#/components/schemas/Money' }
+              priceOnFavorite: { $ref: '#/components/schemas/Money' }
+              cover: { type: string }
+              status: { $ref: '#/components/schemas/ProductStatus' }
+              invalid: { type: boolean }
+              invalidReason: { type: string, nullable: true }
+              favoritedAt: { $ref: '#/components/schemas/DateTime' }
+        nextCursor: { type: string, nullable: true }
+        hasMore: { type: boolean }
+
+    ShareResp:
+      type: object
+      properties:
+        boosted: { type: boolean }
+        boostUntil: { $ref: '#/components/schemas/DateTime' }
+        remainTodayCount: { type: integer }
+
+    # ---------- 订单 ----------
+    PayParams:
+      type: object
+      description: 微信 JSAPI 支付参数，signType=RSA（V3）
+      properties:
+        timeStamp: { type: string }
+        nonceStr: { type: string }
+        package: { type: string, example: prepay_id=wx25... }
+        signType: { type: string, enum: [RSA] }
+        paySign: { type: string }
+
+    CreateOrderReq:
+      type: object
+      required: [productId, contactName, phone, deliveryType, expectedPrice]
+      properties:
+        productId: { type: string }
+        contactName: { type: string, minLength: 2, maxLength: 20 }
+        phone: { type: string, pattern: '^1[3-9]\d{9}$' }
+        deliveryType: { $ref: '#/components/schemas/DeliveryType' }
+        meetPlace: { type: string, maxLength: 50, description: deliveryType=MEET 时必填 }
+        remark: { type: string, maxLength: 100 }
+        expectedPrice: { $ref: '#/components/schemas/Money' }
+
+    CreateOrderResp:
+      type: object
+      properties:
+        orderId: { type: string }
+        orderNo: { type: string }
+        tradeStatus: { $ref: '#/components/schemas/TradeStatus' }
+        totalAmount: { $ref: '#/components/schemas/Money' }
+        payExpireAt: { $ref: '#/components/schemas/DateTime' }
+        payExpireInSec: { type: integer }
+        payParams: { $ref: '#/components/schemas/PayParams' }
+        payParamsError: { type: string, nullable: true, description: 非空表示预支付失败，可调 prepay 重试 }
+
+    ConfirmInfo:
+      type: object
+      properties:
+        product:
+          type: object
+          properties:
+            id: { type: string }
+            title: { type: string }
+            cover: { type: string }
+            condLevel: { $ref: '#/components/schemas/CondLevel' }
+            condText: { type: string }
+            price: { $ref: '#/components/schemas/Money' }
+        defaultContact:
+          type: object
+          properties:
+            name: { type: string }
+            phone: { type: string }
+        deliveryType: { $ref: '#/components/schemas/DeliveryType' }
+        meetPlace: { type: string }
+        payExpireMinutes: { type: integer }
+        totalAmount: { $ref: '#/components/schemas/Money' }
+
+    PrepayResp:
+      type: object
+      properties:
+        payParams: { $ref: '#/components/schemas/PayParams' }
+        payExpireInSec: { type: integer }
+
+    PayStatusResp:
+      type: object
+      properties:
+        paid: { type: boolean }
+        tradeStatus: { $ref: '#/components/schemas/TradeStatus' }
+        payTime: { $ref: '#/components/schemas/DateTime' }
+
+    OrderCard:
+      type: object
+      properties:
+        orderNo: { type: string }
+        productId: { type: string }
+        title: { type: string }
+        cover: { type: string }
+        totalAmount: { $ref: '#/components/schemas/Money' }
+        tradeStatus: { $ref: '#/components/schemas/TradeStatus' }
+        statusText: { type: string }
+        counterparty: { $ref: '#/components/schemas/UserBrief' }
+        createdAt: { $ref: '#/components/schemas/DateTime' }
+        countdown:
+          type: object
+          nullable: true
+          properties:
+            field: { type: string, enum: [payExpire, autoConfirm] }
+            remainSec: { type: integer }
+        primaryAction:
+          type: object
+          nullable: true
+          properties:
+            action: { $ref: '#/components/schemas/ActionCode' }
+            text: { type: string }
+
+    OrderCardPage:
+      type: object
+      properties:
+        list: { type: array, items: { $ref: '#/components/schemas/OrderCard' } }
+        nextCursor: { type: string, nullable: true }
+        hasMore: { type: boolean }
+
+    OrderDetail:
+      type: object
+      properties:
+        orderNo: { type: string }
+        role: { type: string, enum: [BUY, SELL], description: 服务端按 uid 判定 }
+        tradeStatus: { $ref: '#/components/schemas/TradeStatus' }
+        statusText: { type: string }
+        product:
+          type: object
+          properties:
+            id: { type: string }
+            title: { type: string }
+            cover: { type: string }
+            condLevel: { $ref: '#/components/schemas/CondLevel' }
+            condText: { type: string }
+        amounts:
+          type: object
+          description: 金额快照，前端不做运算。裁剪规则见 mk.fee.buyer.visible
+          required: [totalAmount, feeVisible]
+          properties:
+            totalAmount: { $ref: '#/components/schemas/Money' }
+            platformFee:
+              $ref: '#/components/schemas/MoneyNullable'
+            settleAmount:
+              $ref: '#/components/schemas/MoneyNullable'
+            feeBearer:
+              type: string
+              enum: [SELLER]
+              nullable: true
+              description: 仅买家侧且 platformFee 有值时返回，固定 SELLER，用于"平台服务费（由卖家承担）"文案
+            feeVisible: { type: boolean, description: 当前视角是否可见服务费明细 }
+        contact:
+          type: object
+          properties:
+            name: { type: string }
+            phone: { type: string, nullable: true, description: 未支付时为 null }
+            phoneTail: { type: string }
+        counterparty: { $ref: '#/components/schemas/UserBrief' }
+        deliveryType: { $ref: '#/components/schemas/DeliveryType' }
+        meetPlace: { type: string }
+        remark: { type: string }
+        proof:
+          type: object
+          properties:
+            images: { type: array, items: { type: string } }
+            deliverAt: { $ref: '#/components/schemas/DateTime' }
+        timeline:
+          type: array
+          items:
+            type: object
+            properties:
+              status: { $ref: '#/components/schemas/TradeStatus' }
+              text: { type: string }
+              time: { $ref: '#/components/schemas/DateTime' }
+        countdown:
+          type: object
+          nullable: true
+          properties:
+            field: { type: string }
+            remainSec: { type: integer }
+            deadline: { $ref: '#/components/schemas/DateTime' }
+        actions: { type: array, items: { $ref: '#/components/schemas/ActionCode' } }
+        refund: { nullable: true, allOf: [ { $ref: '#/components/schemas/RefundDetail' } ] }
+        settlement:
+          type: object
+          nullable: true
+          properties:
+            status: { $ref: '#/components/schemas/SettleStatus' }
+            amount: { $ref: '#/components/schemas/Money' }
+            arriveAt: { $ref: '#/components/schemas/DateTime' }
+        createdAt: { $ref: '#/components/schemas/DateTime' }
+
+    CancelOrderResp:
+      type: object
+      properties:
+        tradeStatus: { $ref: '#/components/schemas/TradeStatus' }
+        productStatus: { $ref: '#/components/schemas/ProductStatus' }
+
+    ProofResp:
+      type: object
+      properties:
+        tradeStatus: { $ref: '#/components/schemas/TradeStatus' }
+        deliverAt: { $ref: '#/components/schemas/DateTime' }
+        autoConfirmAt: { $ref: '#/components/schemas/DateTime' }
+        autoConfirmInSec: { type: integer }
+
+    ConfirmOrderResp:
+      type: object
+      properties:
+        tradeStatus: { $ref: '#/components/schemas/TradeStatus' }
+        finishAt: { $ref: '#/components/schemas/DateTime' }
+        confirmType: { type: string, enum: [MANUAL, AUTO] }
+        settlement:
+          type: object
+          properties:
+            status: { $ref: '#/components/schemas/SettleStatus' }
+            amount: { $ref: '#/components/schemas/Money' }
+            arriveAt: { $ref: '#/components/schemas/DateTime' }
+
+    OrderContactResp:
+      type: object
+      properties:
+        phone: { type: string }
+        name: { type: string }
+
+    OrderLogListResp:
+      type: object
+      properties:
+        list:
+          type: array
+          items:
+            type: object
+            properties:
+              fromStatus: { $ref: '#/components/schemas/TradeStatus' }
+              toStatus: { $ref: '#/components/schemas/TradeStatus' }
+              operatorType: { type: string, enum: [BUYER, SELLER, SYSTEM, ADMIN] }
+              remark: { type: string }
+              time: { $ref: '#/components/schemas/DateTime' }
+
+    # ---------- 退款 ----------
+    ApplyRefundResp:
+      type: object
+      properties:
+        refundNo: { type: string }
+        status: { $ref: '#/components/schemas/RefundStatus' }
+        statusText: { type: string }
+        amount: { $ref: '#/components/schemas/Money' }
+        expireAt: { $ref: '#/components/schemas/DateTime' }
+        expireInSec: { type: integer }
+
+    RefundDetail:
+      type: object
+      properties:
+        refundNo: { type: string }
+        orderNo: { type: string }
+        status: { $ref: '#/components/schemas/RefundStatus' }
+        statusText: { type: string }
+        amount: { $ref: '#/components/schemas/Money' }
+        reasonType: { type: string, enum: [NOT_DELIVERED, MISMATCH, DAMAGED, OTHER] }
+        reason: { type: string }
+        evidence: { type: array, items: { type: string } }
+        rejectReason: { type: string, nullable: true }
+        arbitrateRemark: { type: string, nullable: true }
+        expireAt: { $ref: '#/components/schemas/DateTime' }
+        refundTime: { $ref: '#/components/schemas/DateTime' }
+        createdAt: { $ref: '#/components/schemas/DateTime' }
+        actions: { type: array, items: { $ref: '#/components/schemas/ActionCode' } }
+
+    RefundStatusResp:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/RefundStatus' }
+        statusText: { type: string }
+
+    PayConfigResp:
+      type: object
+      properties:
+        mchId: { type: string }
+        appId: { type: string }
+        notifyUrl: { type: string }
+        certExpireAt: { $ref: '#/components/schemas/DateOnly' }
+        sandbox: { type: boolean }
+
+    # ---------- 结算 ----------
+    SettlementCard:
+      type: object
+      properties:
+        billNo: { type: string }
+        orderNo: { type: string }
+        productTitle: { type: string }
+        totalAmount: { $ref: '#/components/schemas/Money' }
+        platformFee: { $ref: '#/components/schemas/Money' }
+        amount: { $ref: '#/components/schemas/Money' }
+        status: { $ref: '#/components/schemas/SettleStatus' }
+        statusText: { type: string }
+        packageInfo: { type: string, nullable: true }
+        expireAt: { $ref: '#/components/schemas/DateTime' }
+        createdAt: { $ref: '#/components/schemas/DateTime' }
+
+    SettlementPage:
+      type: object
+      properties:
+        list: { type: array, items: { $ref: '#/components/schemas/SettlementCard' } }
+        nextCursor: { type: string, nullable: true }
+        hasMore: { type: boolean }
+
+    SettlementSummary:
+      type: object
+      properties:
+        totalArrived: { $ref: '#/components/schemas/Money' }
+        pendingAmount: { $ref: '#/components/schemas/Money' }
+        waitConfirmCount: { type: integer }
+        needSetupReceive: { type: boolean, description: true 时展示开通收款引导 }
+
+    SettlementSyncResp:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/SettleStatus' }
+        arriveAt: { $ref: '#/components/schemas/DateTime' }
+        retryCount: { type: integer }
+
+    # ---------- 求购 ----------
+    WantedCard:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        budgetMin: { $ref: '#/components/schemas/Money' }
+        budgetMax: { $ref: '#/components/schemas/Money' }
+        categoryName: { type: string }
+        condText: { type: string }
+        publishAt: { $ref: '#/components/schemas/DateTime' }
+        remainDays: { type: integer }
+        isMine: { type: boolean }
+        status: { $ref: '#/components/schemas/WantedStatus' }
+        actions: { type: array, items: { $ref: '#/components/schemas/ActionCode' } }
+
+    WantedCardPage:
+      type: object
+      properties:
+        list: { type: array, items: { $ref: '#/components/schemas/WantedCard' } }
+        nextCursor: { type: string, nullable: true }
+        hasMore: { type: boolean }
+
+    WantedDetail:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        budgetMin: { $ref: '#/components/schemas/Money' }
+        budgetMax: { $ref: '#/components/schemas/Money' }
+        categoryId: { type: integer }
+        categoryName: { type: string }
+        condLevel: { nullable: true, allOf: [ { $ref: '#/components/schemas/CondLevel' } ] }
+        condText: { type: string }
+        deliveryType: { $ref: '#/components/schemas/DeliveryType' }
+        status: { $ref: '#/components/schemas/WantedStatus' }
+        statusText: { type: string }
+        expireAt: { $ref: '#/components/schemas/DateTime' }
+        remainDays: { type: integer }
+        viewCount: { type: integer }
+        contactCount: { type: integer }
+        isMine: { type: boolean }
+        publisher: { $ref: '#/components/schemas/UserBrief' }
+        canContact: { type: boolean }
+        contactTip: { type: string, nullable: true }
+
+    WantedUpsertReq:
+      type: object
+      required: [title, categoryId, budgetMax, deliveryType, contact]
+      properties:
+        title: { type: string, minLength: 2, maxLength: 40 }
+        categoryId: { type: integer }
+        budgetMin: { $ref: '#/components/schemas/Money' }
+        budgetMax: { $ref: '#/components/schemas/Money' }
+        condLevel: { $ref: '#/components/schemas/CondLevel' }
+        deliveryType: { $ref: '#/components/schemas/DeliveryType' }
+        description: { type: string, maxLength: 200 }
+        contact:
+          type: object
+          properties:
+            phone: { type: string }
+            wechat: { type: string }
+            qq: { type: string }
+
+    WantedCreateResp:
+      type: object
+      properties:
+        id: { type: string }
+        expireAt: { $ref: '#/components/schemas/DateTime' }
+        status: { $ref: '#/components/schemas/WantedStatus' }
+
+    WantedContactResp:
+      type: object
+      properties:
+        phone: { type: string }
+        wechat: { type: string }
+        qq: { type: string }
+        remainTodayCount: { type: integer }
+
+    WantedStatusResp:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/WantedStatus' }
+        statusText: { type: string }
+        resolveAt: { $ref: '#/components/schemas/DateTime' }
+
+    # ---------- 消息 ----------
+    MessageItem:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [TRADE, SYSTEM, ALERT] }
+        title: { type: string }
+        content: { type: string }
+        bizType: { type: string, enum: [ORDER, PRODUCT, WANTED, SETTLE, REFUND] }
+        bizId: { type: string }
+        targetPath: { type: string, nullable: true, description: 失效目标为 null }
+        isRead: { type: boolean }
+        createdAt: { $ref: '#/components/schemas/DateTime' }
+
+    MessagePage:
+      type: object
+      properties:
+        list: { type: array, items: { $ref: '#/components/schemas/MessageItem' } }
+        nextCursor: { type: string, nullable: true }
+        hasMore: { type: boolean }
+
+    UnreadCountResp:
+      type: object
+      properties:
+        total: { type: integer }
+        byType:
+          type: object
+          properties:
+            TRADE: { type: integer }
+            SYSTEM: { type: integer }
+            ALERT: { type: integer }
+
+    SubscriptionItem:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [KEYWORD, CATEGORY] }
+        keyword: { type: string, nullable: true }
+        targetId: { type: integer, nullable: true }
+        name: { type: string }
+
+    SubscriptionListResp:
+      type: object
+      properties:
+        settings: { $ref: '#/components/schemas/AlertSettings' }
+        keywords: { type: array, items: { $ref: '#/components/schemas/SubscriptionItem' } }
+        categories: { type: array, items: { $ref: '#/components/schemas/SubscriptionItem' } }
+        limits:
+          type: object
+          properties:
+            keywordMax: { type: integer }
+            categoryMax: { type: integer }
+
+    AlertSettings:
+      type: object
+      description: 提醒设置（服务端下发，落库 ct_user.alert_enabled + 配置）
+      required: [enabled]
+      properties:
+        enabled:
+          type: boolean
+          description: 对应 ct_user.alert_enabled；只影响订阅类提醒（NEW_PRODUCT/PRICE_DROP/WANTED_HIT），订单类交易通知不受影响
+        quietStart: { type: string, description: 免打扰开始，来自 mk.alert.quiet.start }
+        quietEnd: { type: string, description: 免打扰结束，来自 mk.alert.quiet.end }
+        dailyLimit: { type: integer, description: 每日订阅消息上限，来自 mk.alert.daily.limit }
+
+    AlertSettingsUpdate:
+      type: object
+      description: 提醒总开关（只改 enabled；免打扰时段与日上限是运营配置，用户不可改）
+      required: [enabled]
+      properties:
+        enabled: { type: boolean, description: 写 ct_user.alert_enabled }
+
+    # ---------- AI ----------
+    AiSuggestResp:
+      type: object
+      properties:
+        title: { type: string }
+        description: { type: string }
+        categoryId: { type: integer }
+        categoryName: { type: string }
+        source: { type: string, enum: [AI, RULE] }
+        fallbackReason: { type: string, nullable: true }
+        disclaimer: { type: string, example: AI 生成，请核对后发布 }
+
+    PriceReference:
+      type: object
+      properties:
+        available: { type: boolean, description: 样本 < 5 时为 false，不得编造 }
+        median: { $ref: '#/components/schemas/Money' }
+        min: { $ref: '#/components/schemas/Money' }
+        max: { $ref: '#/components/schemas/Money' }
+        sampleCount: { type: integer }
+        windowDays: { type: integer, example: 90 }
+
+    AiQuota:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        remainToday: { type: integer }
+        dailyLimit: { type: integer }
+
+
+
+
+

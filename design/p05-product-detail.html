@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P05 商品详情 · 校园集市</title>
+<link rel="stylesheet" href="assets/app.css"/>
+<style>
+.gallery{position:relative;height:312px;background:linear-gradient(145deg,#FFE9E0,#FFD3C2);display:flex;align-items:center;justify-content:center;color:#B04A28;}
+.gallery svg{width:88px;height:88px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;opacity:.32;}
+.dots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:5px;}
+.dots i{width:5px;height:5px;border-radius:50%;background:rgba(20,33,28,.22);}
+.dots i.on{width:16px;border-radius:3px;background:#fff;}
+.pblock{background:#fff;border-radius:var(--r);padding:16px;}
+.pblock .tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.trust{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:var(--r-sm);padding:11px 12px;margin-top:12px;}
+.trust svg{width:17px;height:17px;fill:none;stroke:var(--primary-deep);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+.trust p{margin:0;font-size:12px;color:var(--primary-deep);line-height:1.5;}
+.seller{display:flex;align-items:center;gap:12px;}
+.desc{font-size:14px;line-height:1.75;color:var(--ink);margin:0;white-space:pre-line;}
+.simrow{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px;}
+.simrow::-webkit-scrollbar{display:none;}
+.sim{width:118px;flex:none;}
+.sim .thumb{height:96px;}
+.sim p{margin:7px 0 2px;font-size:12px;line-height:1.4;height:34px;overflow:hidden;color:var(--ink);}
+.sim .price{font-size:14px;}
+.favbtn{width:52px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--sub);background:none;border:0;font-family:var(--font);}
+.favbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.favbtn.on{color:var(--primary);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="sb"><span>9:41</span>
+      <span class="sb-r"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat" style="background:var(--ink)"></i></span>
+    </div>
+
+    <div class="nav">
+      <div class="nav-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="nav-title">商品详情</div>
+      <div class="nav-right">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      </div>
+    </div>
+
+    <div class="content flush">
+      <div class="gallery">
+        <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M10 18.5h4"/></svg>
+        <div class="dots"><i class="on"></i><i></i><i></i></div>
+      </div>
+
+      <div style="padding:12px 16px 20px">
+        <div class="pblock">
+          <div class="row gap8" style="align-items:baseline">
+            <span class="price" style="font-size:26px">¥1,980</span>
+            <span class="hint" style="font-size:11px">卖家购入价 ¥2,600</span>
+          </div>
+          <h2 class="h2 mt8">iPad Air 5 64G 深空灰 附 Apple Pencil</h2>
+          <p class="sub mt8">浏览 86 · 收藏 12 · 2 小时前发布</p>
+          <div class="tags">
+            <span class="tag tag-mute">9 成新</span>
+            <span class="tag tag-mute">可当面验机</span>
+            <span class="tag tag-primary">本校自提</span>
+          </div>
+
+          <div class="trust">
+            <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            <p>平台担保交易：货款先由平台保管，你确认收货后才转给卖家</p>
+          </div>
+        </div>
+
+        <div class="card mt12" style="padding:14px">
+          <div class="seller">
+            <div class="avatar">李</div>
+            <div class="flex1">
+              <div class="row gap6" style="align-items:center">
+                <b style="font-size:14px;font-weight:500">李同学</b>
+                <span class="tag tag-primary">本校</span>
+              </div>
+              <p class="hint mt4">计算机学院 · 已成交 6 笔 · 28 号楼</p>
+            </div>
+            <svg class="chev" viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:var(--hint);stroke-width:1.8"><path d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </div>
+
+        <div class="card mt12" style="padding:16px">
+          <h3 class="h3" style="margin-bottom:10px">商品描述</h3>
+          <p class="desc">去年 9 月买的，一直带壳使用，屏幕无划痕、无磕碰。
+配 Apple Pencil 二代（笔尖换过一次），原装充电器在。
+电池健康 92%，可当面验机、验电池。
+
+只在 28 号楼楼下自提，晚上 7 点后都在。</p>
+          <hr class="divider mt16"/>
+          <div class="kv" style="padding-bottom:0"><span>交付方式</span><b>校内当面交付</b></div>
+          <div class="kv" style="padding-bottom:0"><span>可见面时间</span><b>每天 19:00 后</b></div>
+          <div class="kv" style="padding-bottom:0"><span>发布者</span><b>北京大学 · 学生自选学校</b></div>
+        </div>
+
+        <div class="card mt12" style="padding:14px;display:flex;align-items:center;justify-content:space-between">
+          <span class="hint">商品信息不实、疑似违禁品？</span>
+          <span class="hint" style="color:var(--primary-deep)">举报该商品 ›</span>
+        </div>
+
+        <div class="sect">
+          <b class="h3">相似闲置</b>
+          <span class="more">更多 ›</span>
+        </div>
+        <div class="simrow">
+          <div class="sim">
+            <div class="thumb v2"><svg class="glyph" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M10 18.5h4"/></svg></div>
+            <p>iPad 9 代 64G 学习用</p>
+            <span class="price">¥1,450</span>
+          </div>
+          <div class="sim">
+            <div class="thumb v1"><svg class="glyph" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M10 18.5h4"/></svg></div>
+            <p>iPad mini 6 蜂窝版</p>
+            <span class="price">¥2,300</span>
+          </div>
+          <div class="sim">
+            <div class="thumb v3"><svg class="glyph" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="14" width="4.5" height="6" rx="2"/><rect x="17" y="14" width="4.5" height="6" rx="2"/></svg></div>
+            <p>AirPods Pro 2 国行</p>
+            <span class="price">¥899</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actionbar">
+      <button class="favbtn on">
+        <svg viewBox="0 0 24 24" style="fill:var(--primary);stroke:var(--primary)"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>
+        <span>已收藏</span>
+      </button>
+      <button class="btn flex1">立即购买</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

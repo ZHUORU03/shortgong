@@ -1,0 +1,61 @@
+.summary, .drow, .payrow {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.summary {
+  padding: 24rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 18rpx;
+  background: var(--card);
+}
+
+.summary-thumb {
+  width: 132rpx;
+  height: 132rpx;
+  flex: none;
+  border-radius: 14rpx;
+}
+
+.cinfo { flex: 1; min-width: 0; }
+.ctitle { font-size: 31rpx; font-weight: 680; line-height: 1.4; }
+.cmeta { margin-top: 6rpx; }
+.cpricerow { margin-top: 10rpx; }
+.cprice, .totalnum, .payprice { color: var(--primary); font-weight: 720; }
+
+.dcard { background: #eeedff; }
+.delivery-icon { flex: none; width: 40rpx; height: 40rpx; color: #3636d8; }
+.dtitle, .ptitle { font-size: 29rpx; font-weight: 650; }
+.dsub, .psub { margin-top: 4rpx; line-height: 1.5; }
+
+.formcard { padding: 0 28rpx; }
+.feecard { padding: 16rpx 28rpx; }
+
+.wx {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 14rpx;
+  background: #087e43;
+  color: white;
+  font-size: 24rpx;
+  font-weight: 650;
+}
+
+.notice {
+  margin-top: 24rpx;
+  padding: 22rpx 26rpx;
+  border-left: 7rpx solid #dfbf4a;
+  border-radius: 12rpx;
+  background: #fff2b6;
+}
+.notice-text { color: #4b3915; font-size: 24rpx; line-height: 1.65; }
+
+.payprice { font-size: 40rpx; }
+.action-space { height: 152rpx; }
+.actionbar .submit-btn { flex: none; min-width: 292rpx; margin: 0; }
+.submit-spin { width: 28rpx; height: 28rpx; border-width: 3rpx; margin-right: 12rpx; }

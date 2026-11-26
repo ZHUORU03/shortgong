@@ -1,0 +1,79 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/school-select/index",
+    "pages/category/index",
+    "pages/search/index",
+    "pages/product-detail/index",
+    "pages/order-confirm/index",
+    "pages/pay-result/index",
+    "pages/my-orders/index",
+    "pages/order-detail/index",
+    "pages/upload-proof/index",
+    "pages/refund-apply/index",
+    "pages/publish/index",
+    "pages/my-listings/index",
+    "pages/messages/index",
+    "pages/profile/index",
+    "pages/my-income/index",
+    "pages/favorites/index",
+    "pages/settings/index",
+    "pages/wanted/index",
+    "pages/publish-wanted/index",
+    "pages/wanted-detail/index",
+    "pages/alert-settings/index",
+    "pages/agreement/index",
+    "pages/login/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#F9F7EE",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "小短弓",
+    "backgroundColor": "#F9F7EE",
+    "backgroundTextStyle": "light",
+    "backgroundColorTop": "#F9F7EE",
+    "backgroundColorBottom": "#F9F7EE"
+  },
+  "tabBar": {
+    "color": "#5E5C72",
+    "selectedColor": "#3636D8",
+    "backgroundColor": "#FFFDF6",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "逛校园",
+        "iconPath": "assets/tab-home.png",
+        "selectedIconPath": "assets/tab-home-on.png"
+      },
+      {
+        "pagePath": "pages/wanted/index",
+        "text": "找同学",
+        "iconPath": "assets/tab-wanted.png",
+        "selectedIconPath": "assets/tab-wanted-on.png"
+      },
+      {
+        "pagePath": "pages/publish/index",
+        "text": "发布",
+        "iconPath": "assets/tab-publish.png",
+        "selectedIconPath": "assets/tab-publish-on.png"
+      },
+      {
+        "pagePath": "pages/messages/index",
+        "text": "通知",
+        "iconPath": "assets/tab-msg.png",
+        "selectedIconPath": "assets/tab-msg-on.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/tab-me.png",
+        "selectedIconPath": "assets/tab-me-on.png"
+      }
+    ],
+    "custom": true
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

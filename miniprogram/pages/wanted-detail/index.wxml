@@ -1,0 +1,62 @@
+<view class="page wanted-detail-page">
+  <view wx:if="{{loading}}" class="skeleton detail-skeleton"></view>
+
+  <view wx:elif="{{error}}" class="empty">
+    <text class="empty-title">需求暂时无法加载</text>
+    <button class="btn btn-sm" bindtap="load">重试</button>
+  </view>
+
+  <block wx:elif="{{w}}">
+    <view class="demand-head">
+      <view class="demand-kind">{{w.isSkill ? '找技能' : '找物品'}}<text wx:if="{{w.categoryName}}"> · {{w.categoryName}}</text></view>
+      <view class="demand-title">{{w.title}}</view>
+      <view wx:if="{{w.budgetText}}" class="demand-budget">{{w.budgetText}}</view>
+      <view class="demand-meta">
+        <text>{{w.statusText}}{{w.status === 'ACTIVE' ? ' · 剩 ' + w.remainDays + ' 天' : ''}}</text>
+        <text wx:if="{{w.timeText}}">{{w.timeText}}</text>
+      </view>
+    </view>
+
+    <view class="demand-section">
+      <view class="demand-section-title">需求说明</view>
+      <text wx:if="{{w.description}}" class="demand-description">{{w.description}}</text>
+      <text wx:else class="demand-description demand-muted">这位同学还没有填写补充说明。</text>
+      <view wx:if="{{w.condText && !w.isSkill}}" class="demand-minor">成色要求 · {{w.condText}}</view>
+    </view>
+
+    <view wx:if="{{w.publisher && w.publisher.nickname}}" class="demand-section demand-publisher">
+      <image wx:if="{{w.publisher.avatar}}" class="demand-avatar" src="{{w.publisher.avatar}}" mode="aspectFill" />
+      <view wx:else class="demand-avatar">{{w.publisher.nickname[0]}}</view>
+      <view>
+        <view class="demand-section-title">{{w.publisher.nickname}}</view>
+        <view class="demand-minor">发布的需求</view>
+      </view>
+    </view>
+
+    <view wx:if="{{similar.length}}" class="demand-section">
+      <view class="demand-section-head">
+        <view class="demand-section-title">相关闲置</view>
+        <text class="demand-link" bindtap="goSearchMore" aria-role="button">更多 ›</text>
+      </view>
+      <view wx:for="{{similar}}" wx:key="id" class="demand-related" data-id="{{item.id}}" bindtap="goSim" aria-role="button">
+        <image class="demand-related-image" src="{{item.cover}}" mode="aspectFill" lazy-load />
+        <view class="demand-related-title clamp2">{{item.title}}</view>
+        <text class="demand-budget">¥{{item.priceText}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{w.contactTip}}" class="demand-minor demand-contact-tip">{{w.contactTip}}</view>
+    <view class="actionbar demand-actions">
+      <block wx:if="{{w.status === 'ACTIVE' && isMine}}">
+        <button class="btn btn-ghost demand-secondary" bindtap="onClose">关闭需求</button>
+        <button class="btn grow" bindtap="onResolve">标记已解决</button>
+      </block>
+      <block wx:elif="{{w.status === 'ACTIVE'}}">
+        <button wx:if="{{!w.isSkill}}" class="btn btn-ghost demand-secondary" bindtap="goPublishProduct">我有闲置</button>
+        <button class="btn grow" bindtap="onContact" disabled="{{!!w.contactTip}}">联系同学</button>
+      </block>
+      <button wx:elif="{{isMine && w.canRepublish}}" class="btn btn-block" bindtap="onRepublish">重新发布</button>
+      <view wx:else class="demand-closed">{{w.statusText || '这条需求已结束'}}</view>
+    </view>
+  </block>
+</view>

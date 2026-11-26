@@ -1,0 +1,273 @@
+.result {
+  margin-top: 18rpx;
+  padding: 38rpx 26rpx;
+  border-radius: 20rpx;
+  text-align: center;
+}
+
+.receipt-success, .receipt-pending { background: #eeedff; }
+.receipt-incomplete { background: #fff2b6; }
+.result-title { font-size: 42rpx; font-weight: 780; line-height: 1.25; }
+.badge {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18rpx;
+}
+.badge-ok { background: #3636d8; }
+.badge-warn { background: #fffdf6; }
+.badge-wait { background: #fffdf6; }
+
+.badge-icon { width: 48rpx; height: 48rpx; }
+.badge-ok .badge-icon { color: white; }
+.badge-wait .badge-icon { color: var(--primary-deep); }
+
+/* 未完成态的感叹号：设计稿 `M12 8v6` + 圆点，按 24→28px 比例换算（1 单位 ≈ 2.33rpx） */
+.excl {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+}
+.excl-bar {
+  width: 5rpx;
+  height: 14rpx;
+  border-radius: 3rpx;
+  background: var(--warn);
+}
+.excl-dot {
+  width: 6rpx;
+  height: 6rpx;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+/* 金额是主角：30px 独立一行，不再塞进副文案 */
+.amount {
+  margin: 12rpx 0 6rpx;
+  font-size: 59rpx;
+  font-weight: 750;
+  color: var(--primary);
+  letter-spacing: -1.2rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+.sub {
+  margin-top: 8rpx;
+  font-size: 25rpx;
+  color: var(--sub);
+  line-height: 1.55;
+}
+
+/* 倒计时 pill（warn 语义，紧急感） */
+.countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 28rpx;
+  padding: 14rpx 28rpx;
+  border-radius: 999rpx;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 24rpx;
+  font-variant-numeric: tabular-nums;
+}
+.cd-icon { width: 28rpx; height: 28rpx; }
+
+/* ==================== 订单信息卡 ==================== */
+.card.info-card {
+  margin-top: 40rpx;
+  padding: 16rpx 28rpx;
+}
+.info-card .kv:last-child { padding-bottom: 0; }
+.ono { min-width: 0; font-size: 24rpx; overflow-wrap: anywhere; }
+
+/* ==================== 「接下来」步骤卡 ==================== */
+.sect { margin: 40rpx 0 20rpx; }
+
+.steps {
+  background: var(--card);
+  border: 1rpx solid var(--line);
+  border-radius: 18rpx;
+  padding: 2rpx 26rpx;
+}
+.step {
+  display: flex;
+  gap: 19rpx;
+  padding: 20rpx 0;
+  position: relative;
+}
+/* 步间竖线：left 对齐序号圆心（19px 圆 → 圆心 9.5px），高 12px */
+.step + .step::before {
+  content: '';
+  position: absolute;
+  left: 18rpx;
+  top: -8rpx;
+  width: 2rpx;
+  height: 24rpx;
+  background: var(--line-strong);
+}
+.step-no {
+  width: 38rpx;
+  height: 38rpx;
+  flex: none;
+  margin-top: 4rpx;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--primary-deep);
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.step-main { flex: 1; min-width: 0; }
+.step-t {
+  font-size: 27rpx;
+  font-weight: 680;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.step-d {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: var(--hint);
+  line-height: 1.5;
+}
+
+/* ==================== 开启提醒条 ==================== */
+.remindbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-top: 32rpx;
+  padding: 24rpx 28rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 18rpx;
+  background: var(--card);
+}
+.remind-main { min-width: 0; }
+.remind-t {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: var(--primary-deep);
+}
+.remind-d {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: var(--sub);
+}
+
+/* ==================== 底部按钮（横排，ghost 在左、主色在右） ==================== */
+.btns {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 48rpx;
+}
+.btns-fail { margin-top: 32rpx; }
+
+.foot-hint {
+  margin-top: 36rpx;
+  font-size: 22rpx;
+  color: var(--hint);
+  text-align: center;
+}
+
+/* ==================== 未完成态：商品摘要 ==================== */
+.card.summary {
+  display: flex;
+  gap: 24rpx;
+  margin-top: 40rpx;
+  padding: 28rpx;
+}
+.sum-cover {
+  width: 88rpx;
+  height: 88rpx;
+  flex: none;
+  display: block;
+  border-radius: 16rpx;
+  background: var(--soft-2);
+}
+.sum-cover-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sum-ph { width: 52rpx; height: 52rpx; color: var(--line-strong); }
+.sum-main { flex: 1; min-width: 0; }
+.sum-title {
+  font-size: 26rpx;
+  line-height: 1.5;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.sum-meta {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--hint);
+}
+.sum-price {
+  margin-top: 8rpx;
+  font-size: 32rpx;
+  font-weight: 500;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== 未完成态：可能的原因 ==================== */
+.card.reasons {
+  margin-top: 48rpx;
+  padding: 28rpx;
+}
+.reasons-t { margin-bottom: 16rpx; }
+.reasons-p {
+  font-size: 24rpx;
+  color: var(--sub);
+  line-height: 1.75;
+}
+.reasons-divider { margin: 24rpx 0; }
+.reasons-hint {
+  font-size: 22rpx;
+  color: var(--hint);
+  line-height: 1.6;
+}
+
+/* ===== D6/D7：提醒真实开关 + 客服直连 ===== */
+
+/* 提醒开关（表意开关形态：胶囊 + 滑块位，授权后填充主色） */
+.remind-switch {
+  flex: none; width: 92rpx; height: 52rpx; border-radius: 999rpx;
+  background: var(--line); position: relative;
+  transition: background .2s;
+}
+.remind-switch.on { background: var(--primary); }
+.remind-switch::after {
+  content: ''; position: absolute; top: 6rpx; left: 6rpx;
+  width: 40rpx; height: 40rpx; border-radius: 50%; background: #fff;
+  transition: transform .2s;
+  box-shadow: 0 2rpx 6rpx rgba(20, 33, 28, .15);
+}
+.remind-switch.on::after { transform: translateX(40rpx); }
+.remind-switch-ic {
+  position: absolute; right: 8rpx; top: 13rpx;
+  width: 26rpx; height: 26rpx; color: #fff;
+}
+
+/* 客服直连按钮（D7：button open-type=contact 去原生样式，视觉同原 foot-hint 但可点） */
+.foot-contact {
+  display: flex; align-items: center; justify-content: center; gap: 8rpx;
+  margin: 24rpx auto 0; padding: 0;
+  background: transparent; line-height: inherit;
+  font-size: 22rpx; color: var(--hint);
+}
+.foot-contact::after { border: none; }
+.foot-contact-ic { width: 26rpx; height: 26rpx; }

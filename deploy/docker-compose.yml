@@ -1,0 +1,82 @@
+# 校园集市 docker-compose（与服务器 /opt/campus-market/docker-compose.yml 对齐）
+# 用法：cd /opt/campus-market && docker compose up -d
+# .env 提供 MYSQL_ROOT_PASSWORD / REDIS_PASSWORD / 其余 MK_* 应用配置
+
+services:
+  mysql:
+    image: mysql:8
+    container_name: mk-mysql
+    restart: unless-stopped
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --lower_case_table_names=1
+      - --innodb-buffer-pool-size=128M
+      - --max-connections=151
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+    ports:
+      - "127.0.0.1:3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - mk-net
+
+  redis:
+    image: redis:latest
+    container_name: mk-redis
+    restart: unless-stopped
+    command: sh -c 'redis-server --appendonly yes --requirepass "$REDIS_PASSWORD" --bind 0.0.0.0 --protected-mode no --maxmemory 64mb --maxmemory-policy allkeys-lru'
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - ./data/redis:/data
+    networks:
+      - mk-net
+
+  backend:
+    image: eclipse-temurin:17-jre-jammy
+    container_name: mk-backend
+    restart: unless-stopped
+    # .env 里的全部 MK_* 通过 env_file 注入；DB/Redis 用容器网络名直连（不走宿主机映射）
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Shanghai
+      MK_DB_HOST: mysql          # compose 网络内服务名
+      MK_DB_PORT: 3306
+      MK_REDIS_HOST: redis
+      MK_REDIS_PORT: 6379
+      JAVA_TOOL_OPTIONS: -Xms256m -Xmx512m
+    volumes:
+      - ./jar/campus-market.jar:/app.jar:ro
+      # .env 里 WX_*_PATH 写的是容器内路径 /opt/campus-market/certs/...，与宿主机 ./certs 对应
+      - ./certs:/opt/campus-market/certs:ro
+      - ./data/upload:/data/mk/upload          # 图片落盘（nginx /mk/upload/ 同目录）
+      - ./logs:/opt/campus-market/logs
+    command: ["java", "-jar", "/app.jar"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      # DB/Redis 不通时 /actuator/health 会 DOWN，liveness 才是「进程活着」
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8082/api/actuator/health/liveness"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    ports:
+      - "127.0.0.1:8082:8082"   # 只给宿主机 nginx 反代，不对公网
+    networks:
+      - mk-net
+
+networks:
+  mk-net:
+    name: mk-net
+    driver: bridge

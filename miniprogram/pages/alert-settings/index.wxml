@@ -1,0 +1,63 @@
+<view class="page account-page alert-page">
+  <view wx:if="{{loading}}" class="alert-loading" aria-label="正在加载"><view class="skeleton"></view></view>
+  <view wx:elif="{{error}}" class="account-card account-empty">
+    <view class="account-heading">暂时没能加载设置</view>
+    <button class="account-button account-primary" bindtap="load">重新加载</button>
+  </view>
+
+  <block wx:elif="{{settings}}">
+    <view class="account-card account-switch-panel">
+      <view class="account-row switch-row">
+        <view class="account-row-copy">
+          <view class="account-heading">订阅提醒</view>
+          <view class="account-note">通过站内通知接收，微信推送受授权额度限制。</view>
+        </view>
+        <switch class="alert-switch" checked="{{settings.enabled}}" color="#3636D8" bindchange="onToggle" disabled="{{saving}}" aria-label="启用订阅提醒" />
+      </view>
+      <view wx:if="{{settings.quietStart && settings.quietEnd}}" class="account-row quiet-row">
+        <text class="account-row-copy">免打扰</text>
+        <text class="account-row-value">{{settings.quietStart}}–{{settings.quietEnd}}</text>
+      </view>
+      <button wx:if="{{wxTemplateReady}}" class="account-row" bindtap="onWxSubscribe">
+        <text class="account-row-copy">授权微信提醒</text>
+        <text class="account-row-arrow">›</text>
+      </button>
+    </view>
+
+    <view class="alert-section-head account-section">
+      <view class="account-heading">关键词</view>
+      <text class="account-note">{{keywords.length}} / {{limits.keywordMax || 10}}</text>
+    </view>
+    <view class="account-card alert-edit">
+      <view wx:if="{{keywords.length}}" class="alert-chips">
+        <button wx:for="{{keywords}}" wx:key="id" class="account-button alert-chip" data-id="{{item.id}}" bindtap="onRemove" aria-label="{{'移除 ' + item.keyword}}">
+          {{item.keyword}} <text class="alert-chip-clear" aria-hidden="true">×</text>
+        </button>
+      </view>
+      <view wx:else class="account-note">添加来关注本校发布的相关闲置。</view>
+      <view class="keyword-row">
+        <input class="keyword-input" placeholder="例如：吉他" value="{{newKeyword}}" bindinput="onKwInput"
+               bindconfirm="onAddKeyword" confirm-type="done" aria-label="订阅关键词" maxlength="20" />
+        <button class="account-button account-primary" bindtap="onAddKeyword">添加</button>
+      </view>
+    </view>
+
+    <view class="alert-section-head account-section">
+      <view class="account-heading">分类</view>
+      <text class="account-note">{{categories.length}} / {{limits.categoryMax || 10}}</text>
+    </view>
+    <view class="account-card alert-edit">
+      <view wx:if="{{categories.length}}" class="alert-chips">
+        <button wx:for="{{categories}}" wx:key="id" class="account-button alert-chip" data-id="{{item.id}}" bindtap="onRemove" aria-label="{{'移除 ' + item.name}}">
+          {{item.name || '分类'}} <text class="alert-chip-clear" aria-hidden="true">×</text>
+        </button>
+      </view>
+      <view wx:else class="account-note">还没有关注的分类。</view>
+      <picker wx:if="{{allCategories.length}}" class="category-picker" range="{{allCategories}}" range-key="name" value="{{catPickerIndex}}" bindchange="onCatPick">
+        <view class="category-action">＋ 添加分类</view>
+      </picker>
+      <button wx:elif="{{categoryError}}" class="account-button" bindtap="loadCategories">重试加载分类</button>
+    </view>
+    <view class="account-footer">收藏的闲置降价也会产生提醒，实际通知按此处设置与微信订阅权限发送。</view>
+  </block>
+</view>

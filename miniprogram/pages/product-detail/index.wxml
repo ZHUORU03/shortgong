@@ -1,0 +1,170 @@
+<view class="page page-flush product-page">
+  <!-- 骨架：与真实布局同构（画廊 + pblock 三段 + 卖家卡），加载时不跳变 -->
+  <block wx:if="{{loading}}">
+    <view class="skeleton gallery-skeleton"></view>
+    <view class="detail-body" style="padding-top:28rpx">
+      <view class="skeleton-pblock">
+        <view class="skeleton skeleton-text sk-price"></view>
+        <view class="skeleton skeleton-text" style="width:86%"></view>
+        <view class="skeleton skeleton-text" style="width:52%"></view>
+        <view class="sk-tags">
+          <view class="skeleton sk-tag"></view>
+          <view class="skeleton sk-tag"></view>
+        </view>
+      </view>
+      <view class="skeleton sk-card"></view>
+    </view>
+  </block>
+
+  <!-- 错误 -->
+  <view wx:elif="{{error}}" class="err-wrap">
+    <view class="mk-icon icon-refresh err-icon"></view>
+    <text class="err-text">商品加载失败</text>
+    <view class="btn btn-soft btn-sm" bindtap="load">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <!-- 图片画廊（返回走原生导航栏，浮动返回钮已删）。
+         高度自适应首图比例（galleryH 由 js 按后端 width/height 算出，0=默认 640rpx） -->
+    <view class="gallery-wrap">
+      <swiper
+        class="gallery {{galleryH ? 'gallery-dyn' : ''}}"
+        style="{{galleryH ? 'height:' + galleryH + 'rpx' : ''}}"
+        circular="{{p.images.length > 1}}"
+        bindchange="onSwiper"
+        wx:if="{{p.images.length}}"
+      >
+        <swiper-item wx:for="{{p.images}}" wx:key="*this">
+          <image
+            class="gallery-img"
+            src="{{item}}"
+            mode="aspectFill"
+            data-idx="{{index}}"
+            bindtap="preview"
+          />
+        </swiper-item>
+      </swiper>
+      <view wx:else class="gallery gallery-empty">
+        <view class="mk-icon icon-image gallery-ph"></view>
+      </view>
+
+      <!-- 指示点 + 图片计数（半透黑底白字，浅色商品图上也可读） -->
+      <view wx:if="{{p.images.length > 1}}" class="gallery-count">{{current + 1}}/{{p.images.length}}</view>
+      <view wx:if="{{p.images.length > 1}}" class="dots">
+        <view
+          wx:for="{{p.images}}"
+          wx:key="*this"
+          class="dot {{current === index ? 'on' : ''}}"
+        ></view>
+      </view>
+    </view>
+
+    <view class="wrap detail-body">
+      <!-- 价格信息白卡：价格/标题/stats/tags 同卡（v3 已去掉 AI 参考与担保条两块） -->
+      <view class="pblock">
+        <view class="h2 detail-title">{{p.title}}</view>
+        <view class="price-line">
+          <text class="price price-lg"><text class="price-cny">¥</text>{{p.priceText}}</text>
+          <text wx:if="{{p.origPriceText}}" class="orig-hint">卖家购入价 ¥{{p.origPriceText}}</text>
+        </view>
+        <view class="sub detail-stats">
+          <text wx:if="{{isNew}}" class="stats-new">新发布</text><text wx:if="{{p.publishedText}}">{{p.publishedText}}发布</text>
+        </view>
+
+        <!-- 标签：成色 + 交付方式（语义随接口下发，不硬编码「本校自提」——
+             面交商品挂「本校自提」是误导）+ 跨校提示 + 非在售状态 -->
+        <view class="tags-row">
+          <text wx:if="{{p.condText}}" class="tag tag-gray">{{p.condText}}</text>
+          <text wx:if="{{p.deliveryText}}" class="tag">{{p.deliveryText}}</text>
+          <text wx:if="{{p.crossSchool}}" class="tag tag-warn">跨校商品</text>
+          <text wx:if="{{p.status !== 'ON_SALE'}}" class="tag tag-gray">{{p.statusText}}</text>
+        </view>
+      </view>
+
+      <!-- 描述 -->
+      <view class="card desc-card">
+        <view class="h3 desc-title">关于这件闲置</view>
+        <text wx:if="{{p.description}}" class="desc">{{p.description}}</text>
+        <text wx:else class="desc-empty">发布者没有填写描述</text>
+        <view class="divider desc-divider"></view>
+        <view wx:if="{{p.deliveryText}}" class="kv"><text class="kv-k">交付方式</text><text class="kv-v">{{p.deliveryText}}</text></view>
+        <view wx:if="{{p.meetPlace}}" class="kv"><text class="kv-k">交易地点</text><text class="kv-v">{{p.meetPlace}}</text></view>
+      </view>
+
+      <text wx:if="{{demoMode && !p.isOwner && !p.buyBlockedReason}}" class="demo-order-link" bindtap="onBuy" aria-role="button">预览下单流程 ›</text>
+
+      <!-- 举报卡片（合规） -->
+      <view class="report tap" bindtap="onReport">
+        <text class="report-go">举报该商品 ›</text>
+      </view>
+
+      <!-- 不可购买原因 -->
+      <view wx:if="{{p.buyBlockedReason}}" class="blocked">
+        <view class="mk-icon icon-flag blocked-icon"></view>
+        <text class="blocked-text">{{p.buyBlockedReason}}</text>
+      </view>
+
+      <!-- 相似闲置（加载态给骨架，空结果整块隐藏） -->
+      <block wx:if="{{similar.length || similarLoading}}">
+        <view class="sect-bar">
+          <text class="sim-title">相似闲置</text>
+          <text wx:if="{{similar.length}}" class="sim-more tap" bindtap="goCategory">更多 ›</text>
+        </view>
+        <scroll-view scroll-x class="simrow" enhanced show-scrollbar="{{false}}">
+          <view class="simlist">
+            <!-- 加载骨架：三张占位卡，与真实卡同尺寸不跳变 -->
+            <block wx:if="{{similarLoading}}">
+              <view wx:for="{{[1, 2, 3]}}" wx:key="*this" class="sim">
+                <view class="skeleton simthumb"></view>
+                <view class="skeleton skeleton-text" style="width:88%"></view>
+                <view class="skeleton skeleton-text" style="width:40%;margin-bottom:0"></view>
+              </view>
+            </block>
+            <block wx:else>
+              <view
+                wx:for="{{similar}}"
+                wx:key="id"
+                class="sim tap"
+                data-id="{{item.id}}"
+                bindtap="goSimilar"
+              >
+                <view class="thumb-box simthumb">
+                  <image class="thumb-img" src="{{item.cover}}" mode="aspectFill" lazy-load />
+                  <view wx:if="{{item.condText}}" class="sim-cond">{{item.condText}}</view>
+                </view>
+                <view class="simtitle clamp2">{{item.title}}</view>
+                <view class="price price-sm"><text class="price-cny">¥</text>{{item.priceText}}</view>
+              </view>
+            </block>
+          </view>
+        </scroll-view>
+      </block>
+    </view>
+
+    <!-- 底部操作栏：收藏 + 立即购买（聊一聊已下线：无聊天功能；
+         分享走原生右上角胶囊菜单） -->
+    <view class="actionbar">
+      <!-- 收藏成功弹跳动画（fav-pop 只在 favPop=true 时挂） -->
+      <view class="favbtn tap {{p.isFavorite ? 'on' : ''}} {{favPop ? 'fav-pop' : ''}}" bindtap="onFavorite">
+        <view class="mk-icon icon-heart favbtn-icon"></view>
+        <text class="favbtn-text">{{p.isFavorite ? '已收藏' : '收藏'}}</text>
+      </view>
+      <button wx:if="{{p.isOwner}}" class="btn grow" bindtap="onManage">管理我的闲置</button>
+      <button wx:elif="{{p.buyBlockedReason}}" class="btn btn-disabled grow" disabled>暂不可购买</button>
+      <button wx:elif="{{demoMode}}" class="btn grow" bindtap="onDemoContact">联系同学</button>
+      <button wx:else class="btn grow" bindtap="onBuy">立即购买</button>
+    </view>
+    <view class="actionbar-holder"></view>
+  </block>
+
+  <!-- 登录引导弹窗（v1.3.1：先问要不要登录，不直接跳） -->
+  <view wx:if="{{showLoginModal}}" class="mask" bindtap="closeLoginModal"></view>
+  <view wx:if="{{showLoginModal}}" class="sheet login-modal">
+    <view class="lm-grip"></view>
+    <view class="lm-emoji-wrap"><view class="mk-icon icon-image lm-ic"></view></view>
+    <view class="lm-title">{{loginFrom === 'buy' ? '登录后即可购买' : '登录后即可收藏'}}</view>
+    <view class="lm-sub">微信一键登录，再授权手机号即可。交易对象都是本校同学，更放心</view>
+    <view class="btn block lm-go" bindtap="goLoginFromModal">去登录</view>
+    <view class="lm-later tap" bindtap="closeLoginModal">先逛逛，稍后再说</view>
+  </view>
+</view>

@@ -1,0 +1,194 @@
+# =====================================================================
+# campus-market 后端主配置
+# 环境变量注入见 deploy/.env.example；生产由 docker compose 的 environment 传入
+# 注意：context-path=/api，nginx 已剥离 /mk，所以对外是 /mk/api/...
+# =====================================================================
+server:
+  port: 8082
+  shutdown: graceful
+  servlet:
+    context-path: /api
+    encoding:
+      charset: UTF-8
+      force: true
+  tomcat:
+    threads:
+      max: 80
+      min-spare: 10
+    max-connections: 2000
+    accept-count: 200
+    connection-timeout: 20s
+
+spring:
+  application:
+    name: campus-market
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MK_DB_HOST:127.0.0.1}:${MK_DB_PORT:3306}/${MK_DB_NAME:campus_market}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: ${MK_DB_USER:mk}
+    password: ${MK_DB_PASSWORD:}
+    hikari:
+      pool-name: mk-pool
+      # 2 vCPU 的机器，连接池大于 12 只会让 MySQL 线程切换更忙，不会更快
+      maximum-pool-size: 12
+      minimum-idle: 2
+      connection-timeout: 3000
+      validation-timeout: 2000
+      idle-timeout: 600000
+      max-lifetime: 1200000
+
+  # Flyway：启动即校验。已有库走 baseline（version=1）不重复执行 V1
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    table: mk_schema_history
+    baseline-on-migrate: true
+    baseline-version: 1
+    baseline-description: existing schema from sql/schema.sql + sql/data.sql
+    validate-on-migrate: true
+    out-of-order: false
+    # 生产禁止 clean
+    clean-disabled: true
+
+  data:
+    redis:
+      host: ${MK_REDIS_HOST:127.0.0.1}
+      port: ${MK_REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${MK_REDIS_DB:3}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 1
+
+  jackson:
+    default-property-inclusion: always
+    time-zone: Asia/Shanghai
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 20MB
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+    # 单条 SQL 超过 5 秒必然是索引缺失，直接掐断，不要把连接池占死
+    default-statement-timeout: 5
+    jdbc-type-for-null: 'NULL'
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # 只暴露健康与信息，其它端点（heapdump/env）在生产会被当攻击面
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO
+    com.campusmarket: INFO
+
+cm:
+  jwt:
+    # 生成方式：openssl rand -base64 48
+    secret: ${MK_JWT_SECRET:}
+    ttl-days: ${MK_JWT_TTL_DAYS:30}
+
+  # 上传：磁盘路径与对外 URL 前缀分离，换 CDN 只改 url-prefix 不搬文件
+  # nginx 把 /mk/upload/ 直接映射到 base-dir，不经过后端进程
+  upload:
+    base-dir: ${MK_UPLOAD_DIR:/data/mk/upload}
+    url-prefix: /mk/upload/
+
+  # 联系方式加密（{@code ct_product.contact_phone_cipher}）
+  # 留空则从 cm.jwt.secret 派生；生产建议显式配置，便于独立轮换：
+  #   openssl rand -base64 32
+  crypto:
+    contact-key: ${MK_CONTACT_KEY:}
+    # 手机号哈希 pepper（防彩虹表）。留空则哈希退化为 SHA-256(phone)，
+    # 生产建议配置一个随机串，且与 contact-key 分开：openssl rand -hex 16
+    phone-pepper: ${MK_PHONE_PEPPER:}
+
+  # 小程序凭证（沿用原 magic-senior 的 AppID，2026-10-25 迁移）
+  # AppSecret 只从环境变量注入，仓库里永远是空值
+  wechat:
+    appid: ${WX_APPID:}
+    app-secret: ${WX_APP_SECRET:}
+    code2session-url: https://api.weixin.qq.com/sns/jscode2session
+    stable-token-url: https://api.weixin.qq.com/cgi-bin/stable_token
+    # 微信侧抖动时要把失败挡在 5 秒内，不能让 Tomcat 线程陪着等
+    connect-timeout-ms: 3000
+    read-timeout-ms: 5000
+
+  # 微信支付：平台代收代付（普通商户），不是服务商/收付通
+  # MK_PAY_ENABLED=false 时：下单照常、订单与商品状态都落库，只是返回不了 payParams
+  # （前端提示「支付功能暂未开通」）。这样支付通道故障不会拖死业务链路。
+  pay:
+    enabled: ${MK_PAY_ENABLED:false}
+    # 微信侧抖动时要把失败挡在 10 秒内：预支付是同步接口，用户正在页面上等着
+    connect-timeout-ms: 3000
+    read-timeout-ms: 10000
+    mch-id: ${WX_MCH_ID:}
+    mch-serial-no: ${WX_MCH_SERIAL_NO:}
+    private-key-path: ${WX_MCH_PRIVATE_KEY_PATH:}
+    cert-path: ${WX_MCH_CERT_PATH:}
+    api-v3-key: ${WX_API_V3_KEY:}
+    # ⚠️ 该商户已启用「微信支付公钥」模式：GET /v3/certificates 返回
+    #    RESOURCE_NOT_EXISTS，回调验签必须用公钥 + 公钥ID，不能再去下载平台证书
+    public-key-id: ${WX_PUB_KEY_ID:}
+    public-key-path: ${WX_PUB_KEY_PATH:}
+    pay-notify-url: ${WX_PAY_NOTIFY_URL:}
+    refund-notify-url: ${WX_REFUND_NOTIFY_URL:}
+    transfer-notify-url: ${WX_TRANSFER_NOTIFY_URL:}
+    # 免确认收款授权结果回调（authorization_notify_url）。未配置时授权接口直接报 3401，
+    # 发布前强门槛会拦下所有发布请求，所以开通免确认模式时必须配齐
+    transfer-auth-notify-url: ${WX_TRANSFER_AUTH_NOTIFY_URL:}
+    # 商家转账（结算给卖家）：
+    # ① 必须先在「商户平台-产品中心-商家转账」申请开通，否则调用必失败；
+    # ② transfer-scene-id 是该笔转账用的场景（如 1000 现金营销 / 1001 佣金报酬），
+    #    申请通过后商户后台能看到可用场景值；
+    # ③ 场景报备信息（info_type 是场景下的**固定字段名**，不是自由文案）也一并配置。
+    # 未配置场景 ID 时服务照常启动，但确认收货后的结算会直接转人工（不会静默丢钱）。
+    transfer-scene-id: ${WX_TRANSFER_SCENE_ID:}
+    transfer-scene-info-type: ${WX_TRANSFER_SCENE_INFO_TYPE:}
+    transfer-scene-info-content: ${WX_TRANSFER_SCENE_INFO_CONTENT:}
+    # 多组报备（1005 佣金报酬要求两组：岗位类型/报酬说明），格式：类型=内容;类型=内容。
+    # 配了本项就优先使用，旧的两项单组配置仅在未配置时报备一组
+    transfer-scene-report-infos: ${WX_TRANSFER_SCENE_REPORT_INFOS:}
+    # 微信支付 API 域名，沙箱/演练环境可覆盖
+    api-base-url: ${WX_API_BASE_URL:https://api.mch.weixin.qq.com}
+
+  # 火山引擎 Coding Plan：端点必须是 /api/coding/v3
+  # 标准 /api/v3 对该订阅模型报 ModelNotOpen（原项目实测）
+  ai:
+    base-url: ${AI_BASE_URL:https://ark.cn-beijing.volces.com/api/coding/v3}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:glm-5.3-flash}
+    # glm-5.3-flash 默认带思考（reasoning_content），本地实测 4.6~7.1s、ECS 实测 ~9.3s；
+    # 且不支持 thinking.type=disabled（400）。8s 必超时，默认 15s 留足余量。
+    # 契约的「8s」指用户等待体验上限，由小程序侧请求超时控制（见接口说明书 §6.4 偏差）。
+    timeout-ms: ${AI_TIMEOUT_MS:15000}

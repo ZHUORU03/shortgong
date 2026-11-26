@@ -1,0 +1,107 @@
+.card.status-card { padding: 28rpx; background: #eeedff; border-radius: 18rpx; }
+.state-role { color: var(--sub); font-size: 24rpx; }
+.statename { margin-top: 4rpx; font-size: 48rpx; font-weight: 780; line-height: 1.2; }
+.stateremain { margin-top: 10rpx; font-size: 24rpx; color: var(--warn); font-variant-numeric: tabular-nums; }
+.order-product { display: flex; align-items: center; gap: 20rpx; }
+.cover { width: 136rpx; height: 136rpx; border-radius: 14rpx; flex: none; background: var(--soft-2); }
+.cover-empty { display: flex; align-items: center; justify-content: center; color: var(--hint); }
+.oinfo { flex: 1; min-width: 0; }
+.otitle { font-size: 30rpx; font-weight: 680; line-height: 1.4; }
+.oprice { margin-top: 5rpx; font-size: 34rpx; font-weight: 720; color: var(--primary); font-variant-numeric: tabular-nums; }
+.ometa { font-size: 22rpx; color: var(--hint); }
+.proofs { display: flex; gap: 16rpx; }
+.proof { width: calc((100% - 32rpx) / 3); height: 160rpx; border-radius: 14rpx; background: var(--soft-2); }
+
+/* ---------- 卖家收款卡（P10 #19）----------
+   卖家最关心「我能拿到多少钱 + 怎么算的」，这块在旧实现里完全缺失，
+   只剩金额明细里两行 13px 小字 */
+.money {
+  margin-top: 24rpx;
+  padding: 32rpx;
+  border-radius: 18rpx;
+  background: var(--card);
+  border-left: 7rpx solid #e0bd44;
+}
+.money-label {
+  font-size: 22rpx;
+  color: var(--sub);
+}
+.money-big {
+  margin-top: 8rpx;
+  font-size: 48rpx;
+  font-weight: 750;
+  color: var(--primary-deep);
+  letter-spacing: -1rpx;
+  font-variant-numeric: tabular-nums;
+}
+.money-note {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: var(--sub);
+  line-height: 1.6;
+}
+
+/* 卖家服务费：扣款项用危险色，否则与「服务费为 0」在视觉上没区别（P10 #20） */
+.kv .fee-neg { color: var(--danger); }
+
+/* 卖家应结算金额：18px 主色（P10 #21） */
+.kv.total .v.settle {
+  font-size: 36rpx;
+  color: var(--primary-deep);
+}
+
+/* 加载失败态图标（复用全局 .err-wrap / .err-text） */
+.err-icon {
+  width: 96rpx;
+  height: 96rpx;
+  color: var(--hint);
+  opacity: .6;
+  margin-bottom: 20rpx;
+}
+
+/* 确认收货风险告知卡（p09 .note：白卡 + 24rpx 圆角 + 12px 内距；1px=2rpx） */
+.note {
+  display: flex; gap: 16rpx; align-items: flex-start;
+  background: #fff2b6; border-radius: 12rpx;
+  padding: 24rpx; margin-top: 24rpx;
+}
+.note-icon {
+  flex: none; width: 32rpx; height: 32rpx; margin-top: 2rpx;
+  border-radius: 50%; background: var(--warn-soft); color: var(--warn);
+  font-size: 22rpx; font-weight: 600; text-align: center; line-height: 32rpx;
+}
+.note-text { font-size: 24rpx; line-height: 1.6; color: #4b3915; }
+
+/* ===== flow 四步进度条（p09/p10 .flow，1px=2rpx） ===== */
+.flow {
+  display: flex; align-items: flex-start;
+  margin-top: 36rpx; padding: 0 8rpx;
+}
+.flow .n {
+  flex: 1; text-align: center;
+  font-size: 20rpx; color: var(--hint);
+  position: relative;
+}
+.flow .n .flow-point {
+  display: block; width: 18rpx; height: 18rpx; border-radius: 50%;
+  background: var(--line-strong); margin: 0 auto 14rpx;
+}
+.flow .n.done { color: var(--primary-deep); }
+.flow .n.done .flow-point { background: var(--primary); }
+/* 连接线：节点::before 左偏半格 */
+.flow .n::before {
+  content: ''; position: absolute; top: 8rpx; left: -50%;
+  width: 100%; height: 2rpx; background: var(--line-strong);
+}
+.flow .n:first-child::before { display: none; }
+.flow .n.done::before { background: var(--primary); opacity: .4; }
+/* 当前节点强调（设计稿没有 cur 态，加一个让「现在到哪了」一眼可读） */
+.flow .n.cur .flow-point { box-shadow: 0 0 0 6rpx var(--soft); }
+
+/* 电话拨打箭头位（📞emoji 替换为线性图标） */
+.call-arrow { display: inline-flex; align-items: center; gap: 6rpx; color: var(--primary-deep); }
+.call-ic { width: 28rpx; height: 28rpx; }
+
+.action-space { height: 228rpx; }
+.trade-actionbar { flex-wrap: wrap; gap: 12rpx; }
+.trade-actionbar .btn { flex: 1 1 28%; min-width: 0; height: auto; min-height: 82rpx; line-height: 1.3; padding: 12rpx; text-align: center; }
