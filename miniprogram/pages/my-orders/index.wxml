@@ -1,7 +1,7 @@
-<view class="page">
+<view class="page campfire">
   <!-- 游客态：不请求鉴权接口，引导登录（2026-10-27 三轮修复） -->
-  <view wx:if="{{guest}}" class="empty">
-    <view class="mk-icon icon-box empty-icon"></view>
+  <view wx:if="{{guest}}" class="empty record-state">
+    <image class="record-guest-art" src="/assets/campfire/badge.webp" mode="aspectFit" aria-hidden="true" />
     <view class="main">登录后查看订单</view>
     <view class="sub">登录后可以查看买入、卖出与售后记录</view>
     <button class="btn btn-sm empty-btn" bindtap="onLoginTap">去登录</button>
@@ -12,13 +12,13 @@
     <view class="receipt-title">交易记录</view>
     <view class="receipt-subtitle">查看订单进度与后续操作</view>
   </view>
-  <view class="seg trade-seg">
+  <view class="seg record-seg">
     <view class="item {{role === 'BUY' ? 'on' : ''}}" data-role="BUY" bindtap="onRole">我买到的</view>
     <view class="item {{role === 'SELL' ? 'on' : ''}}" data-role="SELL" bindtap="onRole">我卖出的</view>
   </view>
 
   <!-- 状态筛选（通栏滚动：负 margin 抵消 .page 的左右 16px） -->
-  <scroll-view scroll-x class="chips-scroll" enhanced show-scrollbar="{{false}}">
+  <scroll-view scroll-x class="chips-scroll record-filters" enhanced show-scrollbar="{{false}}">
     <view class="chips">
       <view
         wx:for="{{statusTabs}}"
@@ -85,9 +85,8 @@
       </view>
     </view>
 
-    <!-- 空态（p24：线性图标 48px + 14px 主文案 + 12px 副文案 + 出口按钮） -->
-    <view wx:if="{{!list.length}}" class="empty">
-      <view class="mk-icon icon-empty-box empty-icon"></view>
+    <view wx:if="{{!list.length}}" class="empty record-state">
+      <image class="record-empty-art" src="/assets/campfire/empty-box.webp" mode="aspectFit" aria-hidden="true" />
       <view class="empty-title">{{status ? '该状态暂无订单' : (role === 'BUY' ? '还没有买入记录' : '还没有卖出记录')}}</view>
       <view class="empty-desc">{{status ? '可以切换筛选查看其他订单' : (role === 'BUY' ? '去看看本校同学的闲置' : '发一条闲置信息，让同学看到')}}</view>
       <view wx:if="{{!status}}" class="btn btn-sm empty-btn" bindtap="goHome">{{role === 'BUY' ? '去逛逛' : '去发布'}}</view>

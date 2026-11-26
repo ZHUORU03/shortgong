@@ -1,7 +1,7 @@
-<view class="page">
+<view class="page campfire">
   <!-- 游客态：不请求鉴权接口，引导登录（2026-10-27 三轮修复） -->
-  <view wx:if="{{guest}}" class="empty">
-    <view class="mk-icon icon-wallet empty-ic"></view>
+  <view wx:if="{{guest}}" class="empty record-state">
+    <image class="record-guest-art" src="/assets/campfire/badge.webp" mode="aspectFit" aria-hidden="true" />
     <view class="main">登录后查看结算</view>
     <view class="sub">卖出商品后，结算单会出现在这里</view>
     <button class="btn btn-sm empty-btn" bindtap="onLoginTap">去登录</button>
@@ -12,7 +12,7 @@
        三块各答一个用户问题：多少钱已到手 / 多少在等确认 / 多少在路上，不出现平台视角指标 -->
   <view class="sum card" wx:if="{{summary}}">
     <view class="sum-main">
-      <view class="sum-label">已到账</view>
+      <view class="sum-label"><view class="mk-icon icon-wallet sum-icon" aria-hidden="true"></view><text>已到账</text></view>
       <view class="sum-num">¥{{summary.totalArrived}}</view>
       <view class="sum-note">查看每笔货款的转账进度和结算明细</view>
     </view>
@@ -34,7 +34,7 @@
   </view>
 
   <!-- 状态筛选（p17 chips）：待确认 / 待结算 / 已到账 -->
-  <scroll-view scroll-x class="chips-scroll" enhanced show-scrollbar="{{false}}">
+  <scroll-view scroll-x class="chips-scroll record-filters" enhanced show-scrollbar="{{false}}">
     <view class="chips inc-chips">
       <view wx:for="{{filters}}" wx:key="key"
             class="chip {{filterKey === item.key ? 'on' : ''}}"
@@ -52,6 +52,11 @@
   <view wx:if="{{loading}}">
     <view class="skeleton" style="height:200rpx;margin-top:20rpx"></view>
     <view class="skeleton" style="height:200rpx;margin-top:20rpx"></view>
+  </view>
+
+  <view wx:elif="{{error}}" class="empty record-state income-error">
+    <text class="empty-title">结算记录暂时无法加载</text>
+    <button class="btn btn-sm empty-btn" bindtap="refresh">重新加载</button>
   </view>
 
   <block wx:else>
@@ -72,8 +77,8 @@
       </view>
     </view>
 
-    <view wx:if="{{!list.length}}" class="empty">
-      <view class="mk-icon icon-wallet empty-ic"></view>
+    <view wx:if="{{!list.length}}" class="empty record-state">
+      <image class="record-empty-art" src="/assets/campfire/empty-box.webp" mode="aspectFit" aria-hidden="true" />
       <view class="main">{{filterKey ? '该状态下暂无结算单' : '还没有结算记录'}}</view>
       <view class="sub">卖出商品后，结算单会出现在这里</view>
     </view>

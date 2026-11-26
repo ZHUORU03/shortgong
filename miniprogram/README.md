@@ -58,6 +58,7 @@ docker compose --env-file deploy/.env.local -f deploy/docker-compose.local.yml e
 
 ```bash
 node tools/check-wxml-fields.js
+node tools/check-miniapp-skin.js
 (
   cd miniprogram
   python3 tools/selfcheck.py
@@ -67,6 +68,12 @@ node tools/check-wxml-fields.js
 ```
 
 这些命令覆盖静态结构、跨文件引用、页面与后端字段契约，以及首页导航、选校、登录态和请求鉴权。
+
+## 皮肤管理
+
+[JSON 皮肤清单](../design/xiaoduangong/themes/skin-manifest.json)登记全部页面、四个主题、页面图片和底栏。每页的 `applied` 列出已接入并核对的主题，空数组表示待接入。`assets` 使用各主题共用的运行图文件名。
+
+日常运行 `node tools/check-miniapp-skin.js`，新增页面漏登、删除页面后残留登记、营地篝火样式或图片不匹配会报错。用 `--theme lakeside` 等参数查看指定主题的待接入页。整个主题验收时加 `--complete`，有任何页面或底栏待接入就返回失败。
 
 ## 目录
 

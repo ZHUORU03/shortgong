@@ -1,8 +1,8 @@
-<view class="page page-flush has-tabbar home-page">
+<view class="page page-flush has-tabbar home-page campfire">
   <view class="wrap">
     <view class="home-head">
       <view class="home-brand">
-        <image class="home-logo" src="/assets/xiaoduangong/logo.png" mode="aspectFit" />
+        <image class="home-logo" src="/assets/campfire/badge.webp" mode="aspectFit" aria-hidden="true" />
         <text>小短弓</text>
         <text wx:if="{{demoMode}}" class="home-demo">演示</text>
       </view>
@@ -12,14 +12,14 @@
           <view class="mk-icon icon-down school-arrow"></view>
         </button>
         <button class="home-control notice-btn" bindtap="goMessages" aria-label="{{unread ? '通知，有未读' : '通知'}}">
-          <image class="notice-icon" src="/assets/xiaoduangong/bell.png" mode="aspectFit" />
+          <view class="mk-icon icon-bell notice-icon"></view>
           <view wx:if="{{unread}}" class="notice-dot"></view>
         </button>
       </view>
     </view>
 
     <button class="home-control searchpill" bindtap="goSearch">
-      <image class="search-icon" src="/assets/xiaoduangong/search.png" mode="aspectFit" />
+      <view class="mk-icon icon-search search-icon"></view>
       <text class="search-ph">搜本校闲置，如耳机、高数教材</text>
     </button>
 
@@ -28,7 +28,7 @@
         <text>拉满小短弓，</text>
         <text>亮出你的本事</text>
       </view>
-      <image class="home-illustration" src="/assets/xiaoduangong/home-illustration.png" mode="aspectFit" />
+      <image class="home-illustration" src="/assets/campfire/home-board.webp" mode="aspectFit" aria-hidden="true" />
     </view>
 
     <view class="sect-bar">
@@ -36,6 +36,7 @@
       <button class="home-control home-category" bindtap="goWanted">查看全部 ›</button>
     </view>
     <button class="home-control wantedbar" bindtap="goWantedPreview">
+      <view class="wantedbar-icon" aria-hidden="true"><view class="mk-icon icon-wanted"></view></view>
       <view class="wantedbar-copy">
         <text wx:if="{{wantedPreview.categoryName}}" class="wantedbar-meta">{{wantedPreview.categoryName}}{{wantedPreview.timeText ? ' · ' + wantedPreview.timeText : ''}}</text>
         <text class="wantedbar-title">{{wantedPreview.title || '看看本校同学想找什么'}}</text>
@@ -123,7 +124,7 @@
 
       <!-- 空态 -->
       <view wx:else class="empty">
-        <view class="mk-icon icon-empty-box empty-icon"></view>
+        <image class="campfire-empty-art" src="/assets/campfire/empty-box.webp" mode="aspectFit" aria-hidden="true" />
         <text class="empty-title">本校还没有闲置帖</text>
         <text class="empty-desc">可以发出第一件闲置，让同学找到它</text>
         <view class="btn btn-sm empty-btn" bindtap="goPublish">去发布</view>

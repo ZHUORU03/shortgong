@@ -1,4 +1,5 @@
 {
-  "navigationBarBackgroundColor": "#F9F7EE",
+  "navigationBarBackgroundColor": "#FFF7E9",
+  "backgroundColor": "#FFF7E9",
   "navigationBarTitleText": "历史交易"
 }

@@ -1,6 +1,7 @@
-.card.sum { display: flex; align-items: center; gap: 24rpx; padding: 34rpx 24rpx; background: #eeedff; border-radius: 20rpx; }
+.card.sum { display: flex; align-items: center; gap: 24rpx; padding: 34rpx 24rpx; margin-top: 16rpx; background: var(--campfire-clay); border: 1rpx solid var(--line); border-radius: 20rpx; }
 .sum-main { flex: 1; min-width: 0; }
-.sum-label { font-size: 24rpx; color: var(--sub); }
+.sum-label { display: flex; align-items: center; gap: 9rpx; font-size: 24rpx; color: var(--sub); }
+.sum-icon { width: 30rpx; height: 30rpx; color: var(--primary-deep); }
 /* 累计到手 = 本页唯一焦点金额，设计稿 p17 `.top .big` 用主色（契约允许的例外），
    全局 .price 已统一回 --ink，这里必须显式覆写，否则焦点位丢失 */
 .sum-num { margin-top: 8rpx; font-size: 54rpx; font-weight: 760; color: var(--primary-deep); font-variant-numeric: tabular-nums; letter-spacing: -1rpx; }
@@ -27,7 +28,7 @@
 /* 确认收款提示（p17 .notice：warn-soft 底 + warn 字 11px→22rpx 1.6 行高） */
 .notice {
   display: flex; gap: 16rpx; align-items: flex-start;
-  background: #fff2b6; border-left: 7rpx solid #dfbf4a; border-radius: 12rpx;
+  background: var(--warn-soft); border-left: 7rpx solid var(--warn); border-radius: 12rpx;
   padding: 24rpx; margin-top: 20rpx;
 }
 .notice-icon {
@@ -35,7 +36,7 @@
   border-radius: 50%; background: var(--warn); color: #fff;
   font-size: 22rpx; font-weight: 600; text-align: center; line-height: 32rpx;
 }
-.notice-text { font-size: 24rpx; line-height: 1.6; color: #4b3915; }
+.notice-text { font-size: 24rpx; line-height: 1.6; color: var(--ink); }
 
 /* 费率脚注（p17 页尾居中 hint，两行） */
 .fee-foot {
@@ -55,8 +56,3 @@
 .auth-title { font-size: 26rpx; font-weight: 500; }
 .auth-sub { margin-top: 6rpx; font-size: 22rpx; color: var(--hint); }
 .auth-btn { flex: none; }
-
-/* 空态图标（💰→icon-wallet，共性问题 #3 清理） */
-.empty-ic { width: 96rpx; height: 96rpx; color: var(--hint); opacity: .6; }
-
-.chip.on { background: #eeedff; color: #3636d8; box-shadow: inset 0 0 0 1rpx #3636d8; }

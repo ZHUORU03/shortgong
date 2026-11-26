@@ -1,19 +1,25 @@
-<view class="page has-tabbar publish-page {{formOpen ? 'form-page' : ''}}">
+<view class="page has-tabbar campfire publish-page {{formOpen ? 'form-page' : ''}}">
   <block wx:if="{{!formOpen}}">
     <view class="publish-heading">今天想发什么？</view>
     <view class="publish-choices">
       <button class="publish-choice" hover-class="publish-choice-pressed" bindtap="openProductForm">
-        <image class="choice-illustration" src="/assets/xiaoduangong/publish-item.png" mode="aspectFit" />
+        <view class="choice-art choice-art-sell">
+          <image class="choice-illustration" src="/assets/campfire/sell.webp" mode="aspectFit" aria-hidden="true" />
+        </view>
         <view class="choice-copy"><text class="choice-title">出闲置</text><text class="choice-sub">把用不上的好物留给同学</text></view>
         <text class="choice-arrow">›</text>
       </button>
       <button class="publish-choice" hover-class="publish-choice-pressed" data-kind="item" bindtap="openWantedForm">
-        <image class="choice-illustration" src="/assets/xiaoduangong/publish-wanted.png" mode="aspectFit" />
+        <view class="choice-art choice-art-item">
+          <image class="choice-illustration" src="/assets/campfire/find-item-sticker.webp" mode="aspectFit" aria-hidden="true" />
+        </view>
         <view class="choice-copy"><text class="choice-title">找物品</text><text class="choice-sub">让同学知道你想收什么</text></view>
         <text class="choice-arrow">›</text>
       </button>
       <button class="publish-choice" hover-class="publish-choice-pressed" data-kind="skill" bindtap="openWantedForm">
-        <image class="choice-illustration" src="/assets/xiaoduangong/publish-skill.png" mode="aspectFit" />
+        <view class="choice-art choice-art-skill">
+          <image class="choice-illustration" src="/assets/campfire/find-skill.webp" mode="aspectFit" aria-hidden="true" />
+        </view>
         <view class="choice-copy"><text class="choice-title">找人帮忙</text><text class="choice-sub">PPT 排版、视频剪辑等校园技能</text></view>
         <text class="choice-arrow">›</text>
       </button>
@@ -23,7 +29,7 @@
 
   <block wx:else>
     <view class="form-mast">
-      <image class="form-illustration" src="/assets/xiaoduangong/publish-item.png" mode="aspectFit" />
+      <image class="form-illustration" src="/assets/campfire/sell.webp" mode="aspectFit" aria-hidden="true" />
       <view class="form-mast-copy">
         <view class="form-mast-head">
           <view class="form-heading">{{editId ? '编辑闲置' : '出闲置'}}</view>

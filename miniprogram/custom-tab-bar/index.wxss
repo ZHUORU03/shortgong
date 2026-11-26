@@ -1,4 +1,4 @@
-@import "../styles/icons.wxss";
+@import "../styles/campfire.wxss";
 
 .tabbar {
   position: fixed;
@@ -12,8 +12,8 @@
   align-items: center;
   gap: 4rpx;
   padding: 8rpx 16rpx 10rpx;
-  background: #fffdf6;
-  border-top: 1rpx solid #dedacb;
+  background: var(--card);
+  border-top: 1rpx solid var(--line);
   min-height: 106rpx;
 }
 
@@ -36,13 +36,15 @@
   margin: 0;
   padding: 0;
   border-radius: 12rpx;
-  color: #22234a;
+  color: var(--ink);
   background: transparent;
   line-height: 1.2;
 }
 
 .ti::after { border: 0; }
-.tabbar .ti.on { color: #292994; background: #eeedff; }
-.ti-image, .ti-icon { width: 42rpx; height: 42rpx; }
-.ti-publish { width: 50rpx; height: 50rpx; border-radius: 50%; background: #fce889; }
+.tabbar .ti.on { color: var(--primary-deep); background: var(--campfire-clay); }
+.ti-art { display: flex; align-items: center; justify-content: center; width: 56rpx; height: 56rpx; }
+.ti-image { width: 52rpx; height: 52rpx; flex: none; }
+.ti-publish { width: 56rpx; height: 56rpx; }
+.ti-avatar { width: 48rpx; height: 48rpx; border-radius: 50%; }
 .ti-text { font-size: 23rpx; font-weight: 650; }

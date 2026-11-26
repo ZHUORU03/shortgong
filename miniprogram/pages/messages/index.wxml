@@ -1,4 +1,4 @@
-<view class="page has-tabbar account-page notices-page">
+<view class="page has-tabbar account-page notices-page campfire">
   <view wx:if="{{guest}}" class="account-card account-empty">
     <view class="mk-icon icon-bell" aria-hidden="true"></view>
     <view class="account-heading">登录后查看通知</view>
@@ -26,7 +26,7 @@
       <button class="account-button account-primary" bindtap="refresh">重新加载</button>
     </view>
     <view wx:elif="{{!list.length}}" class="account-card account-empty">
-      <view class="mk-icon icon-bell" aria-hidden="true"></view>
+      <image class="notice-empty-art" src="/assets/campfire/empty-mail.webp" mode="aspectFit" aria-hidden="true" />
       <view class="account-heading">这里还没有通知</view>
       <view class="account-note">有新的系统、交易或订阅提醒时，会在这里显示。</view>
     </view>

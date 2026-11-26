@@ -1,4 +1,5 @@
 @import "styles/icons.wxss";
+@import "styles/campfire.wxss";
 
 /* 小短弓 · 校园公告栏 */
 page {

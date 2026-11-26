@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "defaultTheme": "campfire",
+  "themes": {
+    "campfire": {
+      "name": "营地篝火",
+      "badgeSource": "campfire.png",
+      "className": "campfire",
+      "stylesheet": "styles/campfire.wxss",
+      "background": "#FFF7E9",
+      "assetDirectory": "assets/campfire"
+    },
+    "lakeside": { "name": "晴湖巡游", "badgeSource": "lakeside.png" },
+    "woodland": { "name": "林间小径", "badgeSource": "woodland.png" },
+    "starlight": { "name": "星夜弓手", "badgeSource": "starlight.png" }
+  },
+  "tabBar": {
+    "applied": ["campfire"],
+    "items": [
+      { "route": "pages/home/index", "label": "逛校园", "asset": "tab-campus.webp" },
+      { "route": "pages/wanted/index", "label": "找同学", "asset": "tab-classmates.webp" },
+      { "route": "pages/publish/index", "label": "发布", "asset": "tab-publish.webp" },
+      { "route": "pages/messages/index", "label": "通知", "hidden": true },
+      { "route": "pages/profile/index", "label": "我的", "asset": "badge.webp" }
+    ]
+  },
+  "pages": [
+    { "route": "pages/home/index", "name": "逛校园", "applied": ["campfire"], "assets": ["badge.webp", "home-board.webp", "empty-box.webp"] },
+    { "route": "pages/school-select/index", "name": "选择学校", "applied": [], "assets": [] },
+    { "route": "pages/category/index", "name": "浏览闲置", "applied": [], "assets": [] },
+    { "route": "pages/search/index", "name": "搜索闲置", "applied": [], "assets": [] },
+    { "route": "pages/product-detail/index", "name": "闲置详情", "applied": [], "assets": [] },
+    { "route": "pages/order-confirm/index", "name": "确认订单", "applied": [], "assets": [] },
+    { "route": "pages/pay-result/index", "name": "支付结果", "applied": [], "assets": [] },
+    { "route": "pages/my-orders/index", "name": "历史交易", "applied": ["campfire"], "assets": ["badge.webp", "empty-box.webp"] },
+    { "route": "pages/order-detail/index", "name": "订单详情", "applied": [], "assets": [] },
+    { "route": "pages/upload-proof/index", "name": "上传凭证", "applied": [], "assets": [] },
+    { "route": "pages/refund-apply/index", "name": "申请退款", "applied": [], "assets": [] },
+    { "route": "pages/publish/index", "name": "发布", "applied": ["campfire"], "assets": ["sell.webp", "find-item-sticker.webp", "find-skill.webp"] },
+    { "route": "pages/my-listings/index", "name": "我的发布", "applied": ["campfire"], "assets": ["badge.webp", "empty-box.webp"] },
+    { "route": "pages/messages/index", "name": "通知", "applied": ["campfire"], "assets": ["empty-mail.webp"] },
+    { "route": "pages/profile/index", "name": "我的", "applied": ["campfire"], "assets": ["badge.webp", "sell.webp", "find-item-sticker.webp"] },
+    { "route": "pages/my-income/index", "name": "历史结算", "applied": ["campfire"], "assets": ["badge.webp", "empty-box.webp"] },
+    { "route": "pages/favorites/index", "name": "我的收藏", "applied": ["campfire"], "assets": ["empty-favorites.webp"] },
+    { "route": "pages/settings/index", "name": "设置", "applied": ["campfire"], "assets": [] },
+    { "route": "pages/wanted/index", "name": "找同学", "applied": ["campfire"], "assets": ["empty-box.webp", "find-item-sticker.webp", "find-skill.webp"] },
+    { "route": "pages/publish-wanted/index", "name": "发布需求", "applied": ["campfire"], "assets": ["find-item-sticker.webp", "find-skill.webp"] },
+    { "route": "pages/wanted-detail/index", "name": "需求详情", "applied": [], "assets": [] },
+    { "route": "pages/alert-settings/index", "name": "提醒设置", "applied": [], "assets": [] },
+    { "route": "pages/agreement/index", "name": "用户协议", "applied": [], "assets": [] },
+    { "route": "pages/login/index", "name": "登录", "applied": [], "assets": [] }
+  ]
+}

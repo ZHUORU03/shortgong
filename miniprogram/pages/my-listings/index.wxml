@@ -1,7 +1,7 @@
-<view class="page">
+<view class="page campfire">
   <!-- 游客态：不请求鉴权接口，引导登录（2026-10-27 三轮修复） -->
-  <view wx:if="{{guest}}" class="empty">
-    <view class="mk-icon icon-tag empty-icon"></view>
+  <view wx:if="{{guest}}" class="empty record-state">
+    <image class="record-guest-art" src="/assets/campfire/badge.webp" mode="aspectFit" aria-hidden="true" />
     <view class="main">登录后查看我的发布</view>
     <view class="sub">登录后可以管理自己的闲置和需求</view>
     <button class="btn btn-sm empty-btn" bindtap="onLoginTap">去登录</button>
@@ -12,11 +12,11 @@
     <view class="listing-title">发布管理</view>
     <button class="btn btn-sm new-post" bindtap="goPublish">发一条</button>
   </view>
-  <view class="seg listing-kinds">
+  <view class="seg record-seg">
     <view class="item {{kind === 'item' ? 'on' : ''}}" data-kind="item" bindtap="onKind">闲置</view>
     <view class="item {{kind === 'wanted' ? 'on' : ''}}" data-kind="wanted" bindtap="onKind">需求</view>
   </view>
-  <scroll-view wx:if="{{kind === 'item'}}" class="listing-filters" scroll-x>
+  <scroll-view wx:if="{{kind === 'item'}}" class="listing-filters record-filters" scroll-x enhanced show-scrollbar="{{false}}">
     <view class="listing-filters-inner">
       <view wx:for="{{filters}}" wx:key="key"
             class="chip {{status === item.key ? 'on' : ''}}"
@@ -39,7 +39,7 @@
 
   <block wx:else>
     <block wx:if="{{kind === 'wanted'}}">
-      <view wx:for="{{list}}" wx:for-item="wanted" wx:key="id" class="wanted-post" data-id="{{wanted.id}}" bindtap="onWantedDetail">
+      <view wx:for="{{list}}" wx:for-item="wanted" wx:key="id" class="wanted-post {{wanted.isSkill ? 'skill-post' : ''}}" data-id="{{wanted.id}}" bindtap="onWantedDetail">
         <view class="wanted-category">{{wanted.isSkill ? '技能需求 · ' + wanted.categoryName : (wanted.categoryName || '同学需求')}}</view>
         <view class="mtitle">{{wanted.title}}</view>
         <view wx:if="{{wanted.description}}" class="wanted-copy clamp2">{{wanted.description}}</view>
@@ -86,8 +86,8 @@
     </view>
     </block>
 
-    <view wx:if="{{!list.length}}" class="empty">
-      <view class="mk-icon icon-box empty-icon"></view>
+    <view wx:if="{{!list.length}}" class="empty record-state">
+      <image class="record-empty-art" src="/assets/campfire/empty-box.webp" mode="aspectFit" aria-hidden="true" />
       <view class="main">{{kind === 'wanted' ? '还没有发布需求' : (status ? '该状态暂无闲置' : '还没有发布闲置')}}</view>
       <view class="sub">{{kind === 'wanted' ? '告诉同学你想找什么，或需要哪方面的帮忙' : (status ? '可以切换筛选查看其他闲置' : '把用不上的物品分享给本校同学')}}</view>
     </view>

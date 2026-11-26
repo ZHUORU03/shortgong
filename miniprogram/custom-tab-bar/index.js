@@ -1,5 +1,5 @@
 /**
- * 自定义 tabBar（原生 tabBar 做不出中间凸起的圆形发布按钮）。
+ * 自定义 tabBar，负责主题图标与当前页选中态。
  *
  * 用法：app.json 里 tabBar.custom = true，本组件即接管底部导航。
  * 各 tab 页 onShow 里需同步选中态：
@@ -15,12 +15,12 @@ Component({
     selected: 0,
     unread: 0,
     list: [
-      { path: '/pages/home/index', text: '逛校园', image: 'home' },
-      { path: '/pages/wanted/index', text: '找同学', icon: 'wanted' },
-      { path: '/pages/publish/index', text: '发布', image: 'plus', isPub: true },
+      { path: '/pages/home/index', text: '逛校园', image: '/assets/campfire/tab-campus.webp' },
+      { path: '/pages/wanted/index', text: '找同学', image: '/assets/campfire/tab-classmates.webp' },
+      { path: '/pages/publish/index', text: '发布', image: '/assets/campfire/tab-publish.webp', art: 'ti-publish' },
       // 兼容现有 wx.switchTab 和历史入口，通知从首页铃铛进入。
       { path: '/pages/messages/index', hidden: true },
-      { path: '/pages/profile/index', text: '我的', image: 'person' }
+      { path: '/pages/profile/index', text: '我的', image: '/assets/campfire/badge.webp', art: 'ti-avatar' }
     ]
   },
 

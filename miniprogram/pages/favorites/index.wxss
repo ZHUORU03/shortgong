@@ -1,10 +1,12 @@
 @import "../profile/account-surface.wxss";
 
 .favorite-page { padding-top: 16rpx; }
+.favorite-page .account-button { display: flex; align-items: center; justify-content: center; }
+.favorite-empty-art { width: 216rpx; height: 162rpx; }
 .favorite-loading .skeleton { height: 154rpx; margin-bottom: 16rpx; }
 .favorite-filter { display: flex; gap: 14rpx; margin-bottom: 16rpx; }
 .favorite-page .favorite-filter .account-button { background: var(--card); border: 2rpx solid var(--line); }
-.favorite-page .favorite-filter .selected { color: var(--primary); background: var(--soft); border-color: var(--primary); }
+.favorite-page .favorite-filter .selected { color: var(--primary-deep); background: var(--campfire-clay); border-color: var(--primary); }
 .favorite-row { display: flex; align-items: center; gap: 4rpx; margin-bottom: 14rpx; padding-right: 8rpx; }
 .favorite-page .favorite-item {
   display: flex;
@@ -31,6 +33,6 @@
 .favorite-value { display: flex; column-gap: 12rpx; flex-wrap: wrap; align-items: baseline; margin: 6rpx 0 4rpx; }
 .favorite-price { font-size: 29rpx; font-weight: 740; color: var(--primary); }
 .favorite-old { text-decoration: line-through; color: var(--hint); font-size: 23rpx; }
-.favorite-page .favorite-remove { flex: none; width: 88rpx; display: flex; align-items: center; justify-content: center; padding: 0; }
+.favorite-page .favorite-remove { flex: none; width: 88rpx; padding: 0; }
 .favorite-remove .mk-icon { width: 37rpx; height: 37rpx; color: var(--primary); }
 .favorite-page .favorite-more { margin: 14rpx auto; }

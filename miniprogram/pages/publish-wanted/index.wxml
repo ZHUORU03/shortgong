@@ -1,6 +1,6 @@
-<view class="page form-page">
+<view class="page campfire form-page">
   <view class="form-mast">
-    <image class="form-illustration" src="{{skill ? '/assets/xiaoduangong/publish-skill.png' : '/assets/xiaoduangong/publish-wanted.png'}}" mode="aspectFit" />
+    <image class="form-illustration" src="{{skill ? '/assets/campfire/find-skill.webp' : '/assets/campfire/find-item-sticker.webp'}}" mode="aspectFit" aria-hidden="true" />
     <view class="form-mast-copy">
       <view class="form-heading">{{skill ? '找人帮忙' : '找物品'}}</view>
       <view class="form-note">{{skill ? '写清任务、时间和预算。' : '写清要找的物品和预算。'}}</view>

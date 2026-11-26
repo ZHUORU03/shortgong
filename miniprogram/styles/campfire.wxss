@@ -1,0 +1,38 @@
+.campfire {
+  --primary: #A74327;
+  --primary-deep: #84341E;
+  --primary-bright: #C56841;
+  --soft: #F6E3CF;
+  --soft-2: #FCF0E1;
+  --bg: #FFF7E9;
+  --card: #FFFDF8;
+  --ink: #3C271D;
+  --sub: #5E4437;
+  --hint: #725A49;
+  --line: #E7D1B8;
+  --line-strong: #D9B998;
+  --campfire-honey: #F8D889;
+  --campfire-sage: #EAF0D9;
+  --campfire-clay: #F8E3D4;
+  color: var(--ink);
+}
+
+.campfire .record-seg { background: var(--soft); border-radius: 18rpx; }
+.campfire .record-seg .item.on {
+  background: var(--card);
+  color: var(--primary-deep);
+  box-shadow: inset 0 0 0 1rpx var(--line);
+  font-weight: 650;
+}
+
+.campfire .record-filters .chip.on {
+  background: var(--campfire-clay);
+  color: var(--primary-deep);
+  box-shadow: inset 0 0 0 1rpx var(--primary);
+  font-weight: 650;
+}
+
+.campfire .record-state { padding: 80rpx 36rpx; }
+.campfire .record-empty-art { width: 232rpx; height: 176rpx; }
+.campfire .record-guest-art { width: 112rpx; height: 112rpx; border-radius: 50%; }
+.campfire .record-empty-art + .empty-title { margin-top: 20rpx; }

@@ -1,6 +1,6 @@
 @import "account-surface.wxss";
 
-.profile-page { padding-top: 12rpx; }
+.profile-page { padding-top: 16rpx; }
 
 .profile-intro {
   position: relative;
@@ -9,11 +9,19 @@
   gap: 20rpx;
   min-height: 166rpx;
   padding: 20rpx 24rpx;
-  background: var(--brand-paper-yellow);
-  border-radius: 22rpx;
+  background: var(--campfire-honey);
+  border: 2rpx solid var(--line);
+  border-radius: 24rpx;
 }
 
-.profile-brand { width: 94rpx; height: 94rpx; flex: none; }
+.profile-brand {
+  width: 108rpx;
+  height: 108rpx;
+  flex: none;
+  border-radius: 50%;
+  border: 2rpx solid var(--card);
+  background: var(--card);
+}
 .profile-copy { flex: 1; min-width: 0; }
 .profile-name {
   color: var(--ink);
@@ -43,7 +51,10 @@
 
 .profile-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16rpx; }
 .profile-page .profile-shortcut {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
   width: 100%;
   min-height: 158rpx;
   padding: 18rpx 20rpx;
@@ -54,13 +65,27 @@
 }
 .profile-page .profile-shortcut::after { border: 0; }
 .profile-page .profile-shortcut:active { opacity: .78; }
-.profile-shortcut .mk-icon { width: 39rpx; height: 39rpx; margin-bottom: 8rpx; color: var(--primary); }
+.shortcut-copy { flex: 1; min-width: 0; }
+.shortcut-art { width: 108rpx; height: 108rpx; flex: none; }
 .profile-shortcut .shortcut-title { font-size: 31rpx; font-weight: 750; }
 .profile-shortcut .account-note { display: block; margin-top: 4rpx; }
-.profile-page .request-shortcut { background: var(--soft); border-color: #D9D6FB; }
+.profile-page .sell-shortcut { background: var(--campfire-clay); }
+.profile-page .request-shortcut { background: var(--campfire-sage); }
 
 .profile-group { overflow: hidden; }
-.profile-icon { width: 38rpx; height: 38rpx; color: var(--primary); flex: none; }
+.profile-icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 14rpx;
+  background: var(--soft);
+}
+.profile-icon-badge.clay-badge { background: var(--campfire-clay); }
+.profile-icon-badge.sage-badge { background: var(--campfire-sage); }
+.profile-icon { width: 32rpx; height: 32rpx; color: var(--primary-deep); }
 .profile-settings { margin-top: 22rpx; }
 .profile-login-area { margin: 24rpx 0; }
 .profile-page .profile-login-area .account-button { width: 100%; }

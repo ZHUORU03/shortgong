@@ -35,12 +35,15 @@ Page({
     cursor: '',
     hasMore: true,
     loading: true,
+    error: false,
     guest: false    // 游客态：不请求鉴权接口（2026-10-27 三轮修复）
   },
 
   onShow() {
     this.refresh()
   },
+
+  onUnload() { this._requestVersion = (this._requestVersion || 0) + 1 },
 
   /** 游客跳登录（登录成功回本页自动加载） */
   onLoginTap() {
@@ -78,16 +81,20 @@ Page({
   },
 
   refresh() {
+    const version = this._requestVersion = (this._requestVersion || 0) + 1
     // 游客守卫：无 token 不请求鉴权接口，否则 401 静默 doLogin 造孤儿 token
     if (!app.globalData.token) {
-      this.setData({ guest: true, loading: false, list: [], summary: null, auth: null })
+      this.setData({ guest: true, loading: false, error: false, list: [], summary: null, auth: null })
       return
     }
-    this.setData({ guest: false, loading: true })
+    this.setData({ guest: false, loading: true, error: false })
+    const setCurrent = data => {
+      if (this._requestVersion === version) this.setData(data)
+    }
     // 汇总卡数据（Summary 契约），与列表并发拉取
-    api.get('/settlements/summary').then(s => this.setData({ summary: s })).catch(() => {})
+    api.get('/settlements/summary').then(s => setCurrent({ summary: s })).catch(() => {})
     // 收款授权状态：未授权时提示「去授权」，成交后货款才能免确认到账
-    fetchStatus().then(a => this.setData({ auth: a })).catch(() => {})
+    fetchStatus().then(a => setCurrent({ auth: a })).catch(() => {})
     const { filterKey } = this.data
     // 「待到账」没有单一枚举 → 前端并发拉「待转账/转账中/重试中」归并（服务端 isPending 口径）
     if (filterKey === 'PENDING') {
@@ -98,22 +105,22 @@ Page({
       ]).then(rs => {
         const all = rs.flatMap(r => r.list || [])
         all.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-        this.setData({
+        setCurrent({
           list: all.map(s => this.decorate(s)),
           merged: true, hasMore: false, cursor: '', loading: false
         })
-      }).catch(() => this.setData({ loading: false }))
+      }).catch(() => setCurrent({ loading: false, error: true }))
       return
     }
     api.get('/settlements', filterKey ? { status: filterKey } : {}).then(data => {
-      this.setData({
+      setCurrent({
         list: (data.list || []).map(s => this.decorate(s)),
         merged: false,
         cursor: data.nextCursor || '',
         hasMore: data.hasMore,
         loading: false
       })
-    }).catch(() => this.setData({ loading: false }))
+    }).catch(() => setCurrent({ loading: false, error: true }))
   },
 
   /** 筛选切换：p17 chips。组合键 PENDING 见 refresh */
@@ -125,13 +132,18 @@ Page({
   },
 
   onReachBottom() {
-    if (!this.data.hasMore || this.data.merged) return   // 组合筛选已全量拉取，无分页
-    api.get('/settlements', { status: this.data.filterKey || undefined, cursor: this.data.cursor }).then(data => {
+    const { guest, loading, error, hasMore, merged, cursor } = this.data
+    if (guest || loading || error || !hasMore || merged || !cursor) return
+    const version = this._requestVersion
+    api.get('/settlements', { status: this.data.filterKey || undefined, cursor }).then(data => {
+      if (this._requestVersion !== version) return
       this.setData({
         list: this.data.list.concat((data.list || []).map(s => this.decorate(s))),
         cursor: data.nextCursor || '',
         hasMore: data.hasMore
       })
+    }).catch(() => {
+      if (this._requestVersion === version) wx.showToast({ title: '加载更多结算记录失败', icon: 'none' })
     })
   },
 

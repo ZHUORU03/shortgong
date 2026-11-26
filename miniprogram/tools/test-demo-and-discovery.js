@@ -138,7 +138,7 @@ test('找同学从筛选开始，缺少技能分类时仍可从发布页打开�
   const publishMarkup = readFileSync(join(__dirname, '../pages/publish/index.wxml'), 'utf8')
   const wantedMarkup = readFileSync(join(__dirname, '../pages/wanted/index.wxml'), 'utf8')
   assert.match(publishMarkup, /<button class="publish-choice"[^>]*data-kind="skill"/)
-  assert.match(wantedMarkup, /^<view[^>]*\bclass="page has-tabbar wanted-page">\s*<view class="wanted-types"/)
+  assert.match(wantedMarkup, /^<view[^>]*\bclass="[^"]*\bwanted-page\b[^"]*">\s*<view class="wanted-types"/)
   assert.doesNotMatch(wantedMarkup, /bindtap="goPublish"|发需求/)
   assert.match(wantedMarkup, /底部「发布」/)
   assert.doesNotMatch(wantedMarkup, /skillAvailable/)
