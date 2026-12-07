@@ -1,9 +1,9 @@
 {
   "description": "校园集市小程序（微信原生）",
-  "appid": "wx58e0b2c3308470af",
+  "appid": "wx476d23cff354ce2d",
   "projectname": "campus-market",
   "compileType": "miniprogram",
-  "libVersion": "3.7.8",
+  "libVersion": "3.17.5",
   "setting": {
     "es6": true,
     "enhance": true,
@@ -28,7 +28,9 @@
     "localPlugins": false,
     "disableUseStrict": false,
     "useCompilerPlugins": false,
-    "condition": true
+    "condition": true,
+    "swc": false,
+    "disableSWC": true
   },
   "condition": {},
   "editorSetting": {
